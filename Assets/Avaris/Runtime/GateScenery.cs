@@ -31,7 +31,9 @@ namespace Avaris
             var outside = new Vector2(Mathf.Max(Mathf.Abs(x) - 24f, 0f), Mathf.Max(Mathf.Abs(z + 5f) - 27f, 0f)).magnitude;
             var wild = Mathf.SmoothStep(0f, 1f, outside / 45f);
             var warp = Mathf.PerlinNoise(x * 0.008f + 40f, z * 0.008f + 7f) * 60f;
-            var ridge = 1f - Mathf.Abs(Mathf.PerlinNoise((x + warp) * 0.014f + 100f, z * 0.024f + 50f) * 2f - 1f);
+            // Crests are slightly rounded: the ground mesh is too coarse out there to draw a sharp line.
+            var fold = Mathf.PerlinNoise((x + warp) * 0.009f + 100f, z * 0.013f + 50f) * 2f - 1f;
+            var ridge = 1.1f - Mathf.Sqrt(fold * fold + 0.012f);
             var ripple = (Mathf.PerlinNoise(x * 0.11f + 9f, z * 0.11f + 3f) - 0.5f) * 0.18f;
             var start = 1.7f * Mathf.Exp(-(x * x + (z + 42f) * (z + 42f)) / 50f);
             return -0.09f + ripple + wild * (ridge * ridge * 13f - 1.5f) + start;
@@ -40,7 +42,7 @@ namespace Avaris
         static void BuildDesert(Transform parent)
         {
             // Rings that widen with distance: detail near the player, few triangles far away.
-            const int Around = 128, Rings = 76;
+            const int Around = 160, Rings = 84;
             var vertices = new Vector3[Around * Rings + 1];
             var uvs = new Vector2[vertices.Length];
             var triangles = new System.Collections.Generic.List<int>();
@@ -123,13 +125,13 @@ namespace Avaris
             temple.At(new Vector3(15f, -2.4f, 8.5f), Quaternion.Euler(18f, 40f, 12f)).Of(Surface.Pale).Ring(Vector3.zero, 2.9f, 3.9f, 1.1f, 8, -20f, 18f);
             temple.Create("Temple", parent, true);
 
-            var sanctum = new MeshBuilder().Of(Surface.Dark);
+            var sanctum = new MeshBuilder().Of(Surface.Pale);
             sanctum.Block(new Vector3(0f, LandingHeight - 0.25f, 19.5f), new Vector3(8f, 0.5f, 11f), 0.02f);
             sanctum.Of(Surface.Stone).Block(new Vector3(-3.6f, 4f, 20f), new Vector3(1f, 6f, 9f), 0.06f);
             sanctum.Block(new Vector3(3.6f, 4f, 20f), new Vector3(1f, 6f, 9f), 0.06f);
             sanctum.Block(new Vector3(0f, 4f, 24.6f), new Vector3(8f, 6f, 1f), 0.06f);
             sanctum.Block(new Vector3(0f, 7.2f, 20.4f), new Vector3(8.2f, 0.8f, 9.4f), 0.06f);
-            sanctum.Of(Surface.Gold).Glyph("dusk", new Vector3(0f, 5.6f, 24.09f), 0.5f);
+            sanctum.At(new Vector3(-3.1f, 3.1f, 19.4f), Quaternion.LookRotation(Vector3.left)).Of(Surface.Gold).Glyph("dusk", Vector3.zero, 0.75f);
             sanctum.Create("Sanctum", parent, true);
         }
 
@@ -152,16 +154,23 @@ namespace Avaris
             // The broken wall that guards the east mirror.
             ruins.Masonry(Gate.WallCentre.ToUnity() + Vector3.down * 2f, Gate.WallSize.ToUnity() + Vector3.up * 0.2f, 0.9f, 1.4f, random);
             // The colossus: a tilted, half-buried head with closed eyes.
-            var tilt = Quaternion.Euler(-14f, 118f, 9f);
-            ruins.At(new Vector3(-17.4f, 0.4f, -18.6f), tilt).Of(Surface.Pale)
-                .Block(new Vector3(0f, 1.6f, 0f), new Vector3(3.2f, 5.2f, 3.4f), 0.75f)
-                .Block(new Vector3(0f, 2.95f, -1.68f), new Vector3(2.7f, 0.4f, 0.5f), 0.12f)
-                .Block(new Vector3(0f, 1.95f, -1.95f), new Vector3(0.5f, 1.7f, 0.65f), 0.16f)
-                .Block(new Vector3(-0.8f, 2.4f, -1.66f), new Vector3(0.85f, 0.3f, 0.3f), 0.12f)
-                .Block(new Vector3(0.8f, 2.4f, -1.66f), new Vector3(0.85f, 0.3f, 0.3f), 0.12f)
-                .Block(new Vector3(0f, 0.7f, -1.7f), new Vector3(1.15f, 0.28f, 0.3f), 0.1f);
-            ruins.Of(Surface.Glaze).Block(new Vector3(0f, 3.9f, 0f), new Vector3(3.55f, 0.5f, 3.75f), 0.12f);
-            ruins.Of(Surface.Gold).Glyph("zenith", new Vector3(0f, 3.45f, -1.75f), 0.3f);
+            var tilt = Quaternion.Euler(-10f, -66f, 7f);
+            ruins.At(new Vector3(-17.4f, 0.2f, -18.6f), tilt).Of(Surface.Pale)
+                .Block(new Vector3(0f, 2.75f, 0.15f), new Vector3(3f, 3.1f, 3.2f), 0.7f) // Skull.
+                .Block(new Vector3(0f, 0.75f, 0f), new Vector3(2.3f, 2.4f, 2.9f), 0.6f) // Jaw.
+                .Block(new Vector3(0f, 3.12f, -1.42f), new Vector3(2.3f, 0.3f, 0.5f), 0.12f) // Brow.
+                .Block(new Vector3(0f, 2.3f, -1.62f), new Vector3(0.42f, 1.5f, 0.6f), 0.15f)
+                .Block(new Vector3(0f, 1.62f, -1.66f), new Vector3(0.72f, 0.34f, 0.6f), 0.14f)
+                .Block(new Vector3(-0.68f, 2.62f, -1.4f), new Vector3(0.74f, 0.42f, 0.36f), 0.16f)
+                .Block(new Vector3(0.68f, 2.62f, -1.4f), new Vector3(0.74f, 0.42f, 0.36f), 0.16f)
+                .Block(new Vector3(0f, 1.16f, -1.46f), new Vector3(0.95f, 0.17f, 0.3f), 0.08f)
+                .Block(new Vector3(0f, 0.95f, -1.45f), new Vector3(0.78f, 0.19f, 0.3f), 0.08f);
+            ruins.Of(Surface.Dark);
+            foreach (var side in new[] { -1f, 1f }) ruins.Block(new Vector3(side * 0.68f, 2.47f, -1.56f), new Vector3(0.66f, 0.05f, 0.08f), 0.01f);
+            // It wears the broken ring of the temple as a crown.
+            ruins.Of(Surface.Stone).Ring(new Vector3(0f, 2.9f, 0.7f), 2.0f, 2.75f, 0.5f, 40, -118f, 74f);
+            ruins.Of(Surface.Glaze).Ring(new Vector3(0f, 2.9f, 0.42f), 2.3f, 2.45f, 0.1f, 40, -116f, 72f);
+            ruins.Of(Surface.Gold).Glyph("zenith", new Vector3(0f, 3.72f, -1.46f), 0.3f);
             // Column stumps and scattered stone.
             ruins.Of(Surface.Stone);
             foreach (var at in new[] { new Vector2(9f, -14f), new Vector2(13f, -18f), new Vector2(-9.5f, -11f), new Vector2(20f, -4f), new Vector2(-15f, 8f) })
@@ -201,10 +210,19 @@ namespace Avaris
             RenderSettings.ambientSkyColor = new Color(0.42f, 0.55f, 0.62f);
             RenderSettings.ambientEquatorColor = new Color(0.55f, 0.47f, 0.38f);
             RenderSettings.ambientGroundColor = new Color(0.44f, 0.30f, 0.18f);
+            RenderSettings.skybox = Palette.Current.sky;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.90f, 0.74f, 0.54f);
             RenderSettings.fogDensity = 0.0042f;
+            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
+            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
+            probe.transform.SetParent(parent, false);
+            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
+            probe.size = new Vector3(400f, 120f, 400f);
+            probe.resolution = 128;
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
         }
     }
 }

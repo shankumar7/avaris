@@ -127,8 +127,17 @@ namespace Avaris.Editor
                 Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal),
                 Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
+                Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
             };
             palette.beam = LoadOrCreate($"{Root}/Art/Materials/Beam.mat", () => new Material(Shader.Find("Sprites/Default")));
+            var sky = LoadOrCreate($"{Root}/Art/Materials/Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
+            sky.SetColor("_SkyTint", new Color(0.44f, 0.5f, 0.5f));
+            sky.SetColor("_GroundColor", new Color(0.86f, 0.68f, 0.46f));
+            sky.SetFloat("_AtmosphereThickness", 1.25f);
+            sky.SetFloat("_Exposure", 1.1f);
+            sky.SetFloat("_SunSize", 0.05f);
+            EditorUtility.SetDirty(sky);
+            palette.sky = sky;
             palette.display = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Marcellus-Regular.ttf");
             palette.body = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Jost-Variable.ttf");
             EditorUtility.SetDirty(palette);

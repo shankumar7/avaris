@@ -13,6 +13,7 @@ namespace Avaris
 
         public Material[] surfaces = Array.Empty<Material>();
         public Material beam;
+        public Material sky;
         public Font display;
         public Font body;
 

@@ -1,0 +1,51 @@
+# Development
+
+## Layers
+| Assembly | Folder | Holds | May use Unity |
+|---|---|---|---|
+| `Avaris.Core` | `Assets/Avaris/Core` | Puzzle rules, save format, journey, catalogue, level data | No |
+| `Avaris.Runtime` | `Assets/Avaris/Runtime` | Player, interaction, shapes, level scene, interface, sound | Yes |
+| `Avaris.Editor` | `Assets/Avaris/Editor` | Project setup and Android build | Editor only |
+| `Avaris.Core.Tests` | `Assets/Avaris/Tests` | NUnit tests of the core | No |
+
+A `Puzzle` holds whole-number state and knows when it is solved. The scene sends player actions to it with `Set`,
+and follows `Changed`, `SolvedNow`, `AvailabilityChanged` and `Restored`. Rules never depend on the scene, so every
+puzzle can be tested, and proven solvable, without Unity.
+
+The world is built from code when a level starts (`GateScenery`, `GateLevel`). There are no hand-made scenes to merge:
+`Main.unity` contains one object with the `Game` component.
+
+## Conventions
+- Metres. X east, Y up, Z north. The player starts in the south and looks along +Z.
+- Shapes show their front to -Z. A positive turn around Y is clockwise seen from above.
+- Solid world: *Default* layer. Things to touch: trigger boxes on layer 8. Player: *Ignore Raycast*.
+- Positions that a puzzle depends on belong in the core (for example `GateOfAwakening`), not in the scene code.
+
+## Everyday tasks
+| Task | How |
+|---|---|
+| Test the rules | `dotnet test Tools/CoreTests` (.NET 8 SDK), or the Test Runner window in Unity |
+| Create or refresh materials, quality levels, settings | Menu **Avaris → Set Up Project** (safe to repeat; it resets the values it owns) |
+| Android build | Menu **Avaris → Build Android APK** → `Builds/Avaris.apk` |
+| Same, from a command line | `Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod Avaris.Editor.ProjectSetup.BuildAndroid` |
+| Regenerate textures | `python3 Tools/generate_textures.py` |
+
+After the first import, commit the `.meta` files and the assets that the setup menu creates.
+
+## Controls while developing
+Tap or click to walk, touch and take · drag to look, or to turn a mechanism · **WASD** to walk freely · **Esc** to pause.
+
+## Adding a level
+1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`.
+2. Add its items and stories to `Catalog`.
+3. Add tests: solvable, not solvable by accident, and correct after `Capture`/`Restore`.
+4. Build its scene like `GateLevel`: create mechanisms, `Bind` them, react to `SolvedNow`.
+
+`Game` currently starts `GateLevel` directly. Give it a level lookup when the second level arrives.
+
+## Saves
+Three slots in `Application.persistentDataPath/saves`, as versioned JSON with a checksum. Each write goes to a temporary
+file first, and the last good file is kept as `.bak`. A damaged save falls back to it. Preferences are separate (`PlayerPrefs`).
+
+## Secrets
+Signing keys, passwords and Unity licence files never belong in the repository. `.gitignore` excludes the usual names.

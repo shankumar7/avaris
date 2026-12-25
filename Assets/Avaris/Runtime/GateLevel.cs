@@ -152,7 +152,7 @@ namespace Avaris
         static readonly Vector3 ShrineSlabDrop = Vector3.down * 3.6f;
         static readonly Vector3 DaisRise = Vector3.up * 1.05f;
         static readonly Vector3 GateDrop = Vector3.down * 5.6f;
-        static readonly Vector3 NicheDrop = Vector3.down * 1.3f;
+        static readonly Vector3 NicheDrop = Vector3.down * 1.45f;
 
         // --- 1. The Four Hours
 
@@ -268,7 +268,16 @@ namespace Avaris
                 puzzle.AvailabilityChanged += Lock;
                 puzzle.SolvedNow += Lock;
             }
+            // A slit in the ceiling lets in enough daylight to read the marks by.
+            frame.At(World(new Vector3(0f, 4.17f, 0.5f)), facing).Of(Surface.Light).Block(Vector3.zero, new Vector3(2.6f, 0.06f, 0.22f), 0.01f);
             frame.Create("Weight frame", transform, true);
+            var daylight = new GameObject("Shrine light").AddComponent<Light>();
+            daylight.transform.SetParent(transform, false);
+            daylight.transform.position = World(new Vector3(0f, 3.4f, 0.1f));
+            daylight.type = LightType.Point;
+            daylight.color = new Color(1f, 0.83f, 0.6f);
+            daylight.range = 8f;
+            daylight.intensity = 7f;
 
             Vector3 Hanging(int i, int height) => World(new Vector3((i - 1) * 1.15f, Bottom + height * Notch, 2.5f));
             puzzle.Changed += _ => StartCoroutine(Hang(stones, Hanging, puzzle));
@@ -331,7 +340,7 @@ namespace Avaris
                 post.Create($"{device} foot", transform, true, places[i].Flat());
                 var head = new MeshBuilder().Of(Surface.Gold).Ring(Vector3.zero, 0.62f, 0.78f, 0.16f, 36)
                     .Block(new Vector3(0f, -0.95f, 0f), new Vector3(0.16f, 0.4f, 0.16f), 0.03f);
-                if (i > 0) head.Of(Surface.Light).Disc(new Vector3(0f, 0f, -0.02f), 0.63f);
+                if (i > 0) head.Of(Surface.Mirror).Disc(new Vector3(0f, 0f, -0.02f), 0.63f);
                 var turning = head.Create(device, transform, false, places[i]).transform;
                 if (i == 0)
                 {
@@ -383,18 +392,20 @@ namespace Avaris
             var crystal = new MeshBuilder().Of(Surface.Light).Lathe(Vector3.zero, 6, new Vector2(0f, -1.1f), new Vector2(0.55f, 0f), new Vector2(0f, 1.1f))
                 .Create("Crystal", transform, false, Gate.Crystal.ToUnity());
             crystal.AddComponent<Drift>();
-            beam = Beam("Sunbeam", 0.12f);
-            crystalBeam = Beam("Crystal light", 0.3f);
+            beam = Beam("Sunbeam", 0.08f);
+            // It meets the rim beside the writing: in the middle it would cover the glyphs, and it would cross the view of the dial.
+            crystalBeam = Beam("Crystal light", 0.26f);
+            crystalBeam.endColor = new Color(1f, 0.82f, 0.5f, 0.1f);
             crystalBeam.positionCount = 2;
-            crystalBeam.SetPositions(new[] { Gate.Crystal.ToUnity(), new Vector3(0f, 0.05f, 4.4f) });
+            crystalBeam.SetPositions(new[] { Gate.Crystal.ToUnity(), new Vector3(1.85f, 0.05f, 5.35f) });
 
-            // What the crystal writes: large, medium, small, each inside a ring of the same size.
+            // What the crystal writes: large, medium and small, for the large, middle and small ring of the dial.
             var writing = new MeshBuilder().At(Vector3.zero, Quaternion.Euler(90f, 0f, 0f)).Of(Surface.Light);
             for (var i = 0; i < 3; i++)
             {
-                var y = new[] { 1.5f, 0.35f, -0.62f }[i];
-                var size = new[] { 0.5f, 0.36f, 0.26f }[i];
-                writing.Glyph(Gate.Revealed[i], new Vector3(0f, y - 0.1f, 0f), size, 0f, 0.13f, 0.02f);
+                var y = new[] { 1.12f, -0.28f, -1.28f }[i];
+                var size = new[] { 0.66f, 0.46f, 0.32f }[i];
+                writing.Glyph(Gate.Revealed[i], new Vector3(0f, y, 0f), size, 0f, 0.15f, 0.02f);
             }
             writing.Ring(new Vector3(0f, 0f, -0.01f), 2.02f, 2.08f, 0.02f);
             floorWriting = writing.Create("Writing", transform, false, new Vector3(0f, 0.05f, 4.4f));
@@ -455,7 +466,7 @@ namespace Avaris
                 var inner = outer - 0.42f;
                 var shape = new MeshBuilder().Of(ring % 2 == 0 ? Surface.Stone : Surface.Pale).Ring(Vector3.zero, inner, outer, 0.2f, 48).Of(Surface.Dark);
                 for (var slot = 0; slot < 8; slot++)
-                    shape.Glyph(Gate.RingShows(ring, slot), MeshBuilder.Clock(45f * slot) * (inner + 0.21f) + Vector3.back * 0.1f, 0.15f, 45f * slot, 0.17f);
+                    shape.Glyph(Gate.RingShows(ring, slot), MeshBuilder.Clock(45f * slot) * (inner + 0.21f) + Vector3.back * 0.1f, 0.172f, 45f * slot, 0.17f);
                 var turning = shape.Create($"Ring {ring + 1}", gateSlab, false, new Vector3(0f, 0f, -0.42f - ring * 0.03f)).transform;
                 var part = Interactable.Create<StepMechanism>($"Turn ring {ring + 1}", transform,
                     centre + Vector3.back * (0.15f + ring * 0.12f), new Vector3(outer * 2f, outer * 2f, 0.1f));
@@ -482,6 +493,7 @@ namespace Avaris
             var glow = new GameObject("Portal light").AddComponent<Light>();
             glow.transform.SetParent(portal, false);
             glow.transform.localPosition = Vector3.back * 1.2f;
+            glow.type = LightType.Point;
             glow.color = new Color(0.45f, 0.95f, 0.9f);
             glow.range = 11f;
             glow.intensity = 9f;
@@ -515,14 +527,15 @@ namespace Avaris
                     if (puzzle.AcceptsInput) puzzle.Set("entered", SequenceTracker.Push(Gate.Song, puzzle.GetList("entered"), stone));
                 };
             }
-            nicheSlab = new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Stone).Block(Vector3.zero, new Vector3(1.3f, 1.2f, 0.25f), 0.05f)
-                .Create("Niche slab", transform, true, World(new Vector3(0f, 0.55f, 1.55f))).transform;
-            new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Stone).Block(new Vector3(0f, 0.7f, 0.9f), new Vector3(2f, 1.9f, 0.4f), 0.08f)
-                .Block(new Vector3(-0.85f, 0.7f, 0.35f), new Vector3(0.4f, 1.9f, 0.9f), 0.06f).Block(new Vector3(0.85f, 0.7f, 0.35f), new Vector3(0.4f, 1.9f, 0.9f), 0.06f)
-                .Block(new Vector3(0f, 1.5f, 0.35f), new Vector3(2.1f, 0.4f, 1f), 0.06f)
-                .Of(Surface.Glow).Glyph("twin", new Vector3(0f, 0.6f, 0.69f), 0.34f)
+            nicheSlab = new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Stone).Block(Vector3.zero, new Vector3(1.3f, 1.3f, 0.25f), 0.05f)
+                .Create("Niche slab", transform, true, World(new Vector3(0f, 1.4f, 1.55f))).transform;
+            new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Stone).Block(new Vector3(0f, 1.1f, 0.9f), new Vector3(2f, 2.7f, 0.4f), 0.08f)
+                .Block(new Vector3(0f, 0.3f, 0.35f), new Vector3(1.5f, 0.9f, 0.9f), 0.05f)
+                .Block(new Vector3(-0.85f, 1.1f, 0.35f), new Vector3(0.4f, 2.7f, 0.9f), 0.06f).Block(new Vector3(0.85f, 1.1f, 0.35f), new Vector3(0.4f, 2.7f, 0.9f), 0.06f)
+                .Block(new Vector3(0f, 2.3f, 0.35f), new Vector3(2.2f, 0.4f, 1f), 0.06f)
+                .Of(Surface.Glow).Glyph("twin", new Vector3(0f, 1.45f, 0.69f), 0.36f)
                 .Create("Niche", transform, true, World(new Vector3(0f, 0f, 1.5f)));
-            var memory = Interactable.Create<Interactable>("Memory", transform, World(new Vector3(0f, 0.6f, 2f)), new Vector3(1.1f, 1.1f, 0.9f));
+            var memory = Interactable.Create<Interactable>("Memory", transform, World(new Vector3(0f, 1.45f, 2f)), new Vector3(1.1f, 1.1f, 0.9f));
             memory.Station = station;
             memory.Used += () => ReadStory("shadowless");
             void ShowMemory() => memory.gameObject.SetActive(puzzle.Solved);
@@ -542,12 +555,14 @@ namespace Avaris
         /// <summary>The wind plays the answer now and then. Each stone also lights up, so it can be read in silence.</summary>
         IEnumerator WindSong(Puzzle puzzle, Vector3 centre)
         {
+            var explained = false;
             while (!puzzle.Solved)
             {
                 yield return new WaitForSeconds(14f);
                 if (puzzle.Solved || puzzle.GetList("entered").Length > 0) continue;
-                if (Vector3.Distance(Player.transform.position, centre) > 24f) continue;
-                hud.Caption("[The wind rises. The stones answer, one after another.]");
+                if (Vector3.Distance(Player.transform.position, centre) > 15f) continue;
+                if (!explained) hud.Caption("[The wind rises. The stones answer, one after another.]");
+                explained = true;
                 foreach (var stone in Gate.Song)
                 {
                     StartCoroutine(Ring(stone));
@@ -560,8 +575,8 @@ namespace Avaris
 
         void BuildDiscoveries()
         {
-            AddInscription("colossus", new Vector3(-14.6f, 1f, -17.6f), new Vector3(2.2f, 3.6f, 2.4f), new Vector3(-12.2f, 1.7f, -17f), new Vector3(-17.2f, 2.2f, -18.6f), "colossus");
-            AddInscription("sanctum", new Vector3(0f, 5.6f, 23.9f), new Vector3(2.4f, 1.2f, 0.4f), new Vector3(0f, 3.4f, 18.6f), new Vector3(0f, 4.9f, 24f), "sanctum");
+            AddInscription("colossus", new Vector3(-14.6f, 1f, -17.6f), new Vector3(2.2f, 3.6f, 2.4f), new Vector3(-10.7f, 1.8f, -20.9f), new Vector3(-17.2f, 2.7f, -18.6f), "colossus");
+            AddInscription("sanctum", new Vector3(-3f, 3.1f, 19.4f), new Vector3(0.5f, 2.2f, 2.4f), new Vector3(0f, 3f, 19.4f), new Vector3(-3.1f, 3.05f, 19.4f), "sanctum");
             var shape = new MeshBuilder().Of(Surface.Glaze)
                 .Lathe(Vector3.zero, 10, new Vector2(0.07f, 0f), new Vector2(0.17f, 0.07f), new Vector2(0.15f, 0.13f), new Vector2(0.05f, 0.15f), new Vector2(0f, 0.15f))
                 .Block(new Vector3(0.19f, 0.1f, 0f), new Vector3(0.14f, 0.05f, 0.07f), 0.015f);
@@ -601,7 +616,7 @@ namespace Avaris
             }
             if (Puzzles.IsSolved(Gate.Weights)) daisLid.localPosition += DaisRise;
             lens.gameObject.SetActive(Puzzles.IsSolved(Gate.Weights) && Puzzles[Gate.Sun].Get("lens") == 0 && !journey.Has("sun_lens"));
-            crystalBeam.enabled = Puzzles.IsSolved(Gate.Sun);
+            crystalBeam.enabled = Puzzles.IsSolved(Gate.Sun) && !Puzzles.IsSolved(Gate.Dial);
             floorWriting.SetActive(Puzzles.IsSolved(Gate.Sun));
             var open = Puzzles.IsSolved(Gate.Dial);
             if (open) gateSlab.localPosition += GateDrop;
@@ -648,6 +663,7 @@ namespace Avaris
                     break;
                 case Gate.Dial:
                     journey.Unlock("gate_open");
+                    crystalBeam.enabled = false; // Its work is done, and it would cross the view of the opening gate.
                     OpenSanctum(true);
                     StartCoroutine(Slide(gateSlab, GateDrop, 6f));
                     yield return Player.Play(new PlayerRig.Shot { From = new Vector3(0f, 3f, 6f), To = new Vector3(0f, 2.9f, 9.6f), LookFrom = new Vector3(0f, 4.6f, 14f), LookTo = new Vector3(0f, 3.5f, 20f), Seconds = 7f, Fov = 56f });
