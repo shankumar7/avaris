@@ -5,7 +5,7 @@ Built with **Unity 6.3 LTS (6000.3.31f1)**, C# and the Universal Render Pipeline
 
 > **Early development.** See [TASKS.md](TASKS.md) for what works, what has been tested, and what has not.
 
-Playable in code: four levels of Chapter 1, with music, separate volumes, notes, hints and an on-screen stick.
+Playable in code: all six levels of Chapter 1, with music, separate volumes, notes, hints and an on-screen stick.
 
 ## Build in the cloud, without installing Unity
 Unity Build Automation makes the Android app on Unity's machines. The steps are in

@@ -29,7 +29,7 @@ namespace Avaris.Core
         };
 
         /// <summary>Levels that exist. Everything else is shown as not yet uncovered.</summary>
-        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4" };
+        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6" };
 
         public static readonly Item[] Items =
         {
@@ -43,6 +43,10 @@ namespace Avaris.Core
                 Text = "Worn smooth by one hand. The street has no lock that it fits." },
             new Item { Id = "seed_jar", Title = "The Sealed Jar", Glyph = "water", Level = "1-4",
                 Text = "Seed grain, still sealed. On the wax is a date that has not come yet." },
+            new Item { Id = "measuring_cord", Title = "The Measurer's Cord", Glyph = "eye", Level = "1-5",
+                Text = "One knot for each morning. Toward the end the knots stand closer together, as if to save cord." },
+            new Item { Id = "short_hand", Title = "The Short Hand", Glyph = "dusk", Level = "1-6",
+                Text = "The hand of a small clock. It is worn on the side that would touch if someone kept pushing it back." },
         };
 
         public static readonly Story[] Stories =
@@ -108,6 +112,44 @@ namespace Avaris.Core
             new Story { Id = "last_harvest", Title = "Fourth Memory: The Last Harvest", Level = "1-4", IsMemory = true,
                 Text = "They are sealing the jars. A woman presses her thumb into the wax and looks straight at you.\n"
                     + "\"You will be hungry,\" she says, \"for something. We could not agree on what.\"" },
+
+            new Story { Id = "fist_rule", Title = "The Closed Hand", Level = "1-5",
+                Text = "The thumb does as it likes. Any other finger will move only while the one beside it, toward the thumb, is closed,\nand every finger before that one is open." },
+            new Story { Id = "gaze_rule", Title = "One Gaze", Level = "1-5",
+                Text = "Each eye goes its own way. What she saw is where the two ways cross.\nShe kept it by closing her eyes." },
+            new Story { Id = "gaze_first", Title = "First Look", Level = "1-5",
+                Text = "First, each morning, she looked for what was still alive under the ground." },
+            new Story { Id = "gaze_second", Title = "Second Look", Level = "1-5",
+                Text = "Then she looked at what had never moved,\nto be sure that it was not she who had." },
+            new Story { Id = "gaze_third", Title = "Held in the Hand", Level = "1-5",
+                Text = "Last she looked where someone would come in.\nShe closed her hand on this, so that nobody would know she was waiting." },
+            new Story { Id = "heart_rule", Title = "Two Chambers", Level = "1-5",
+                Text = "Morning lives in the eastern chamber and evening in the western.\nNoon is where they cross. Nothing leaves one without passing through the other." },
+            new Story { Id = "hand_numbers", Title = "Counting on One Hand", Level = "1-5",
+                Text = "A raised thumb is one. Each finger after it is worth twice the last.\nWe counted to thirty-one and never needed the other hand." },
+            new Story { Id = "hand_question", Title = "Unsigned", Level = "1-5",
+                Text = "Some of us said no. We each left a small figure, low on a wall, where she would have to turn her head to see it.\nHer other hand still asks how many we were." },
+            new Story { Id = "dissent", Title = "Fifth Memory: Those Who Said No", Level = "1-5", IsMemory = true,
+                Text = "They are asked one at a time, and one at a time they say no. There are nineteen of them.\n"
+                    + "You try to see their faces. You only hear the answers.\nEach of them has your voice." },
+
+            new Story { Id = "clock_wheels", Title = "The First Wheel", Level = "1-6",
+                Text = "The first wheel is a day. The last wheel is a watch, and there are eight in a day.\nWhile the first goes round once, let the last go round eight times." },
+            new Story { Id = "clock_teeth", Title = "The Wheelwright", Level = "1-6",
+                Text = "Each wheel wears its number. A wheel of twelve turns a wheel of three four times.\nBut they must touch: neither clash, nor leave a gap." },
+            new Story { Id = "watch_names", Title = "The Row of Watches", Level = "1-6",
+                Text = "Two dawns, two noons, two dusks and two nights.\nThe row begins in the east, and it begins in the dark." },
+            new Story { Id = "watch_early", Title = "Of Dawn and Noon", Level = "1-6",
+                Text = "Between the two dawns stands one stone.\nBetween the two noons stand two." },
+            new Story { Id = "watch_late", Title = "Of Dusk and Night", Level = "1-6",
+                Text = "Between the two dusks stand three stones.\nBetween the two nights stand four." },
+            new Story { Id = "clock_light", Title = "The Long Way Round", Level = "1-6",
+                Text = "The gate does not ask whether the light arrived.\nIt asks whether all five of them saw it pass." },
+            new Story { Id = "clock_truth", Title = "On the Foot of the Needle", Level = "1-6",
+                Text = "Travellers thought that it told the hour. It never did.\nIt tells how much is left." },
+            new Story { Id = "held_noon", Title = "Sixth Memory: Held", Level = "1-6", IsMemory = true,
+                Text = "Someone reaches up and holds the great hand still. For one breath nothing in the square has a shadow.\n"
+                    + "\"When it moves again,\" they say, \"it will be because you let it.\"" },
         };
 
         public static readonly Achievement[] Achievements =
@@ -121,6 +163,8 @@ namespace Avaris.Core
             new Achievement { Id = "level_1_2", Title = "Weighed", Glyph = "twin", Text = "Close the ledger of the Weighing Hall." },
             new Achievement { Id = "level_1_3", Title = "The Sky Turned Back", Glyph = "dusk", Text = "Pass the Street of Shadows." },
             new Achievement { Id = "level_1_4", Title = "Nothing Wasted", Glyph = "seed", Text = "Open the Granary of Hours." },
+            new Achievement { Id = "level_1_5", Title = "Heart of Stone", Glyph = "eye", Text = "Pass through the Buried Colossus." },
+            new Achievement { Id = "level_1_6", Title = "Noon", Glyph = "zenith", Text = "Finish the Lost Sands." },
             new Achievement { Id = "rememberer", Title = "Rememberer", Glyph = "spiral", Text = "Recover four memories." },
         };
 

@@ -10,6 +10,7 @@ Nothing here has been seen in the real Unity editor yet, so expect this list to 
 
 ## Fixed before the first Unity run
 Found by tests, the simulated playthrough and its pictures:
+- 1-5: the ring of the heart covered its own reset mark, a drift buried the hidden cord, and the reset mark stayed in the air after the heart sank.
 - 1-3: the five-sided drums showed an edge to the player, so no sign could be read.
 - 1-2: the ledger said "west" on a wall that runs north to south.
 - 1-2: stones on the scales hid each other and could not be tapped.

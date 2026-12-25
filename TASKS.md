@@ -1,13 +1,13 @@
 # Tasks
 
-Status: four levels of Chapter 1 are written. **No part has run in the real Unity yet.**
+Status: all six levels of Chapter 1 are written. **No part has run in the real Unity yet.**
 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 57 of 57 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour and the five families each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 69 of 69 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches and the long way of the light each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors. The render pipeline package was represented by stand-ins |
-| Levels 1-1 to 1-4 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
+| Levels 1-1 to 1-6 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
 | Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
 | Music files | Same result on every run, equal loudness (-19 LUFS), no jump at the loop point. **Nobody has listened to them** |
@@ -36,7 +36,7 @@ Status: four levels of Chapter 1 are written. **No part has run in the real Unit
 - [ ] Particles
 
 ## Later
-- [ ] Chapter 1, levels 5 and 6, then chapters 2–5 (designed in GAME_DESIGN.md, not built)
+- [ ] Chapters 2–5 (designed in GAME_DESIGN.md, not built)
 - [ ] Mechanics for them: pressure plates, moving platforms, water, viewpoint alignment, and others
 - [ ] The three endings
 - [ ] Before selling: check that the Unity licence in use permits it. The Student plan is meant for learning

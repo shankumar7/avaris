@@ -204,6 +204,51 @@ def granary():
     p.write()
 
 
+def colossus():
+    """Someone very large, breathing. Five notes close like fingers and open again in another order."""
+    p = Piece("colossus", 54, 80, 15)
+    for start, notes in ((0, (33, 45, 52)), (10, (33, 45, 53)), (20, (31, 43, 50)), (30, (33, 45, 52)), (40, (29, 41, 48)), (50, (31, 43, 55)), (60, (33, 45, 53)), (70, (33, 45, 52))):
+        p.pad(notes, start, 7, 0.14, 3.2)  # The gap before the next chord is the breath.
+        p.drum(start, 0.30, 44)
+        p.drum(start + 0.8, 0.16, 41)
+    fingers = (57, 60, 62, 64, 69)
+    for part, order in enumerate(((0, 1, 2, 3, 4), (4, 2, 3, 1, 0), (0, 2, 1, 4, 3), (3, 4, 1, 2, 0))):
+        for step, finger in enumerate(order):
+            p.bar(fingers[finger] - (2 if part == 2 and finger in (0, 3) else 0), part * 20 + 3 + step * 1.5, 0.20, -0.5 + step * 0.25, 3.0)
+            if part % 2:
+                p.pluck(fingers[finger] - 12, part * 20 + 12 + step, 0.18, 0.5 - step * 0.25, 2.8, 0.8)
+    for at, note, length in ((13, 69, 3), (16, 67, 1), (17, 64, 3), (33, 72, 2), (35, 71, 2), (37, 69, 4), (53, 74, 3), (56, 72, 1), (57, 67, 4), (72, 64, 6)):
+        p.breath(note, at, length, 0.10, 0.2)
+    p.write(4.4)
+
+
+def meridian():
+    """A clock: wheels of three, four and eight run over one another, and the song of the gate comes back, whole."""
+    p = Piece("meridian", 88, 128, 16)
+    chords = ((38, (50, 57, 62)), (36, (48, 55, 64)), (43, (50, 55, 62)), (38, (50, 57, 66)), (34, (50, 58, 65)), (36, (52, 55, 60)), (43, (50, 58, 62)), (38, (50, 57, 66)))
+    for part, (root, notes) in enumerate(chords):
+        start = part * 16
+        p.pad((root, *notes), start, 16, 0.085)
+        for step in range(32):
+            if step % 8 == 0:
+                p.bar(notes[2] + 12, start + step / 2, 0.15, 0.5, 1.8)
+            elif part > 0:
+                p.bar(notes[step % 3] + 12, start + step / 2, 0.055 + 0.03 * (step % 4 == 0), -0.5 + (step % 4) * 0.3, 0.9)
+        for at in range(0, 16, 4):
+            p.pluck(root + (7 if at % 8 else 0), start + at, 0.30, -0.15, 2.8, 0.8)
+            p.drum(start + at, 0.20 if at % 8 == 0 else 0.11, 56)
+        for step in range(16):
+            p.shaker(start + step, 0.035 if step % 2 else 0.05, 0.45 if step % 2 else -0.45)
+    phrase = ((0, 62, 1.5), (1.5, 63, 0.5), (2, 66, 1.5), (3.5, 67, 1.5), (5, 66, 1.5), (6.5, 63, 0.5), (7, 62, 4))
+    for start in (48, 112):
+        for at, note, length in phrase:
+            p.breath(note + 12, start + at, length, 0.12, 0.15)
+            p.pluck(note, start + at, 0.24, -0.35)
+    for at, note, length in ((66, 74, 3), (69, 77, 3), (72, 74, 4), (81, 72, 3), (84, 76, 2), (86, 79, 5), (97, 78, 1), (98, 79, 3), (101, 77, 3), (104, 74, 5)):
+        p.breath(note, at, length, 0.09, -0.2)
+    p.write()
+
+
 if __name__ == "__main__":
-    for piece in (gate, hall, street, granary):
+    for piece in (gate, hall, street, granary, colossus, meridian):
         piece()

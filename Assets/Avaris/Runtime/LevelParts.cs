@@ -81,7 +81,7 @@ namespace Avaris
         }
 
         /// <summary>A plaque on a wall, or on its own foot. Its signs and notches are part of the clue.</summary>
-        protected void AddTablet(string story, Vector3 centre, Vector3 front, string waypoint, string[] signs, int notches = 0, bool standing = false)
+        protected FocusStation AddTablet(string story, Vector3 centre, Vector3 front, string waypoint, string[] signs, int notches = 0, bool standing = false)
         {
             var spot = new Spot(centre, front);
             var wide = Mathf.Max(1.25f, signs.Length * 0.44f + 0.3f);
@@ -93,14 +93,17 @@ namespace Avaris
                 shape.Of(Surface.Dark).Block(new Vector3((i - (notches - 1) * 0.5f) * 0.14f, signs.Length > 0 ? -0.36f : 0f, -0.12f), new Vector3(0.05f, signs.Length > 0 ? 0.2f : 0.5f, 0.03f), 0.005f);
             if (standing) shape.Of(Surface.Stone).Block(new Vector3(0f, -0.57f - centre.y * 0.5f, 0.02f), new Vector3(wide * 0.6f, centre.y, 0.34f), 0.05f);
             shape.Create($"Tablet {story}", transform, true);
-            ReadAt(AddStation($"Inscription {story}", spot, new Vector2(wide + 0.3f, 1.6f), 2.5f, waypoint), story);
+            var station = AddStation($"Inscription {story}", spot, new Vector2(wide + 0.3f, 1.6f), 2.5f, waypoint);
+            ReadAt(station, story);
+            return station;
         }
 
         // --- Mechanisms
 
-        protected void AddReset(Puzzle puzzle, FocusStation station, Vector3 at, Quaternion facing)
+        /// <param name="carrier">What the mark is fixed to, when that can move away.</param>
+        protected void AddReset(Puzzle puzzle, FocusStation station, Vector3 at, Quaternion facing, Transform carrier = null)
         {
-            new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Gold).Ring(Vector3.zero, 0.09f, 0.16f, 0.06f, 20, 30f, 330f).Create("Reset mark", transform, false, at);
+            new MeshBuilder().At(Vector3.zero, facing).Of(Surface.Gold).Ring(Vector3.zero, 0.09f, 0.16f, 0.06f, 20, 30f, 330f).Create("Reset mark", carrier ? carrier : transform, false, carrier ? carrier.InverseTransformPoint(at) : at);
             var reset = Interactable.Create<Interactable>($"Reset {puzzle.Id}", transform, at, Vector3.one * 0.55f);
             reset.Station = station;
             reset.Used += puzzle.Reset;
@@ -275,6 +278,17 @@ namespace Avaris
             line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             line.enabled = false;
             return line;
+        }
+
+        /// <summary>For drawing only: the beam ends where it meets a wall. The rules do not depend on the scene.</summary>
+        protected static System.Numerics.Vector3? StopAtStone(System.Numerics.Vector3 from, System.Numerics.Vector3 to)
+        {
+            Vector3 a = from.ToUnity(), b = to.ToUnity();
+            var direction = (b - a).normalized;
+            // Start and stop short, so a device's own frame does not count.
+            var length = Vector3.Distance(a, b) - 2.4f;
+            return length > 0f && Physics.Raycast(a + direction * 1.2f, direction, out var hit, length, 1, QueryTriggerInteraction.Ignore)
+                ? hit.point.ToCore() : (System.Numerics.Vector3?)null;
         }
 
         /// <summary>Lets a value drift to where it should be, or puts it there at once.</summary>

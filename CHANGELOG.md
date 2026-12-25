@@ -5,6 +5,8 @@
 - Level 1-2, *The Weighing Hall*: a sliding bolt, great scales to measure with, a ledger to fill in, four hidden seeds.
 - Level 1-3, *The Street of Shadows*: linked lamps, a disc that turns the real sun over three obelisks, a five-family riddle, a knocking game.
 - Level 1-4, *The Granary of Hours*: three vessels of sand, a wall of channels, four rings that turn each other, stacked jars.
+- Level 1-5, *The Buried Colossus*: a fist whose fingers hold each other, two eyes to aim at stones, a heart of two crossing rings, a hand that counts.
+- Level 1-6, *Meridian*, the end of the chapter: clock wheels that must mesh, eight watches to put in order, light led past five mirrors, a broken picture.
 - Clue tablets in every level, and **Notes** in the pause menu that keep what has been read.
 - Level select, and going on from one level to the next.
 - Music: one original looping piece per level, written by `Tools/generate_music.py`.

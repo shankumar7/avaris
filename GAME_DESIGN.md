@@ -47,7 +47,7 @@ Collectibles are never needed for the first two endings or for level progression
 
 ## 3. Structure — 5 chapters × 6 levels
 
-**Status: the rules of 1-1 are implemented and tested. All others are designed only at the level of this table.**
+**Status: Chapter 1 is written and its rules are tested; it has not run in the real Unity yet. Chapters 2–5 are designed only at the level of this table.**
 
 | # | Level | New idea |
 |---|---|---|
@@ -148,10 +148,11 @@ the pillars at the second. Short control prompts appear once and only if the pla
 ### Target length
 10–20 minutes for a first-time player. **Not yet playtested with people.**
 
-## 5b. Levels 1-2 to 1-4
+## 5b. Levels 1-2 to 1-6
 
 How difficulty rises: 1-1 shows its answers, 1-2 makes the player measure, 1-3 makes them combine written clues, 1-4 adds
-mechanisms that disturb each other. Shortest solutions in moves are given as a rough measure.
+mechanisms that disturb each other, 1-5 asks for long plans in which the right step first looks like a step back, and 1-6 asks for
+reasoning before anything is touched. Shortest solutions in moves are given as a rough measure.
 
 | Level | Step | Puzzle | Where the clue is | Shortest |
 |---|---|---|---|---|
@@ -167,10 +168,20 @@ mechanisms that disturb each other. Shortest solutions in moves are given as a r
 | | 2 | **The Channels**: turn twenty tiles so sand reaches three mouths | Sand shows how far it gets; tablet | — |
 | | 3 | **Rings That Lean**: each of four rings drags others along; the signs are the answers to four riddles | Four riddle tablets with 1–4 notches | 8 |
 | | ○ | **The Stacked Jars**: a larger frame than the bolt | — | 22 |
+| **1-5 Buried Colossus**, afternoon | 1 | **The Closed Hand**: a finger moves only while its neighbour toward the thumb is closed and all before that are open | Tablet beside the hand | 21 |
+| | 2 | **One Gaze**: turn two eyes until their lines cross on a stone, close them, three times in the right order | Three riddle tablets with 1–3 notches; the third lies inside the fist | — |
+| | 3 | **Two Chambers**: two rings share two places; sort evening, noon and morning stones | Tablet in the chamber; signs above the rings | 8 |
+| | ○ | **The Counting Hand**: hold up a number, where each finger is worth twice the last | Nineteen small figures on three walls; two tablets | 3 |
+| **1-6 Meridian**, morning until noon | 1 | **The First Wheel**: four of six wheels, two pairs that must just touch, so that the last turns eight times as fast as the first | Dots on the wheels; two tablets | 8 taps |
+| | 2 | **Eight Watches**: each hour stands twice, with one, two, three and four stones between | Three tablets; exactly one order fits | — |
+| | 3 | **The Long Way Round**: five mirrors lead light once around the square; shorter ways reach the gate too but do not open it | The beam itself; tablet; notches on the feet | — |
+| | ○ | **The Broken Sun**: slide eight picture tiles into place | The picture; dots number the tiles | 22 |
 
 ○ optional; opens a niche with a memory. Every level also hides one artifact. What has been read is kept under **Notes**.
 
 Story clue in 1-3: one trail of footprints, and all of it leads *out* of the portal.
+In 1-5 nineteen people said no, and each had the player's voice. In 1-6 the needle does not tell the hour but how much is left, and when
+the light arrives the sun climbs to noon and the shadows of the square draw in.
 
 ## 6. Interaction
 

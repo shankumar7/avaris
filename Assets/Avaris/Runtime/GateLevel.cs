@@ -309,17 +309,6 @@ namespace Avaris
             beam.SetPositions(path.Points.Select(p => p.ToUnity()).ToArray());
         }
 
-        /// <summary>For drawing only: the beam ends where it meets a wall. The rules do not depend on the scene.</summary>
-        static System.Numerics.Vector3? StopAtStone(System.Numerics.Vector3 from, System.Numerics.Vector3 to)
-        {
-            Vector3 a = from.ToUnity(), b = to.ToUnity();
-            var direction = (b - a).normalized;
-            // Start and stop short, so a device's own frame does not count.
-            var length = Vector3.Distance(a, b) - 2.4f;
-            return length > 0f && Physics.Raycast(a + direction * 1.2f, direction, out var hit, length, 1, QueryTriggerInteraction.Ignore)
-                ? hit.point.ToCore() : (System.Numerics.Vector3?)null;
-        }
-
         // --- 4. The Dial
 
         void BuildDial()

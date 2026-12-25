@@ -42,6 +42,8 @@ namespace Avaris
                 case WeighingHall.LevelId: return place.AddComponent<HallLevel>();
                 case StreetOfShadows.LevelId: return place.AddComponent<StreetLevel>();
                 case GranaryOfHours.LevelId: return place.AddComponent<GranaryLevel>();
+                case BuriedColossus.LevelId: return place.AddComponent<ColossusLevel>();
+                case Meridian.LevelId: return place.AddComponent<MeridianLevel>();
                 default: throw new ArgumentException($"There is no level {id}");
             }
         }

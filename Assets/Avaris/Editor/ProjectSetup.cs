@@ -143,7 +143,7 @@ namespace Avaris.Editor
             EditorUtility.SetDirty(sky);
             palette.sky = sky;
             // In the order of the Track enum.
-            palette.music = new[] { "gate", "hall", "street", "granary" }.Select(name =>
+            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian" }.Select(name =>
             {
                 var path = $"{Root}/Art/Music/{name}.ogg";
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path);
