@@ -1,0 +1,170 @@
+# AVARIS: The Forgotten Civilization — Game Design Document
+
+First-person 3D puzzle adventure. Landscape, mobile first, fully offline.
+No combat, no timers, no ads, no purchases.
+
+## 1. Pillars
+
+1. **The place is the puzzle.** Mechanisms are architecture. Every solution visibly changes the world.
+2. **Everything is deducible.** Each answer is stated somewhere in the world, in shapes. Nothing depends
+   on colour or hearing alone, and no solution requires guessing.
+3. **Nothing can be broken.** All puzzle state spaces are closed: from any state the solution is reachable.
+4. **Say little.** Inscriptions are at most two or three sentences.
+
+## 2. Story
+
+### What the player believes
+A traveller finds a ruin of Avaris, a civilization that vanished thousands of years ago.
+
+### What is true
+Avaris learned that its sun was entering a long dimming. It could not be prevented, only waited out.
+They built one instrument the size of a world, and every temple is a component of it. They then stored
+themselves in it, as light, until the sun recovered. They did not die and they did not leave. **They set, as a sun sets.**
+
+They did not trust themselves to judge when to wake. Those inside would always vote for one more safe
+century. So they made someone from outside the choice: the **Waker**, assembled from the memories of those
+who disagreed. That is the player. The gateways do not lead to places. They lead to *recollections*.
+
+### How it is revealed
+| Chapter | Belief overturned | Told by |
+|---|---|---|
+| 1 Lost Sands | "They worshipped the sun" → temples are instruments that *measure* it | Murals of figures without shadows; one trail of footprints leading *out* of the gate |
+| 2 Silent Forest | "It was abandoned" → everything was shut down in order, by schedule | Tools cleaned and put away; waterways closed upstream-first |
+| 3 Frozen Kingdom | "Their dates are ancient" → the calendar counts *down* | Observatory records that end at today |
+| 4 Beyond the Clouds | "These are places" → architecture repeats, with someone's errors in it | The same room remembered by two people, differently |
+| 5 Forgotten Core | "I found the artifact" → it was made for your hand | Your own footprints, already in the dust |
+
+### Endings
+Evaluated by `Endings.Evaluate()` from what was found, plus one decision in 5-6.
+
+| Ending | Condition | Meaning |
+|---|---|---|
+| **Daybreak** | Choose *wake* | The stored light is released. They return to a world they no longer know. |
+| **The Long Night** | Choose *keep* | You close the core and stay as its keeper. |
+| **Ember** (hidden) | Every memory and at least 80 % of inscriptions, choose *carry* | You take them with you, a few at a time, asking each one. |
+
+Collectibles are never needed for the first two endings or for level progression.
+
+## 3. Structure — 5 chapters × 6 levels
+
+**Status: the rules of 1-1 are implemented and tested. All others are designed only at the level of this table.**
+
+| # | Level | New idea |
+|---|---|---|
+| 1-1 | **The Gate of Awakening** | Turning stone, coupled levers, sunlight, rings |
+| 1-2 | The Weighing Hall | Sliding blocks as counterweights |
+| 1-3 | Street of Shadows | Shadows cast by movable statues complete reliefs |
+| 1-4 | The Granary of Hours | Falling sand as energy: fill, drain, balance |
+| 1-5 | The Buried Colossus | One figure, puzzles in its hands, eyes and heart |
+| 1-6 | Meridian | A solar clock the size of a level |
+| 2-1 | Root and Lintel | Water channels and sluices |
+| 2-2 | The Turning Bridge | Bridges driven by water wheels |
+| 2-3 | Still Water | Shapes complete only in reflection |
+| 2-4 | The Quiet Mill | Interlocking gears and flow |
+| 2-5 | Canopy Choir | Patterns in leaves, birds, sound (all with visual equivalents) |
+| 2-6 | The Last Sluice | Close the forest's machine in the right order |
+| 3-1 | Whiteout Stair | Sliding ice platforms |
+| 3-2 | The Prism Vault | Splitting and recombining beams by shape-coded bands |
+| 3-3 | Cold Engine | Warm/cold states change what moves |
+| 3-4 | Observatory of the Downward Count | Star charts and dates |
+| 3-5 | Parallax | Forms aligned by viewpoint |
+| 3-6 | Glass Heart | Mirrors, heat and ice together |
+| 4-1 | First Island | Moving platforms |
+| 4-2 | Which Way Is Down | Gravity plates |
+| 4-3 | The Folded Temple | Rotating rooms |
+| 4-4 | Carrier | Moving energy between islands |
+| 4-5 | Two Rooms | Two memories of one place, compared |
+| 4-6 | Zenith | Architecture that assembles from one viewpoint |
+| 5-1 | Descent | Energy circuits |
+| 5-2 | The Schedule | Decoding the full glyph language |
+| 5-3 | Quorum | Machines that need several solved states at once |
+| 5-4 | The Waker's Room | Your own origin |
+| 5-5 | Five Engines | One from each chapter, coupled |
+| 5-6 | Sunrise | The decision |
+
+## 4. Art direction
+
+Low-poly monumental masses with bevelled edges, warm raking light and cool ambient shade.
+Detail comes from light, joints and engraving, never clutter. Glow is reserved for **Avarian light**, so
+glowing always means *active*.
+
+| Chapter | Palette |
+|---|---|
+| Lost Sands | sandstone `#D9A871`, amber `#E8913A`, gold `#C79A3B`, turquoise `#3FB8AF` |
+| Silent Forest | emerald, moss, stone grey, warm sun |
+| Frozen Kingdom | ice blue, silver, white, violet |
+| Beyond the Clouds | sky blue, ivory, gold, lavender |
+| Forgotten Core | obsidian, dark blue, purple, cyan |
+
+**Glyphs.** Avarian writing is a set of original stroke glyphs defined once in `Assets/Avaris/Core/Glyphs.cs`.
+The same data makes 3D engravings and interface icons.
+
+## 5. Level 1-1 — The Gate of Awakening
+
+### Map
+```
+                 N (+Z)
+          ┌──── sanctum ────┐   portal
+          │                 │
+   ═══════╧══ GATE + DIAL ══╧═══════     crystal above the gate
+                 ☼ floor (light reveals the three glyphs)
+  west mirror                       singing stones (secret)
+  WEIGHT SHRINE      DAIS        HELIOSTAT      east mirror
+   (levers)     (hidden lens)
+              IV ▮       ▮ II
+                              colossus head
+             III ▮       ▮ I
+             stela (clue)
+                 START
+```
+
+### Chain
+| Step | Puzzle | Clue | Opens |
+|---|---|---|---|
+| 1 | **The Four Hours** — turn four pillar drums so the right glyph faces the path | Fallen stela: the sun over pillars of 1–4 notches | Slab of the weight shrine |
+| 2 | **The Three Weights** — three levers, each lifting a different *set* of weights; wraps after the top | Dots on each lever show its weights; gold marks show target heights | The dais unfolds: **Sun Lens** |
+| 3 | **The Borrowed Sun** — set the lens in the heliostat, then turn it and two mirrors until light meets the crystal | The beam itself; mirrors' sight-lines | Crystal projects three glyphs on the floor |
+| 4 | **The Dial** — turn three rings to the projected glyphs | Large glyph = outer ring, small = inner | The gate |
+| 5 | Walk through the sanctum to the portal | | Level complete |
+
+Each step uses what the previous one gave: the pillars power the shrine, the shrine lifts the lens, the lens carries light, light writes
+the answer to the dial.
+
+**Optional — The Singing Stones.** Every so often wind makes five stones ring in order. They glow and shed sand as they sound, and a relief shows the
+order, so it can be solved in silence. Opens a niche with a memory.
+
+### Collectibles
+| Kind | Name | Where |
+|---|---|---|
+| Artifact (story) | Sun Lens | Dais |
+| Artifact (hidden) | The Unlit Lamp | Behind the colossus head |
+| Memory (hidden) | First Memory: *Shadowless* | Singing Stones niche |
+| Inscriptions ×4 | Stela, Colossus, Shrine, Sanctum | |
+
+### Teaching without tutorials
+The opening frame faces down the processional way. The first waypoint is a pulsing ring in the centre of view. The stela stands at the first stop,
+the pillars at the second. Short control prompts appear once and only if the player has not yet done the action.
+
+### Target length
+10–20 minutes for a first-time player. **Not yet playtested with people.**
+
+## 6. Interaction
+
+| Gesture | Exploring | At a mechanism |
+|---|---|---|
+| Tap ground / marker | Walk there | — |
+| Tap object | Approach or use | Use / one step |
+| Drag on a moving part | Moves the part | Moves the part |
+| Drag elsewhere | Look | Look a little around the subject |
+| Pinch / wheel | — | Zoom |
+| Back / Esc | Pause | Step back |
+
+A gesture belongs to whatever was under the finger when it began, so looking and manipulating never conflict.
+
+## 7. Hints
+Three stages for each puzzle: *direct attention → explain the mechanism → full solution.* Free, optional, counted locally and never punished.
+The hint panel always refers to the first available unsolved puzzle on the main path, or to the mechanism being looked at.
+
+## 8. Accessibility
+Text size, sensitivity, reduced motion (cuts replace camera moves, no head bob, no portal rush), high-contrast markers, captions for meaningful sounds,
+optional tutorial prompts, invert look. Shape carries all puzzle meaning; colour and sound only repeat it.

@@ -1,0 +1,13 @@
+# Asset sources and licences
+
+| Asset | Source | Licence |
+|---|---|---|
+| `Art/Fonts/Marcellus-Regular.ttf` | Google Fonts, Brian J. Bonislawsky (Astigmatic) | SIL OFL 1.1 — `Marcellus-OFL.txt` |
+| `Art/Fonts/Jost-Variable.ttf` | Google Fonts, The Jost Project Authors | SIL OFL 1.1 — `Jost-OFL.txt` |
+| `Art/Textures/*.png` | Original, made by `Tools/generate_textures.py` | Project |
+| Glyphs (`Core/Glyphs.cs`) | Original | Project |
+| All geometry | Original, generated from code | Project |
+
+Both fonts may be bundled in a commercial game. Their licence files must stay in the project.
+Unity packages are used under the Unity Companion License. A Unity Student licence is for learning: before selling
+the game, check Unity's current terms and move to Personal or Pro.

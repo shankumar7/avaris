@@ -1,0 +1,59 @@
+"""Generates every texture in Assets/Avaris/Art/Textures. Original, tileable, no external sources.
+Usage: python3 Tools/generate_textures.py"""
+import pathlib, struct, zlib
+import numpy as np
+
+OUT = pathlib.Path(__file__).resolve().parent.parent / "Assets" / "Avaris" / "Art" / "Textures"
+N = 512
+rng = np.random.default_rng(7)
+
+def fbm(beta, low=1, high=None, stretch=(1.0, 1.0), size=N):
+    """Tileable noise from a filtered spectrum, normalised to 0..1."""
+    f = np.fft.fftfreq(size) * size
+    fy, fx = np.meshgrid(f * stretch[1], f * stretch[0], indexing="ij")
+    r = np.hypot(fx, fy); r[0, 0] = 1
+    amp = r ** (-beta); amp[r < low] = 0
+    if high: amp[r > high] = 0
+    n = np.fft.ifft2(np.fft.fft2(rng.standard_normal((size, size))) * amp).real
+    lo, hi = np.percentile(n, [0.5, 99.5])
+    return np.clip((n - lo) / (hi - lo), 0, 1)
+
+def normal_map(h, strength):
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * strength
+    dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * strength
+    n = np.dstack([-dx, dy, np.ones_like(h)])  # OpenGL convention: +Y up
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    return n * 0.5 + 0.5
+
+def save(name, img):
+    a = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
+    if a.ndim == 2: a = np.dstack([a] * 3)
+    h, w, _ = a.shape
+    raw = b"".join(b"\0" + a[y].tobytes() for y in range(h))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    (OUT / name).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+OUT.mkdir(parents=True, exist_ok=True)
+
+# Sandstone. R fine grain, G soft blotches, B sediment bands with pits cut into them.
+grain = fbm(0.55, 20)
+blotch = fbm(1.6, 1, 40)
+strata = fbm(1.1, 2, 90, stretch=(5.0, 1.0))
+pits = np.clip((fbm(0.9, 14, 90) - 0.76) * 5, 0, 1)
+bands = np.clip(strata * (1 - 0.7 * pits), 0, 1)
+save("stone_detail.png", np.dstack([grain, blotch, bands]))
+save("stone_normal.png", normal_map(0.35 * grain + 0.5 * blotch + 0.9 * strata - 1.1 * pits, 2.6))
+
+# Sand. Wind ripples that fork and wander, plus grain.
+y, x = np.mgrid[0:N, 0:N] / N
+warp = fbm(2.0, 1, 12) - 0.5
+warp2 = fbm(1.8, 1, 16) - 0.5
+phase = 2 * np.pi * (11 * y + 1.1 * warp * 2.2) + 2.6 * np.sin(2 * np.pi * (x + warp2 * 0.8))
+ripple = (0.5 + 0.5 * np.sin(phase + 0.45 * np.sin(phase))) * (0.45 + 0.55 * fbm(1.7, 1, 10))
+save("sand_normal.png", normal_map(ripple * 1.0 + 0.1 * fbm(0.4, 30), 3.4))
+save("sand_detail.png", np.dstack([fbm(0.35, 30), fbm(1.7, 1, 40), ripple]))
+
+# General purpose noise for clouds, dust, light and the portal.
+save("noise.png", np.dstack([fbm(1.5, 1), fbm(1.2, 3), fbm(1.9, 1, 60, stretch=(3.0, 1.0))]))
+print("textures written to", OUT)

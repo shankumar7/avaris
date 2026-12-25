@@ -1,0 +1,124 @@
+using System;
+using System.Linq;
+
+namespace Avaris.Core
+{
+    /// <summary>The playthrough in progress: what the player holds, knows and has finished.</summary>
+    public sealed class Journey
+    {
+        public readonly int Slot;
+        public readonly SaveData Data;
+        readonly SaveStore store;
+
+        public event Action<string> ItemGained, ItemUsed, StoryLearned, AchievementUnlocked;
+
+        public Journey(SaveStore store, int slot, SaveData data = null)
+        {
+            this.store = store;
+            Slot = slot;
+            Data = data ?? new SaveData();
+        }
+
+        public void Save()
+        {
+            Data.UpdatedUtc = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            store.Write(Slot, Data);
+        }
+
+        // --- Level in progress
+
+        public LevelSave Level(string id)
+        {
+            if (!Data.Levels.TryGetValue(id, out var level)) Data.Levels[id] = level = new LevelSave();
+            return level;
+        }
+
+        /// <summary>Starts a level over. Items used in it return to their places; discoveries stay known.</summary>
+        public void RestartLevel(string id)
+        {
+            Data.Levels.Remove(id);
+            Data.Inventory.RemoveWhere(item => Catalog.FindItem(item).Level == id);
+        }
+
+        public void AddTime(string id, double seconds)
+        {
+            Data.Playtime += seconds;
+            Level(id).Seconds += seconds;
+        }
+
+        public LevelResult CompleteLevel(string id)
+        {
+            var level = Level(id);
+            Data.Completed.TryGetValue(id, out var before);
+            var result = new LevelResult { Seconds = level.Seconds, Hints = level.Hints, Times = (before?.Times ?? 0) + 1 };
+            Data.Completed[id] = result;
+            if (id == "1-1" && result.Hints == 0) Unlock("unaided");
+            if (id == "1-1" && Completion(id) >= 1f) Unlock("thorough");
+            var next = Catalog.NextLevel(id);
+            if (next != null)
+            {
+                Data.Unlocked.Add(next);
+                if (Catalog.Playable.Contains(next)) Data.Level = next;
+            }
+            RestartLevel(id); // Entering again later starts fresh.
+            return result;
+        }
+
+        // --- Things found
+
+        public bool Has(string item) => Data.Inventory.Contains(item);
+        public bool Knows(string story) => Data.Stories.Contains(story);
+
+        public void Give(string item)
+        {
+            Catalog.FindItem(item);
+            Data.Inventory.Add(item);
+            Data.Artifacts.Add(item);
+            ItemGained?.Invoke(item);
+        }
+
+        public bool Use(string item)
+        {
+            if (!Data.Inventory.Remove(item)) return false;
+            ItemUsed?.Invoke(item);
+            return true;
+        }
+
+        public void Learn(string story)
+        {
+            Catalog.FindStory(story);
+            if (Data.Stories.Add(story)) StoryLearned?.Invoke(story);
+        }
+
+        public void Unlock(string achievement)
+        {
+            if (Catalog.Achievements.All(a => a.Id != achievement)) throw new ArgumentException(achievement);
+            if (Data.Achievements.Add(achievement)) AchievementUnlocked?.Invoke(achievement);
+        }
+
+        /// <summary>Counts each hint stage once, however often it is reread.</summary>
+        public void ReadHint(string level, string puzzle, int stage)
+        {
+            Data.Hints.TryGetValue(puzzle, out var read);
+            if (stage <= read) return;
+            Data.Hints[puzzle] = stage;
+            Level(level).Hints++;
+        }
+
+        // --- Statistics
+
+        /// <summary>0..1. Finishing the level is half; its discoveries are the other half.</summary>
+        public float Completion(string id)
+        {
+            var items = Catalog.Items.Where(i => i.Level == id).ToList();
+            var stories = Catalog.Stories.Where(s => s.Level == id).ToList();
+            var total = items.Count + stories.Count;
+            if (total == 0) return Data.Completed.ContainsKey(id) ? 1f : 0f;
+            var found = items.Count(i => Data.Artifacts.Contains(i.Id)) + stories.Count(s => Knows(s.Id));
+            return (Data.Completed.ContainsKey(id) ? 0.5f : 0f) + 0.5f * found / total;
+        }
+
+        public float ChapterCompletion(int chapter) =>
+            Catalog.Chapters[chapter].Levels.Select((_, level) => Completion(Catalog.LevelId(chapter, level))).Average();
+    }
+}

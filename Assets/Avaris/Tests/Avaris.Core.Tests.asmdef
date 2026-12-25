@@ -1,0 +1,10 @@
+{
+    "name": "Avaris.Core.Tests",
+    "rootNamespace": "Avaris.Core.Tests",
+    "references": ["Avaris.Core"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
