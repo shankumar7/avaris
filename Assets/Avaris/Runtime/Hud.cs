@@ -1,0 +1,306 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Avaris.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace Avaris
+{
+    /// <summary>Draws an Avarian sign as an icon, from the same strokes that are carved in the world.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
+    public sealed class GlyphGraphic : MaskableGraphic
+    {
+        string glyph;
+
+        public string Glyph
+        {
+            set
+            {
+                glyph = value;
+                SetVerticesDirty();
+            }
+        }
+
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            if (string.IsNullOrEmpty(glyph)) return;
+            var rect = rectTransform.rect;
+            var scale = Mathf.Min(rect.width, rect.height) * 0.5f;
+            Vector2 Place(System.Numerics.Vector2 p) => rect.center + new Vector2(p.X, p.Y) * scale;
+            void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+            {
+                var first = mesh.currentVertCount;
+                foreach (var corner in new[] { a, b, c, d }) mesh.AddVert(corner, color, Vector2.zero);
+                mesh.AddTriangle(first, first + 1, first + 2);
+                mesh.AddTriangle(first, first + 2, first + 3);
+            }
+            foreach (var stroke in Glyphs.Strokes(glyph))
+            {
+                if (stroke.DotRadius > 0f)
+                {
+                    var centre = Place(stroke.Points[0]);
+                    var r = stroke.DotRadius * scale;
+                    Quad(centre + Vector2.left * r, centre + Vector2.up * r, centre + Vector2.right * r, centre + Vector2.down * r);
+                    continue;
+                }
+                for (var i = 0; i < stroke.Points.Length - 1; i++)
+                {
+                    Vector2 a = Place(stroke.Points[i]), b = Place(stroke.Points[i + 1]);
+                    var along = (b - a).normalized * (scale * 0.06f);
+                    var side = new Vector2(-along.y, along.x);
+                    Quad(a - along + side, b + along + side, b + along - side, a - along - side);
+                }
+            }
+        }
+    }
+
+    /// <summary>The whole interface: quiet corner buttons, captions, and one kind of panel for every menu.</summary>
+    public sealed class Hud : MonoBehaviour
+    {
+        static readonly Color Ink = new Color(0.97f, 0.92f, 0.82f);
+        static readonly Color Panel = new Color(0.055f, 0.05f, 0.063f, 0.82f);
+
+        public event Action BackPressed, HintPressed, PausePressed;
+        public bool PanelOpen => panel != null;
+
+        RectTransform safe, inventory;
+        GameObject backButton, hintButton, pauseButton, panel, shade;
+        Text caption;
+        CanvasGroup captionGroup;
+        Rect shownSafeArea;
+        Coroutine captionRoutine;
+
+        public static Hud Create(Transform parent)
+        {
+            var root = new GameObject("Interface");
+            root.transform.SetParent(parent, false);
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.matchWidthOrHeight = 1f;
+            root.AddComponent<GraphicRaycaster>();
+            if (EventSystem.current == null)
+            {
+                var events = new GameObject("Event System").AddComponent<EventSystem>();
+                events.transform.SetParent(parent, false);
+                events.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
+            var hud = root.AddComponent<Hud>();
+            hud.Build();
+            return hud;
+        }
+
+        void Build()
+        {
+            safe = Box("Safe area", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            pauseButton = IconButton("pause", new Vector2(1f, 1f), new Vector2(-52f, -52f), () => PausePressed?.Invoke());
+            hintButton = IconButton("hint", new Vector2(1f, 1f), new Vector2(-132f, -52f), () => HintPressed?.Invoke());
+            backButton = IconButton("back", new Vector2(0f, 1f), new Vector2(52f, -52f), () => BackPressed?.Invoke());
+            inventory = Box("Inventory", safe, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 28f), new Vector2(428f, 92f));
+
+            var box = Box("Caption", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-440f, 30f), new Vector2(440f, 180f));
+            captionGroup = box.gameObject.AddComponent<CanvasGroup>();
+            captionGroup.blocksRaycasts = false;
+            caption = Label(box, "", 25, Palette.Current.body, TextAnchor.LowerCenter);
+            caption.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.85f);
+            captionGroup.alpha = 0f;
+            ShowPlayControls(false, false);
+        }
+
+        void Update()
+        {
+            if (Screen.safeArea == shownSafeArea || Screen.width == 0) return;
+            shownSafeArea = Screen.safeArea;
+            safe.anchorMin = new Vector2(shownSafeArea.xMin / Screen.width, shownSafeArea.yMin / Screen.height);
+            safe.anchorMax = new Vector2(shownSafeArea.xMax / Screen.width, shownSafeArea.yMax / Screen.height);
+        }
+
+        public void ShowPlayControls(bool playing, bool focused)
+        {
+            pauseButton.SetActive(playing);
+            hintButton.SetActive(playing);
+            backButton.SetActive(focused);
+            inventory.gameObject.SetActive(playing);
+        }
+
+        public void ShowInventory(IEnumerable<string> items)
+        {
+            foreach (Transform child in inventory) Destroy(child.gameObject);
+            var x = 0f;
+            foreach (var id in items)
+            {
+                var item = Catalog.FindItem(id);
+                var slot = MakeButton(inventory, () => Caption($"{item.Title}. {item.Text}", 5f), new Color(0f, 0f, 0f, 0.35f));
+                Place(slot, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(x + 64f, 64f));
+                AddGlyph(slot, item.Glyph, 13f);
+                x += 74f;
+            }
+        }
+
+        // --- Text over the world
+
+        public void Caption(string text, float seconds = 4f)
+        {
+            if (text.StartsWith("[") && !Preferences.Captions) return;
+            if (captionRoutine != null) StopCoroutine(captionRoutine);
+            captionRoutine = StartCoroutine(ShowCaption(text, seconds));
+        }
+
+        /// <summary>An inscription stays up as long as it takes to read.</summary>
+        public void Reading(string title, string text) => Caption($"<b>{title}</b>\n{text}", 4f + text.Length * 0.055f);
+
+        /// <summary>A control lesson, shown once per playthrough of the level.</summary>
+        public void Lesson(LevelSave save, string id, string text)
+        {
+            if (save.Flags.Add("lesson_" + id)) Caption(text, 6f);
+        }
+
+        IEnumerator ShowCaption(string text, float seconds)
+        {
+            caption.fontSize = Mathf.RoundToInt(25 * Preferences.TextScale);
+            caption.text = text;
+            for (; captionGroup.alpha < 1f; captionGroup.alpha += Time.unscaledDeltaTime * 3f) yield return null;
+            yield return new WaitForSecondsRealtime(seconds);
+            for (; captionGroup.alpha > 0f; captionGroup.alpha -= Time.unscaledDeltaTime * 1.5f) yield return null;
+        }
+
+        // --- Panels
+
+        public struct Option
+        {
+            public string Label;
+            public Action Action;
+            public Option(string label, Action action = null)
+            {
+                Label = label;
+                Action = action;
+            }
+        }
+
+        /// <summary>Replaces whatever panel is open. Options without an action are shown as unavailable.</summary>
+        public void Open(string title, string body, params Option[] options)
+        {
+            Close();
+            var rect = Box("Panel", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            panel = rect.gameObject;
+            panel.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.28f); // Also stops touches reaching the world.
+            var card = Box("Card", rect, new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(620f, 0f));
+            card.gameObject.AddComponent<Image>().color = Panel;
+            var inset = safe.anchorMin.x * 1280f;
+
+            var heading = Label(card, title, 44, Palette.Current.display, TextAnchor.UpperLeft);
+            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, -112f), new Vector2(-32f, -48f));
+            var top = -122f;
+            if (!string.IsNullOrEmpty(body))
+            {
+                var words = Label(card, body, 22, Palette.Current.body, TextAnchor.UpperLeft);
+                words.color = new Color(Ink.r, Ink.g, Ink.b, 0.86f);
+                var settings = words.GetGenerationSettings(new Vector2(620f - 88f - inset, 0f));
+                var height = words.cachedTextGeneratorForLayout.GetPreferredHeight(body, settings) / words.pixelsPerUnit + 8f;
+                Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
+                top -= height + 18f;
+            }
+            // Rows shrink a little rather than leave the screen, but stay a comfortable touch size.
+            var row = Mathf.Clamp((720f + top - 28f) / Mathf.Max(options.Length, 1), 46f, 62f);
+            foreach (var option in options)
+            {
+                var button = MakeButton(card, option.Action, new Color(1f, 1f, 1f, 0.045f));
+                Place(button, new Vector2(0f, 1f), Vector2.one, new Vector2(40f + inset, top - row + 6f), new Vector2(-32f, top));
+                var label = Label(button, option.Label, 24, Palette.Current.body, TextAnchor.MiddleLeft);
+                Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-12f, 0f));
+                if (option.Action == null) label.color = new Color(Ink.r, Ink.g, Ink.b, 0.38f);
+                top -= row;
+            }
+        }
+
+        public void Close()
+        {
+            if (panel != null) Destroy(panel);
+            panel = null;
+        }
+
+        public IEnumerator Fade(float from, float to, float seconds)
+        {
+            if (shade == null)
+            {
+                shade = Box("Shade", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject;
+                shade.AddComponent<Image>();
+            }
+            shade.transform.SetAsLastSibling();
+            var image = shade.GetComponent<Image>();
+            image.raycastTarget = true;
+            for (var t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                image.color = new Color(0.055f, 0.05f, 0.063f, Mathf.Lerp(from, to, t / seconds));
+                yield return null;
+            }
+            image.color = new Color(0.055f, 0.05f, 0.063f, to);
+            image.raycastTarget = to > 0f;
+        }
+
+        // --- Parts
+
+        static RectTransform Box(string label, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            var rect = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
+            Place(rect, anchorMin, anchorMax, offsetMin, offsetMax);
+            return rect;
+        }
+
+        static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+        }
+
+        static Text Label(Transform parent, string text, int size, Font font, TextAnchor anchor)
+        {
+            var label = Box("Text", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<Text>();
+            label.font = font;
+            label.fontSize = Mathf.RoundToInt(size * Preferences.TextScale);
+            label.text = text;
+            label.color = Ink;
+            label.alignment = anchor;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
+            label.lineSpacing = 1.1f;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        static RectTransform MakeButton(Transform parent, Action action, Color background)
+        {
+            var rect = Box("Button", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            rect.gameObject.AddComponent<Image>().color = background;
+            var button = rect.gameObject.AddComponent<Button>();
+            button.interactable = action != null;
+            if (action != null) button.onClick.AddListener(() => action());
+            return rect;
+        }
+
+        static void AddGlyph(Transform parent, string glyph, float margin)
+        {
+            var icon = Box("Glyph", parent, Vector2.zero, Vector2.one, Vector2.one * margin, Vector2.one * -margin).gameObject.AddComponent<GlyphGraphic>();
+            icon.Glyph = glyph;
+            icon.color = Ink;
+            icon.raycastTarget = false;
+        }
+
+        GameObject IconButton(string glyph, Vector2 corner, Vector2 centre, Action action)
+        {
+            var rect = MakeButton(safe, action, new Color(0f, 0f, 0f, 0.22f));
+            Place(rect, corner, corner, centre - Vector2.one * 32f, centre + Vector2.one * 32f);
+            AddGlyph(rect, glyph, 18f);
+            return rect.gameObject;
+        }
+    }
+}

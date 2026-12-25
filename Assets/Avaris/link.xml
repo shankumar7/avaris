@@ -1,0 +1,4 @@
+<!-- Save data is read by reflection, so the IL2CPP stripper must keep it. -->
+<linker>
+  <assembly fullname="Avaris.Core" preserve="all" />
+</linker>

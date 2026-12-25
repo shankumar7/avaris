@@ -1,0 +1,7 @@
+{
+    "name": "Avaris.Editor",
+    "rootNamespace": "Avaris.Editor",
+    "references": ["Avaris.Core", "Avaris.Runtime", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Avaris.Runtime",
+    "rootNamespace": "Avaris",
+    "references": ["Avaris.Core", "Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

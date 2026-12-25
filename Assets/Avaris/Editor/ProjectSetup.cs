@@ -1,0 +1,188 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace Avaris.Editor
+{
+    /// <summary>
+    /// Creates everything Unity itself has to write: the render pipeline, materials, the scene and player settings.
+    /// Safe to run again; existing assets are updated in place. Also callable from the command line with
+    /// -executeMethod Avaris.Editor.ProjectSetup.Run and Avaris.Editor.ProjectSetup.BuildAndroid.
+    /// </summary>
+    public static class ProjectSetup
+    {
+        const string Root = "Assets/Avaris";
+        const string Settings = Root + "/Settings";
+        const string ScenePath = Root + "/Main.unity";
+
+        [MenuItem("Avaris/Set Up Project")]
+        public static void Run()
+        {
+            foreach (var folder in new[] { "Settings", "Art/Materials", "Resources" }) Directory.CreateDirectory($"{Root}/{folder}");
+            AssetDatabase.Refresh();
+            CreatePipeline();
+            CreatePalette();
+            CreateScene();
+            ConfigurePlayer();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Avaris is set up. Open Assets/Avaris/Main.unity and press Play.");
+        }
+
+        static T LoadOrCreate<T>(string path, System.Func<T> create) where T : Object
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            asset = create();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        /// <summary>Three quality levels, each with its own pipeline asset. The names are what Preferences.Quality indexes.</summary>
+        static void CreatePipeline()
+        {
+            var names = new[] { "Low", "Medium", "High" };
+            var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            var levels = quality.FindProperty("m_QualitySettings");
+            levels.arraySize = names.Length;
+            for (var i = 0; i < names.Length; i++)
+            {
+                var renderer = LoadOrCreate($"{Settings}/{names[i]} Renderer.asset", ScriptableObject.CreateInstance<UniversalRendererData>);
+                var pipeline = LoadOrCreate($"{Settings}/{names[i]} Pipeline.asset", () => UniversalRenderPipelineAsset.Create(renderer));
+                pipeline.renderScale = new[] { 0.7f, 0.85f, 1f }[i];
+                pipeline.msaaSampleCount = new[] { 1, 2, 4 }[i];
+                pipeline.shadowDistance = new[] { 30f, 50f, 75f }[i];
+                pipeline.supportsHDR = i == 2;
+                EditorUtility.SetDirty(pipeline);
+                var level = levels.GetArrayElementAtIndex(i);
+                level.FindPropertyRelative("name").stringValue = names[i];
+                level.FindPropertyRelative("customRenderPipeline").objectReferenceValue = pipeline;
+                level.FindPropertyRelative("vSyncCount").intValue = 0;
+                if (i == 1) GraphicsSettings.defaultRenderPipeline = pipeline;
+            }
+            quality.FindProperty("m_CurrentQuality").intValue = 1;
+            var defaults = quality.FindProperty("m_PerPlatformDefaultQuality");
+            for (var i = 0; i < defaults.arraySize; i++) defaults.GetArrayElementAtIndex(i).FindPropertyRelative("second").intValue = 1;
+            quality.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void CreatePalette()
+        {
+            Texture2D Texture(string name, bool normal = false)
+            {
+                var path = $"{Root}/Art/Textures/{name}.png";
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                if (importer.textureType != type || importer.wrapMode != TextureWrapMode.Repeat)
+                {
+                    importer.textureType = type;
+                    importer.wrapMode = TextureWrapMode.Repeat;
+                    importer.anisoLevel = 4;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            }
+
+            var stoneNormal = Texture("stone_normal", true);
+            var sandNormal = Texture("sand_normal", true);
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+
+            Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f)
+            {
+                var material = LoadOrCreate($"{Root}/Art/Materials/{surface}.mat", () => new Material(lit));
+                ColorUtility.TryParseHtmlString(color, out var parsed);
+                material.shader = lit;
+                material.SetColor("_BaseColor", parsed);
+                material.SetFloat("_Smoothness", smoothness);
+                material.SetFloat("_Metallic", metallic);
+                if (normal != null)
+                {
+                    material.SetTexture("_BumpMap", normal);
+                    material.EnableKeyword("_NORMALMAP");
+                }
+                if (glow > 0f)
+                {
+                    material.SetColor("_EmissionColor", parsed.linear * glow);
+                    material.EnableKeyword("_EMISSION");
+                    material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                }
+                material.enableInstancing = true;
+                EditorUtility.SetDirty(material);
+                return material;
+            }
+
+            var palette = LoadOrCreate($"{Root}/Resources/{Palette.ResourceName}.asset", ScriptableObject.CreateInstance<Palette>);
+            // In the order of the Surface enum.
+            palette.surfaces = new[]
+            {
+                Make(Surface.Stone, "#C8925C", 0.08f, 0f, stoneNormal),
+                Make(Surface.Dark, "#4A382C", 0.25f, 0f, stoneNormal),
+                Make(Surface.Gold, "#D79A3A", 0.62f, 0.8f),
+                Make(Surface.Glaze, "#1F8C86", 0.72f, 0f, stoneNormal),
+                Make(Surface.Pale, "#E0BE93", 0.1f, 0f, stoneNormal),
+                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal),
+                Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
+                Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
+            };
+            palette.beam = LoadOrCreate($"{Root}/Art/Materials/Beam.mat", () => new Material(Shader.Find("Sprites/Default")));
+            palette.display = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Marcellus-Regular.ttf");
+            palette.body = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Jost-Variable.ttf");
+            EditorUtility.SetDirty(palette);
+        }
+
+        static void CreateScene()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                new GameObject("Game").AddComponent<Game>();
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+
+        static void ConfigurePlayer()
+        {
+            // The game reads touches through the Input System package. Unity applies this after an editor restart.
+            var project = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            var input = project.FindProperty("activeInputHandler");
+            if (input.intValue != 1)
+            {
+                input.intValue = 1;
+                project.ApplyModifiedPropertiesWithoutUndo();
+                Debug.LogWarning("Input was switched to the Input System package. Restart the editor once before pressing Play.");
+            }
+            PlayerSettings.companyName = "Avaris";
+            PlayerSettings.productName = Core.Catalog.Title;
+            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            foreach (var target in new[] { NamedBuildTarget.Android, NamedBuildTarget.iOS })
+            {
+                PlayerSettings.SetApplicationIdentifier(target, "com.shankumar7.avaris");
+                PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
+            }
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        }
+
+        [MenuItem("Avaris/Build Android APK")]
+        public static void BuildAndroid()
+        {
+            Directory.CreateDirectory("Builds");
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath }, locationPathName = "Builds/Avaris.apk", target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
+            });
+            if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException($"Android build: {report.summary.result}");
+            Debug.Log($"Built {report.summary.outputPath}, {report.summary.totalSize / 1048576} MB");
+        }
+    }
+}

@@ -1,0 +1,33 @@
+using System;
+using UnityEngine;
+
+namespace Avaris
+{
+    /// <summary>
+    /// Materials and fonts, made once by the menu Avaris / Set Up Project and stored in Resources so that builds
+    /// contain the shaders they use.
+    /// </summary>
+    public sealed class Palette : ScriptableObject
+    {
+        public const string ResourceName = "AvarisPalette";
+
+        public Material[] surfaces = Array.Empty<Material>();
+        public Material beam;
+        public Font display;
+        public Font body;
+
+        static Palette loaded;
+
+        public static Palette Current
+        {
+            get
+            {
+                if (loaded == null) loaded = Resources.Load<Palette>(ResourceName);
+                if (loaded == null) throw new InvalidOperationException("Run the menu Avaris / Set Up Project once before playing.");
+                return loaded;
+            }
+        }
+
+        public static Material Get(Surface surface) => Current.surfaces[(int)surface];
+    }
+}
