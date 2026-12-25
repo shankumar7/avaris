@@ -23,26 +23,7 @@ namespace Avaris.Core
         }
 
         /// <summary>The shortest list of pulls between two states, or null when there is none.</summary>
-        public List<int> Solve(int[] from, int[] to)
-        {
-            string Key(int[] h) => string.Join(",", h);
-            var paths = new Dictionary<string, List<int>> { [Key(from)] = new List<int>() };
-            var queue = new Queue<int[]>();
-            queue.Enqueue(from);
-            while (queue.Count > 0)
-            {
-                var current = queue.Dequeue();
-                var path = paths[Key(current)];
-                if (current.SequenceEqual(to)) return path;
-                for (var lever = 0; lever < Levers.Length; lever++)
-                {
-                    var next = Pull(current, lever);
-                    if (paths.ContainsKey(Key(next))) continue;
-                    paths[Key(next)] = new List<int>(path) { lever };
-                    queue.Enqueue(next);
-                }
-            }
-            return null;
-        }
+        public List<int> Solve(int[] from, int[] to) => StateSearch.Shortest(from, to.SequenceEqual,
+            heights => Enumerable.Range(0, Levers.Length).Select(lever => (lever, Pull(heights, lever))));
     }
 }

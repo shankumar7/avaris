@@ -20,6 +20,9 @@ namespace Avaris
         public event Action<float> Pinched;
 
         readonly List<RaycastResult> interfaceHits = new List<RaycastResult>();
+        /// <summary>Fingers now on the screen, and whether each came down on the interface, for example on the stick.</summary>
+        readonly Dictionary<int, bool> fingers = new Dictionary<int, bool>();
+        bool mouseHeld, mouseOnInterface;
         bool active, moved, waitForRelease;
         Vector2 origin, last;
         float started, pinch;
@@ -48,11 +51,6 @@ namespace Avaris
             var now = points[0];
             if (!active)
             {
-                if (IsOverInterface(now))
-                {
-                    waitForRelease = true;
-                    return;
-                }
                 active = true;
                 moved = false;
                 origin = last = now;
@@ -83,10 +81,23 @@ namespace Avaris
         {
             var points = new List<Vector2>();
             if (Touchscreen.current != null)
-                points.AddRange(Touchscreen.current.touches.Where(t => t.press.isPressed).Select(t => t.position.ReadValue()));
+            {
+                var down = Touchscreen.current.touches.Where(t => t.press.isPressed).ToList();
+                foreach (var gone in fingers.Keys.Except(down.Select(t => t.touchId.ReadValue())).ToList()) fingers.Remove(gone);
+                foreach (var touch in down)
+                {
+                    var id = touch.touchId.ReadValue();
+                    var position = touch.position.ReadValue();
+                    if (!fingers.TryGetValue(id, out var onInterface)) fingers[id] = onInterface = IsOverInterface(position);
+                    if (!onInterface) points.Add(position);
+                }
+            }
             var mouse = Mouse.current;
-            if (points.Count > 0 || mouse == null) return points;
-            if (mouse.leftButton.isPressed || mouse.rightButton.isPressed) points.Add(mouse.position.ReadValue());
+            if (fingers.Count > 0 || mouse == null) return points;
+            var held = mouse.leftButton.isPressed || mouse.rightButton.isPressed;
+            if (held && !mouseHeld) mouseOnInterface = IsOverInterface(mouse.position.ReadValue());
+            mouseHeld = held;
+            if (held && !mouseOnInterface) points.Add(mouse.position.ReadValue());
             var wheel = mouse.scroll.ReadValue().y;
             if (wheel != 0f) Pinched?.Invoke(wheel > 0f ? 1.08f : 1f / 1.08f);
             return points;
@@ -236,9 +247,31 @@ namespace Avaris
             else WalkTo(goal, part.transform.position, then);
         }
 
+        /// <summary>
+        /// Where to join the walkable lines. After walking freely the closest point may be behind a wall, so points
+        /// with a clear way come first.
+        /// </summary>
+        Waypoint NearestInSight()
+        {
+            var from = Player.transform.position;
+            Waypoint best = null;
+            var bestDistance = float.PositiveInfinity;
+            foreach (var point in Graph.All)
+            {
+                var way = point.Position.ToUnity() - from;
+                var distance = way.Flat().magnitude + Mathf.Abs(way.y) * 2f;
+                if (!point.Open || distance >= bestDistance) continue;
+                var eye = from + Vector3.up;
+                if (distance > 0.5f && Physics.Raycast(eye, point.Position.ToUnity() + Vector3.up - eye, out _, way.magnitude, 1, QueryTriggerInteraction.Ignore)) continue;
+                best = point;
+                bestDistance = distance;
+            }
+            return best ?? Graph.Nearest(from.ToCore());
+        }
+
         void WalkTo(Waypoint goal, Vector3? face, Action then = null)
         {
-            var points = Graph.Route(Graph.Nearest(Player.transform.position.ToCore()), goal).Select(p => p.Position.ToUnity()).ToList();
+            var points = Graph.Route(NearestInSight(), goal).Select(p => p.Position.ToUnity()).ToList();
             if (points.Count == 0) return;
             if (points.Count > 1)
             {

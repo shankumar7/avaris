@@ -148,6 +148,30 @@ the pillars at the second. Short control prompts appear once and only if the pla
 ### Target length
 10–20 minutes for a first-time player. **Not yet playtested with people.**
 
+## 5b. Levels 1-2 to 1-4
+
+How difficulty rises: 1-1 shows its answers, 1-2 makes the player measure, 1-3 makes them combine written clues, 1-4 adds
+mechanisms that disturb each other. Shortest solutions in moves are given as a rough measure.
+
+| Level | Step | Puzzle | Where the clue is | Shortest |
+|---|---|---|---|---|
+| **1-2 Weighing Hall**, noon | 1 | **The Bolt**: slide blocks until the golden one leaves its frame | Tablet at the door | 9 |
+| | 2 | **The Great Scales**: six unknown stones and a fixed gold weight of six; the needle counts the difference | Tablets: *The Needle*, *An Old Sum* | — |
+| | 3 | **The Ledger**: write five stones by weight, lightest in the west | What was measured; tablets *A Correction*, *How to Write a Ledger* | — |
+| | ○ | **Four Seeds** hidden in the hall | Only looking | 4 |
+| **1-3 Street of Shadows**, evening | 1 | **The Lamplighter**: a touched lamp also changes its neighbours | Gold grooves on the ground; tablet | 5 |
+| | 2 | **The Hour of Long Shadows**: a disc turns the sun; three obelisks slide until all shadows touch their marks at once | Marks light up; tablet | — |
+| | 3 | **Five Families**: put five signs in order from west to east | Four tablets, each with part of the order | — |
+| | ○ | **The Knocking Game** on four doors | Scratches at a child's height | 5 |
+| **1-4 Granary of Hours**, after sunset | 1 | **Three Vessels** of 12, 7 and 5 measures: halve the sand | Gold marks; tablet | 11 |
+| | 2 | **The Channels**: turn twenty tiles so sand reaches three mouths | Sand shows how far it gets; tablet | — |
+| | 3 | **Rings That Lean**: each of four rings drags others along; the signs are the answers to four riddles | Four riddle tablets with 1–4 notches | 8 |
+| | ○ | **The Stacked Jars**: a larger frame than the bolt | — | 22 |
+
+○ optional; opens a niche with a memory. Every level also hides one artifact. What has been read is kept under **Notes**.
+
+Story clue in 1-3: one trail of footprints, and all of it leads *out* of the portal.
+
 ## 6. Interaction
 
 | Gesture | Exploring | At a mechanism |
@@ -156,6 +180,7 @@ the pillars at the second. Short control prompts appear once and only if the pla
 | Tap object | Approach or use | Use / one step |
 | Drag on a moving part | Moves the part | Moves the part |
 | Drag elsewhere | Look | Look a little around the subject |
+| Stick (lower left, optional) | Walk freely; the other finger looks | — |
 | Pinch / wheel | — | Zoom |
 | Back / Esc | Pause | Step back |
 

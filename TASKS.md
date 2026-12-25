@@ -1,23 +1,26 @@
 # Tasks
 
-Status of the first milestone: level 1-1, *The Gate of Awakening*.
+Status: four levels of Chapter 1 are written. **No part has run in the real Unity yet.**
 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 33 of 33 pass. They include every mirror position (exactly one solution) and every weight state (always solvable) |
+| Rule tests (`dotnet test Tools/CoreTests`) | 57 of 57 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour and the five families each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors. The render pipeline package was represented by stand-ins |
-| Level played start to end in a small stand-in for Unity, with simulated taps and drags | Completes, with three save-and-reload points and all collectibles |
+| Levels 1-1 to 1-4 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
+| Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
+| Music files | Same result on every run, equal loudness (-19 LUFS), no jump at the loop point. **Nobody has listened to them** |
 
 ## Not tested yet — all of it needs the real Unity editor or a phone
-- [ ] Opening the project, **Avaris → Set Up Project**, and pressing Play
+- [ ] A cloud build, or opening the project, **Avaris → Set Up Project** and pressing Play
+- [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
-- [ ] Interface: menus, settings, save slots, collection, hints, captions (compiled only)
-- [ ] Sound (compiled only, never heard)
+- [ ] Interface: menus, level select, settings, volume sliders, notes, the look of the stick, hints, captions (compiled only)
+- [ ] Sound effects and music in the game (compiled only, never heard)
 - [ ] Real touch input and comfort of the controls
 - [ ] Android and iOS builds, frame rate, memory, battery
-- [ ] Playing time of 10–20 minutes, and difficulty, with people who have not seen the level
+- [ ] Playing time, and whether the levels really feel harder one after another, with people who have not seen them
 
 ## Next, once Unity runs
 1. Fix whatever the first run shows. Commit the `.meta` files and generated assets.
@@ -25,18 +28,15 @@ Status of the first milestone: level 1-1, *The Gate of Awakening*.
 3. Measure on a mid-range Android phone; tune the quality levels.
 4. Playtest, then adjust hints and pacing.
 
-## Planned for this level, not built
-- [ ] Music, and separate volumes for music, effects and ambience (now: one volume, effects and wind)
-- [ ] On-screen joystick (free walking currently needs a keyboard; touch uses tap-to-walk)
+## Planned, not built
 - [ ] Ultra quality level (now: Low, Medium, High)
 - [ ] Splash screen and app icon
-- [ ] Footprints leading out of the gate, a story clue from the design
 - [ ] Marks on the ground that show where a tap will lead
 - [ ] Simplified distant shapes; baked light
 - [ ] Particles
 
 ## Later
-- [ ] Chapter 1, levels 2–6, then chapters 2–5 (designed in GAME_DESIGN.md, not built)
-- [ ] Mechanics for them: sliding blocks, pressure plates, moving platforms, water, viewpoint alignment, and others
+- [ ] Chapter 1, levels 5 and 6, then chapters 2–5 (designed in GAME_DESIGN.md, not built)
+- [ ] Mechanics for them: pressure plates, moving platforms, water, viewpoint alignment, and others
 - [ ] The three endings
 - [ ] Before selling: check that the Unity licence in use permits it. The Student plan is meant for learning

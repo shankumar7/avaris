@@ -12,7 +12,7 @@ A `Puzzle` holds whole-number state and knows when it is solved. The scene sends
 and follows `Changed`, `SolvedNow`, `AvailabilityChanged` and `Restored`. Rules never depend on the scene, so every
 puzzle can be tested, and proven solvable, without Unity.
 
-The world is built from code when a level starts (`GateScenery`, `GateLevel`). There are no hand-made scenes to merge:
+The world is built from code when a level starts (`LevelScene` and one class per level). There are no hand-made scenes to merge:
 `Main.unity` contains one object with the `Game` component.
 
 ## Conventions
@@ -29,19 +29,36 @@ The world is built from code when a level starts (`GateScenery`, `GateLevel`). T
 | Android build | Menu **Avaris → Build Android APK** → `Builds/Avaris.apk` |
 | Same, from a command line | `Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod Avaris.Editor.ProjectSetup.BuildAndroid` |
 | Regenerate textures | `python3 Tools/generate_textures.py` |
+| Regenerate music | `python3 Tools/generate_music.py` (numpy and ffmpeg; about 30 seconds) |
 
 After the first import, commit the `.meta` files and the assets that the setup menu creates.
 
+## Cloud builds
+Unity Build Automation builds from the `main` branch. Set these once in the browser, in the build configuration:
+
+| Setting | Value |
+|---|---|
+| Source | GitHub, `shankumar7/avaris`, branch `main` |
+| Platform | Android |
+| Unity version | 6000.3.31f1 |
+| Bundle ID | `com.shankumar7.avaris` |
+| Signing | Debug key, for testing on your own phone |
+| Advanced settings → Pre-Export Method | `Avaris.Editor.ProjectSetup.Run` |
+
+The pre-export method creates the materials, quality levels and settings, which are not in the repository. The scene, the
+scene list and the input setting are, because Unity reads those before the method runs. **Not tried yet**: names in the
+dashboard may differ slightly, and the first build log may ask for a fix.
+
 ## Controls while developing
-Tap or click to walk, touch and take · drag to look, or to turn a mechanism · **WASD** to walk freely · **Esc** to pause.
+Tap or click to walk, touch and take · drag to look, or to turn a mechanism · **WASD** or the on-screen stick (Settings) to walk freely · **Esc** to pause.
 
 ## Adding a level
 1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`.
 2. Add its items and stories to `Catalog`.
 3. Add tests: solvable, not solvable by accident, and correct after `Capture`/`Restore`.
-4. Build its scene like `GateLevel`: create mechanisms, `Bind` them, react to `SolvedNow`.
-
-`Game` currently starts `GateLevel` directly. Give it a level lookup when the second level arrives.
+4. Build its scene on `LevelScene`: create mechanisms, `Bind` them, add doors with `AddDoor`, describe what each solution
+   shows in `Consequence`. `LevelParts` has frames, drums, rings, tablets, niches and artifacts ready to use.
+5. Add it to `LevelRules.All`, `LevelScene.Create` and the `Track` enum, and mark it playable in `Catalog`.
 
 ## Saves
 Three slots in `Application.persistentDataPath/saves`, as versioned JSON with a checksum. Each write goes to a temporary

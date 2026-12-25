@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Avaris
 {
-    public enum Sound { Tick, Settle, Knock, Lever, Slide, Thud, Pickup, Solved, Step, Beam, Portal, Tone }
+    public enum Sound { Tick, Settle, Knock, Lever, Slide, Thud, Pickup, Solved, Step, Beam, Portal, Tone, Lamp, Pour }
 
     /// <summary>Every sound in the game, synthesised at start-up. Nothing is sampled from anywhere.</summary>
     public static class Sounds
@@ -53,8 +53,25 @@ namespace Avaris
             var source = owner.AddComponent<AudioSource>();
             source.clip = ToClip("Wind", looped);
             source.loop = true;
-            source.volume = 0.5f;
             source.Play();
+            owner.AddComponent<Ambience>();
+        }
+
+        /// <summary>Follows the ambience setting while it is being changed.</summary>
+        sealed class Ambience : MonoBehaviour
+        {
+            const float Level = 0.7f;
+            AudioSource source;
+
+            void Start()
+            {
+                source = GetComponent<AudioSource>();
+                Preferences.Changed += Apply;
+                Apply();
+            }
+
+            void OnDestroy() => Preferences.Changed -= Apply;
+            void Apply() => source.volume = Level * Preferences.Ambience;
         }
 
         static AudioSource Source(Vector3 at, float volume)
@@ -63,7 +80,7 @@ namespace Avaris
             source.spatialBlend = 0.75f;
             source.minDistance = 4f;
             source.maxDistance = 70f;
-            source.volume = volume;
+            source.volume = volume * Preferences.Effects;
             return source;
         }
 
@@ -94,6 +111,8 @@ namespace Avaris
                 case Sound.Step: return Render(sound, 0.16f, t => 0f, 0.8f, 0.14f, 34f);
                 case Sound.Beam: return Render(sound, 1.8f, t => (Mathf.Sin(t * 2f * Mathf.PI * 220f) + Mathf.Sin(t * 2f * Mathf.PI * 331f)) * 0.16f * Swell(t, 1.8f), 0f);
                 case Sound.Portal: return Render(sound, 3f, t => (Mathf.Sin(t * 2f * Mathf.PI * (110f + 40f * t)) + Mathf.Sin(t * 2f * Mathf.PI * (165f + 62f * t))) * 0.22f * Swell(t, 3f), 0.5f, 0.06f, 0f, t => Swell(t, 3f));
+                case Sound.Lamp: return Render(sound, 0.9f, t => Bell(t, 523f) * 0.12f, 0.9f, 0.08f, 5f);
+                case Sound.Pour: return Render(sound, 1.1f, t => 0f, 1.1f, 0.4f, 0f, t => Swell(t, 1.1f));
                 case Sound.Tone: return Render(sound, 2.6f, t => Bell(t, 392f) * 0.6f, 0f);
                 default: throw new ArgumentOutOfRangeException(nameof(sound));
             }

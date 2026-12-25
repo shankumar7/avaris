@@ -106,13 +106,36 @@ namespace Avaris.Core.Tests
             Assert.AreEqual(0.5f, journey.Completion("1-1"), 1e-5);
             journey.CompleteLevel("1-1");
             Assert.AreEqual(1f, journey.Completion("1-1"), 1e-5);
-            Assert.AreEqual(1f / 6f, journey.ChapterCompletion(0), 1e-5);
+            // Discoveries of three unfinished levels count half each.
+            Assert.AreEqual((1f + 3 * 0.5f) / 6f, journey.ChapterCompletion(0), 1e-5);
             Assert.IsTrue(journey.Data.Unlocked.Contains("1-2"));
-            Assert.AreEqual("1-1", journey.Data.Level, "Continue must not lead to a level that does not exist yet");
-            Assert.IsEmpty(journey.Data.Inventory);
+            Assert.AreEqual("1-2", journey.Data.Level);
+            Assert.IsTrue(journey.CanEnter("1-2"));
+            Assert.IsFalse(journey.CanEnter("1-3"), "still behind the second level");
+            Assert.IsTrue(journey.Data.Inventory.All(item => Catalog.FindItem(item).Level != "1-1"));
             Assert.IsNotEmpty(journey.Data.Artifacts);
             Assert.IsTrue(journey.Data.Achievements.Contains("thorough") && journey.Data.Achievements.Contains("unaided"));
             Assert.AreEqual(2, journey.CompleteLevel("1-1").Times);
+        }
+
+        [Test]
+        public void Continue_never_leads_to_a_level_that_does_not_exist()
+        {
+            var journey = new Journey(store, 0);
+            foreach (var level in LevelRules.All) journey.CompleteLevel(level.Id);
+            Assert.AreEqual(LevelRules.All.Last().Id, journey.Data.Level);
+            Assert.IsFalse(journey.CanEnter(Catalog.NextLevel(journey.Data.Level)));
+        }
+
+        [Test]
+        public void Four_memories_earn_an_achievement_once()
+        {
+            var journey = new Journey(store, 0);
+            var memories = Catalog.Stories.Where(s => s.IsMemory).Select(s => s.Id).ToList();
+            foreach (var memory in memories.Take(3)) journey.Learn(memory);
+            Assert.IsFalse(journey.Data.Achievements.Contains("rememberer"));
+            journey.Learn(memories[3]);
+            Assert.IsTrue(journey.Data.Achievements.Contains("rememberer"));
         }
 
         [Test]
@@ -145,6 +168,8 @@ namespace Avaris.Core.Tests
             Assert.IsNull(Catalog.NextLevel("5-6"));
             Assert.AreEqual("The Gate of Awakening", Catalog.LevelTitle("1-1"));
             var signs = Catalog.Chapters.Select(c => c.Glyph).Concat(Catalog.Items.Select(i => i.Glyph)).Concat(Catalog.Achievements.Select(a => a.Glyph));
+            Assert.AreEqual(Catalog.Playable.OrderBy(i => i), LevelRules.All.Select(l => l.Id).OrderBy(i => i), "every playable level has rules");
+            Assert.AreEqual(Catalog.Stories.Length, Catalog.Stories.Select(s => s.Id).Distinct().Count());
             foreach (var sign in signs) Assert.Contains(sign, Glyphs.All.ToList());
         }
     }

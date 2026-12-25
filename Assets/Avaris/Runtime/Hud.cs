@@ -59,6 +59,79 @@ namespace Avaris
         }
     }
 
+    /// <summary>
+    /// A stick for walking. It appears faintly in the lower left corner and answers to the finger that touched it,
+    /// whatever the other fingers do.
+    /// </summary>
+    public sealed class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    {
+        const float Reach = 74f, Rest = 0.14f;
+
+        public Vector2 Value { get; private set; }
+
+        RectTransform area, knob;
+        CanvasGroup group;
+        int? finger;
+
+        public static Joystick Create(Transform parent)
+        {
+            RectTransform Circle(string label, Transform under, Vector2 centre, float radius, string glyph, float alpha)
+            {
+                var rect = new GameObject(label, typeof(RectTransform)).GetComponent<RectTransform>();
+                rect.SetParent(under, false);
+                rect.anchorMin = rect.anchorMax = under == parent ? Vector2.zero : Vector2.one * 0.5f;
+                rect.sizeDelta = Vector2.one * radius * 2f;
+                rect.anchoredPosition = centre;
+                var graphic = rect.gameObject.AddComponent<GlyphGraphic>();
+                graphic.Glyph = glyph;
+                graphic.color = new Color(0.97f, 0.92f, 0.82f, alpha);
+                graphic.raycastTarget = false;
+                return rect;
+            }
+            var area = Circle("Joystick", parent, new Vector2(150f, 150f), 104f, "ring", 0.75f);
+            var stick = area.gameObject.AddComponent<Joystick>();
+            stick.area = area;
+            stick.group = area.gameObject.AddComponent<CanvasGroup>();
+            area.GetComponent<GlyphGraphic>().raycastTarget = true; // The whole square takes the finger.
+            stick.knob = Circle("Knob", area, Vector2.zero, 40f, "knob", 1f);
+            stick.Move(Vector2.zero);
+            return stick;
+        }
+
+        public void OnPointerDown(PointerEventData touch)
+        {
+            if (finger != null) return;
+            finger = touch.pointerId;
+            OnDrag(touch);
+        }
+
+        public void OnDrag(PointerEventData touch)
+        {
+            if (finger != touch.pointerId) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(area, touch.position, touch.pressEventCamera, out var point);
+            Move(Vector2.ClampMagnitude(point / Reach, 1f));
+        }
+
+        public void OnPointerUp(PointerEventData touch)
+        {
+            if (finger == touch.pointerId) OnDisable();
+        }
+
+        /// <summary>Hiding the stick, for example by opening a panel, also lets go of it.</summary>
+        void OnDisable()
+        {
+            finger = null;
+            Move(Vector2.zero);
+        }
+
+        void Move(Vector2 value)
+        {
+            Value = value.magnitude < Rest ? Vector2.zero : value;
+            knob.anchoredPosition = value * Reach;
+            group.alpha = finger != null ? 0.85f : 0.4f;
+        }
+    }
+
     /// <summary>The whole interface: quiet corner buttons, captions, and one kind of panel for every menu.</summary>
     public sealed class Hud : MonoBehaviour
     {
@@ -68,7 +141,12 @@ namespace Avaris
         public event Action BackPressed, HintPressed, PausePressed;
         public bool PanelOpen => panel != null;
 
+        /// <summary>The on-screen stick, -1..1 each way. Zero while it is hidden.</summary>
+        public Vector2 Stick => stick.isActiveAndEnabled ? stick.Value : Vector2.zero;
+
         RectTransform safe, inventory;
+        Joystick stick;
+        bool walking;
         GameObject backButton, hintButton, pauseButton, panel, shade;
         Text caption;
         CanvasGroup captionGroup;
@@ -103,9 +181,11 @@ namespace Avaris
             pauseButton = IconButton("pause", new Vector2(1f, 1f), new Vector2(-52f, -52f), () => PausePressed?.Invoke());
             hintButton = IconButton("hint", new Vector2(1f, 1f), new Vector2(-132f, -52f), () => HintPressed?.Invoke());
             backButton = IconButton("back", new Vector2(0f, 1f), new Vector2(52f, -52f), () => BackPressed?.Invoke());
-            inventory = Box("Inventory", safe, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(28f, 28f), new Vector2(428f, 92f));
+            inventory = Box("Inventory", safe, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-428f, 28f), new Vector2(-28f, 92f));
+            stick = Joystick.Create(safe);
+            Preferences.Changed += ShowStick;
 
-            var box = Box("Caption", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-440f, 30f), new Vector2(440f, 180f));
+            var box = Box("Caption", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-370f, 30f), new Vector2(370f, 180f));
             captionGroup = box.gameObject.AddComponent<CanvasGroup>();
             captionGroup.blocksRaycasts = false;
             caption = Label(box, "", 25, Palette.Current.body, TextAnchor.LowerCenter);
@@ -128,19 +208,25 @@ namespace Avaris
             hintButton.SetActive(playing);
             backButton.SetActive(focused);
             inventory.gameObject.SetActive(playing);
+            walking = playing && !focused;
+            ShowStick();
         }
+
+        void ShowStick() => stick.gameObject.SetActive(walking && Preferences.Joystick);
+
+        void OnDestroy() => Preferences.Changed -= ShowStick;
 
         public void ShowInventory(IEnumerable<string> items)
         {
             foreach (Transform child in inventory) Destroy(child.gameObject);
-            var x = 0f;
+            var x = -64f; // From the right corner inward; the left one belongs to the stick.
             foreach (var id in items)
             {
                 var item = Catalog.FindItem(id);
                 var slot = MakeButton(inventory, () => Caption($"{item.Title}. {item.Text}", 5f), new Color(0f, 0f, 0f, 0.35f));
-                Place(slot, Vector2.zero, Vector2.zero, new Vector2(x, 0f), new Vector2(x + 64f, 64f));
+                Place(slot, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(x, 0f), new Vector2(x + 64f, 64f));
                 AddGlyph(slot, item.Glyph, 13f);
-                x += 74f;
+                x -= 74f;
             }
         }
 
@@ -177,11 +263,19 @@ namespace Avaris
         {
             public string Label;
             public Action Action;
+            /// <summary>Set for a slider from 0 to 1 instead of a button.</summary>
+            public Action<float> Slide;
+            public float Value;
+
             public Option(string label, Action action = null)
             {
                 Label = label;
                 Action = action;
+                Slide = null;
+                Value = 0f;
             }
+
+            public static Option Slider(string label, float value, Action<float> slide) => new Option(label) { Slide = slide, Value = value };
         }
 
         /// <summary>Replaces whatever panel is open. Options without an action are shown as unavailable.</summary>
@@ -211,6 +305,13 @@ namespace Avaris
             var row = Mathf.Clamp((720f + top - 28f) / Mathf.Max(options.Length, 1), 46f, 62f);
             foreach (var option in options)
             {
+                if (option.Slide != null)
+                {
+                    var line = Box("Slider", card, new Vector2(0f, 1f), Vector2.one, new Vector2(40f + inset, top - row + 6f), new Vector2(-32f, top));
+                    AddSlider(line, option);
+                    top -= row;
+                    continue;
+                }
                 var button = MakeButton(card, option.Action, new Color(1f, 1f, 1f, 0.045f));
                 Place(button, new Vector2(0f, 1f), Vector2.one, new Vector2(40f + inset, top - row + 6f), new Vector2(-32f, top));
                 var label = Label(button, option.Label, 24, Palette.Current.body, TextAnchor.MiddleLeft);
@@ -285,6 +386,37 @@ namespace Avaris
             button.interactable = action != null;
             if (action != null) button.onClick.AddListener(() => action());
             return rect;
+        }
+
+        static void AddSlider(RectTransform line, Option option)
+        {
+            line.gameObject.AddComponent<Image>().color = new Color(1f, 1f, 1f, 0.045f);
+            var words = Label(line, option.Label, 24, Palette.Current.body, TextAnchor.MiddleLeft);
+            Place(words.rectTransform, Vector2.zero, new Vector2(0.36f, 1f), new Vector2(16f, 0f), Vector2.zero);
+            var number = Label(line, "", 22, Palette.Current.body, TextAnchor.MiddleRight);
+            Place(number.rectTransform, new Vector2(0.86f, 0f), Vector2.one, Vector2.zero, new Vector2(-14f, 0f));
+            // The touch area is the full height of the row; only the bar inside it is thin.
+            var area = Box("Track", line, new Vector2(0.38f, 0f), new Vector2(0.84f, 1f), Vector2.zero, Vector2.zero);
+            area.gameObject.AddComponent<Image>().color = Color.clear;
+            var bar = Box("Bar", area, new Vector2(0f, 0.5f), new Vector2(1f, 0.5f), new Vector2(0f, -3f), new Vector2(0f, 3f));
+            bar.gameObject.AddComponent<Image>().color = new Color(Ink.r, Ink.g, Ink.b, 0.22f);
+            // The slider stretches this to the full height of its parent, hence the bar and not the track.
+            var fill = Box("Fill", bar, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            fill.gameObject.AddComponent<Image>().color = new Color(0.84f, 0.62f, 0.27f);
+            var knob = Box("Knob", area, Vector2.zero, new Vector2(0f, 1f), new Vector2(-9f, 12f), new Vector2(9f, -12f));
+            var face = knob.gameObject.AddComponent<Image>();
+            face.color = Ink;
+            var slider = area.gameObject.AddComponent<Slider>();
+            slider.targetGraphic = face;
+            slider.fillRect = fill;
+            slider.handleRect = knob;
+            slider.value = option.Value;
+            number.text = option.Value.ToString("P0");
+            slider.onValueChanged.AddListener(value =>
+            {
+                number.text = value.ToString("P0");
+                option.Slide(value);
+            });
         }
 
         static void AddGlyph(Transform parent, string glyph, float margin)

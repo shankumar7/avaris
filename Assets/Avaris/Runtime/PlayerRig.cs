@@ -27,6 +27,8 @@ namespace Avaris
         public float Pitch { get; private set; }
         public bool IsWalking => route.Count > 0;
         public event Action FocusChanged;
+        /// <summary>The on-screen stick, -1..1 each way.</summary>
+        public Vector2 Stick;
 
         CharacterController body;
         readonly Queue<Vector3> route = new Queue<Vector3>();
@@ -137,7 +139,7 @@ namespace Avaris
         {
             if (State == Mode.Explore)
             {
-                var keys = ReadMoveKeys();
+                var keys = Vector2.ClampMagnitude(ReadMoveKeys() + Stick, 1f);
                 if (keys != Vector2.zero)
                 {
                     Stop();
@@ -161,6 +163,10 @@ namespace Avaris
             var move = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(input.x, 0f, input.y) * 3.6f;
             fall = body.isGrounded ? -1f : fall - 14f * Time.deltaTime;
             var before = transform.position;
+            // Beyond the dunes there is nothing to see, so the desert gently ends.
+            var next = transform.position + move * Time.deltaTime;
+            if (Mathf.Abs(next.x) > 42f && Mathf.Abs(next.x) > Mathf.Abs(before.x)) move.x = 0f;
+            if (Mathf.Abs(next.z + 5f) > 48f && Mathf.Abs(next.z + 5f) > Mathf.Abs(before.z + 5f)) move.z = 0f;
             body.Move((move + Vector3.up * fall) * Time.deltaTime);
             CountSteps((transform.position - before).Flat().magnitude);
         }

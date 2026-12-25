@@ -14,65 +14,14 @@ namespace Avaris
             var root = new GameObject("Scenery");
             root.transform.SetParent(parent, false);
             var random = new System.Random(1101);
-            BuildDesert(root.transform);
+            Desert.Build(root.transform);
             BuildSquare(root.transform, random);
             BuildTemple(root.transform, random);
             BuildShrine(root.transform, random);
             BuildRuins(root.transform, random);
-            LightTheScene(root.transform);
+            // Low, behind the player's left shoulder.
+            Desert.Light(root.transform, new Vector3(0.56f, -0.5f, 0.66f), new Color(1f, 0.84f, 0.62f), 1.9f);
             return root;
-        }
-
-        // --- Desert
-
-        public static float DesertHeight(float x, float z)
-        {
-            // Flat where people built, open dunes beyond.
-            var outside = new Vector2(Mathf.Max(Mathf.Abs(x) - 24f, 0f), Mathf.Max(Mathf.Abs(z + 5f) - 27f, 0f)).magnitude;
-            var wild = Mathf.SmoothStep(0f, 1f, outside / 45f);
-            var warp = Mathf.PerlinNoise(x * 0.008f + 40f, z * 0.008f + 7f) * 60f;
-            // Crests are slightly rounded: the ground mesh is too coarse out there to draw a sharp line.
-            var fold = Mathf.PerlinNoise((x + warp) * 0.009f + 100f, z * 0.013f + 50f) * 2f - 1f;
-            var ridge = 1.1f - Mathf.Sqrt(fold * fold + 0.012f);
-            var ripple = (Mathf.PerlinNoise(x * 0.11f + 9f, z * 0.11f + 3f) - 0.5f) * 0.18f;
-            var start = 1.7f * Mathf.Exp(-(x * x + (z + 42f) * (z + 42f)) / 50f);
-            return -0.09f + ripple + wild * (ridge * ridge * 13f - 1.5f) + start;
-        }
-
-        static void BuildDesert(Transform parent)
-        {
-            // Rings that widen with distance: detail near the player, few triangles far away.
-            const int Around = 160, Rings = 84;
-            var vertices = new Vector3[Around * Rings + 1];
-            var uvs = new Vector2[vertices.Length];
-            var triangles = new System.Collections.Generic.List<int>();
-            var middle = new Vector3(0f, 0f, -8f);
-            vertices[0] = middle + Vector3.up * DesertHeight(middle.x, middle.z);
-            for (var r = 0; r < Rings; r++)
-            {
-                var radius = 1.1f * (r + 1) + Mathf.Pow(r / (float)Rings, 4f) * 520f;
-                for (var a = 0; a < Around; a++)
-                {
-                    var angle = a * Mathf.PI * 2f / Around;
-                    var x = middle.x + Mathf.Sin(angle) * radius;
-                    var z = middle.z + Mathf.Cos(angle) * radius;
-                    var index = 1 + r * Around + a;
-                    vertices[index] = new Vector3(x, DesertHeight(x, z), z);
-                    var next = 1 + r * Around + (a + 1) % Around;
-                    if (r == 0) triangles.AddRange(new[] { 0, index, next });
-                    else triangles.AddRange(new[] { index - Around, index, next, index - Around, next, next - Around });
-                }
-            }
-            for (var i = 0; i < vertices.Length; i++) uvs[i] = new Vector2(vertices[i].x, vertices[i].z) / 5f;
-            var mesh = new Mesh { name = "Desert", vertices = vertices, uv = uvs };
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateTangents();
-            var desert = new GameObject("Desert");
-            desert.transform.SetParent(parent, false);
-            desert.AddComponent<MeshFilter>().sharedMesh = mesh;
-            desert.AddComponent<MeshRenderer>().sharedMaterial = Palette.Get(Surface.Sand);
-            desert.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         // --- Buildings
@@ -184,7 +133,7 @@ namespace Avaris
                 if (Mathf.Abs(x) < 12f && z > -9f) continue; // Keep the square and its light clear.
                 if (new Vector2(x + 14.5f, z + 1f).magnitude < 6f || new Vector2(x - 19f, z + 14f).magnitude < 5f) continue;
                 var size = R(0.25f, 1f);
-                ruins.At(new Vector3(x, DesertHeight(x, z) + size * 0.1f, z), Quaternion.Euler(R(-20f, 20f), R(0f, 360f), R(-20f, 20f)))
+                ruins.At(new Vector3(x, Desert.Height(x, z) + size * 0.1f, z), Quaternion.Euler(R(-20f, 20f), R(0f, 360f), R(-20f, 20f)))
                     .Block(Vector3.zero, new Vector3(size * R(0.8f, 1.7f), size * R(0.5f, 0.9f), size), size * 0.12f);
             }
             ruins.Create("Ruins", parent, true);
@@ -194,35 +143,6 @@ namespace Avaris
             foreach (var (x, z, scale, turn) in new[] { (-170f, 260f, 1f, 20f), (60f, 380f, 1.7f, -8f), (250f, 190f, 0.8f, -50f) })
                 far.At(new Vector3(x, 14f * scale, z), Quaternion.Euler(0f, turn, 5f)).Ring(Vector3.zero, 17f * scale, 23f * scale, 6f * scale, 30, 60f, 385f);
             far.Create("Horizon", parent);
-        }
-
-        static void LightTheScene(Transform parent)
-        {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.transform.SetParent(parent, false);
-            sun.transform.rotation = Quaternion.LookRotation(new Vector3(0.56f, -0.5f, 0.66f)); // Low, behind the player's left shoulder.
-            sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.84f, 0.62f);
-            sun.intensity = 1.9f;
-            sun.shadows = LightShadows.Soft;
-            RenderSettings.sun = sun;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.42f, 0.55f, 0.62f);
-            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.47f, 0.38f);
-            RenderSettings.ambientGroundColor = new Color(0.44f, 0.30f, 0.18f);
-            RenderSettings.skybox = Palette.Current.sky;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.90f, 0.74f, 0.54f);
-            RenderSettings.fogDensity = 0.0042f;
-            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
-            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(parent, false);
-            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
-            probe.size = new Vector3(400f, 120f, 400f);
-            probe.resolution = 128;
-            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
         }
     }
 }

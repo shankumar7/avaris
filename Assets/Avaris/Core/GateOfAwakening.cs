@@ -104,6 +104,13 @@ namespace Avaris.Core
 
         public static readonly int[] Song = { 2, 0, 3, 1, 4 };
 
+        public static readonly LevelRules Rules = new LevelRules
+        {
+            Id = LevelId, CreatePuzzles = CreatePuzzles, CreateWaypoints = CreateWaypoints,
+            OptionalAt = { [Stones] = "stones" },
+            Farewell = "Behind the gate a stair goes down, not up.",
+        };
+
         // --- Puzzles
 
         public static PuzzleSet CreatePuzzles() => new PuzzleSet(new[]
@@ -164,7 +171,7 @@ namespace Avaris.Core
                 Hints = new[]
                 {
                     "When the wind rises, the five stones in the east do not all answer at once.",
-                    "They ring one after another, and each one glows and sheds sand as it sounds. Touch them in the same order.",
+                    "They ring one after another, and each one glows as it sounds. Touch them in the same order.",
                     "Counting from the left: third, first, fourth, second, fifth.",
                 },
             },

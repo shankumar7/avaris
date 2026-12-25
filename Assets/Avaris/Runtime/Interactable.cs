@@ -94,6 +94,8 @@ namespace Avaris
         public float Radius = 0.7f;
         /// <summary>Centre of a disc grip.</summary>
         public Transform Pivot;
+        /// <summary>For discs whose steps count with the clock instead of against it.</summary>
+        public bool Clockwise;
         /// <summary>Shows a possibly fractional step.</summary>
         public Action<float> Present;
         public event Action<int> Stepped;
@@ -115,6 +117,18 @@ namespace Avaris
             Value = target = Step;
             dragging = settling = false;
             Present?.Invoke(Value);
+        }
+
+        /// <summary>Turns to a step by the short way without telling anyone, for parts moved by other parts.</summary>
+        public void Glide(int step)
+        {
+            var by = Normal(step - Step);
+            if (by == 0) return;
+            if (by > Steps / 2) by -= Steps;
+            // A part that settles comes back to 0..Steps, so count from where it is going now.
+            target = Mathf.RoundToInt(target) + by;
+            Step = Normal(step);
+            settling = true;
         }
 
         protected override void OnTap() => Commit(Mathf.RoundToInt(target) + 1);
@@ -145,6 +159,7 @@ namespace Avaris
                 Vector2 centre = drag.Camera.WorldToScreenPoint(Pivot.position);
                 var now = drag.Position - centre;
                 radians = now.magnitude < 8f ? 0f : Vector2.SignedAngle(now - drag.Delta, now) * Mathf.Deg2Rad;
+                if (Clockwise) radians = -radians;
             }
             Value += radians * Steps / (Mathf.PI * 2f);
             target = Value;
@@ -197,6 +212,107 @@ namespace Avaris
         }
 
         int Normal(int step) => (step % Steps + Steps) % Steps;
+    }
+
+    /// <summary>
+    /// A part that slides along a straight groove with notches, as far as its neighbours allow. A tap moves it one
+    /// notch and turns round at the end, so dragging is never required.
+    /// </summary>
+    public sealed class SlideMechanism : Interactable
+    {
+        /// <summary>One notch, in world space.</summary>
+        public Vector3 Axis;
+        /// <summary>How far it can go from where it stands now.</summary>
+        public Func<(int low, int high)> Range;
+        public Action<float> Present;
+        public event Action<int> Stepped;
+
+        public int Step { get; private set; }
+        public float Value { get; private set; }
+
+        int direction = 1;
+        float shake;
+        bool dragging, settling;
+
+        public override bool CanDrag => true;
+
+        public void Jump(int step)
+        {
+            Step = step;
+            Value = step;
+            dragging = settling = false;
+            Present?.Invoke(Value);
+        }
+
+        protected override void OnTap()
+        {
+            var (low, high) = Range();
+            if (low == high)
+            {
+                Refuse();
+                return;
+            }
+            if (Step + direction < low || Step + direction > high) direction = -direction;
+            Commit(Step + direction);
+        }
+
+        protected override void Refuse()
+        {
+            base.Refuse();
+            shake = 1f;
+        }
+
+        public override void DragBegin(DragInfo drag)
+        {
+            if (Locked) Refuse();
+            else dragging = true;
+        }
+
+        public override void Drag(DragInfo drag)
+        {
+            if (!dragging) return;
+            Vector2 along = drag.Camera.WorldToScreenPoint(drag.Grab + Axis) - drag.Camera.WorldToScreenPoint(drag.Grab);
+            if (along.sqrMagnitude < 1f) return;
+            var (low, high) = Range();
+            var before = Mathf.RoundToInt(Value);
+            Value = Mathf.Clamp(Value + Vector2.Dot(drag.Delta, along) / along.sqrMagnitude, low, high);
+            if (Mathf.RoundToInt(Value) != before) Sounds.Play(Sound.Tick, transform.position, 0.6f);
+            Present?.Invoke(Value);
+        }
+
+        public override void DragEnd()
+        {
+            if (!dragging) return;
+            dragging = false;
+            Commit(Mathf.RoundToInt(Value));
+        }
+
+        void Commit(int step)
+        {
+            var before = Step;
+            Step = step;
+            settling = true;
+            if (Step == before) return;
+            RaiseUsed();
+            Stepped?.Invoke(Step);
+        }
+
+        void Update()
+        {
+            if (!settling && shake <= 0f) return;
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 3f);
+            if (settling && !dragging)
+            {
+                Value = Mathf.Lerp(Value, Step, 1f - Mathf.Exp(-11f * Time.deltaTime));
+                if (Mathf.Abs(Value - Step) < 0.004f)
+                {
+                    settling = false;
+                    Value = Step;
+                    Sounds.Play(Sound.Settle, transform.position, 0.5f);
+                }
+            }
+            Present?.Invoke(Value + Mathf.Sin(shake * 38f) * shake * 0.03f);
+        }
     }
 
     /// <summary>A lever that is pulled down, by tap or drag, and swings back.</summary>

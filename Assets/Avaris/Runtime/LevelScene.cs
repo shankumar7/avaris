@@ -1,0 +1,244 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Avaris.Core;
+using UnityEngine;
+
+namespace Avaris
+{
+    /// <summary>
+    /// What all levels share: the player, saving, inscriptions, doors and the portal. A level adds its place and its
+    /// mechanisms. The rules stay in the core.
+    /// </summary>
+    public abstract partial class LevelScene : MonoBehaviour
+    {
+        public event Action Completed;
+
+        public abstract string Id { get; }
+        /// <summary>Which piece of music belongs here.</summary>
+        public abstract Track Music { get; }
+
+        public LevelRules Rules { get; private set; }
+        public PuzzleSet Puzzles { get; private set; }
+        public WaypointGraph Graph { get; private set; }
+        public PlayerRig Player { get; private set; }
+        public InteractionController Interaction { get; private set; }
+
+        protected Journey Journey { get; private set; }
+        protected Hud Hud { get; private set; }
+        protected LevelSave Save => Journey.Level(Id);
+
+        readonly Dictionary<string, List<Door>> doors = new Dictionary<string, List<Door>>();
+        bool finished;
+        float autosave;
+
+        public static LevelScene Create(string id)
+        {
+            var place = new GameObject("Level " + id);
+            switch (id)
+            {
+                case GateOfAwakening.LevelId: return place.AddComponent<GateLevel>();
+                case WeighingHall.LevelId: return place.AddComponent<HallLevel>();
+                case StreetOfShadows.LevelId: return place.AddComponent<StreetLevel>();
+                case GranaryOfHours.LevelId: return place.AddComponent<GranaryLevel>();
+                default: throw new ArgumentException($"There is no level {id}");
+            }
+        }
+
+        public void Begin(Journey newJourney, Hud newHud)
+        {
+            Journey = newJourney;
+            Hud = newHud;
+            Rules = LevelRules.Find(Id);
+            Puzzles = Rules.CreatePuzzles();
+            Graph = Rules.CreateWaypoints();
+
+            Player = new GameObject("Player").AddComponent<PlayerRig>();
+            Player.transform.SetParent(transform, false);
+            Interaction = gameObject.AddComponent<InteractionController>();
+            Interaction.Player = Player;
+            Interaction.Graph = Graph;
+            Sounds.StartWind(Player.Camera.gameObject);
+            Build();
+
+            Puzzles.Restore(Save.Puzzles);
+            foreach (var pair in doors)
+                foreach (var door in pair.Value)
+                    if (Puzzles.IsSolved(pair.Key)) door.StandOpen();
+            ShowRestoredWorld();
+            foreach (var puzzle in Puzzles.All) puzzle.SolvedNow += () => OnSolved(puzzle);
+
+            Physics.SyncTransforms();
+            if (Save.Player is PlayerSave at) Player.Teleport(new Vector3(at.X, at.Y, at.Z), at.Yaw, at.Pitch);
+            else
+            {
+                Player.Teleport(Graph["start"].Position.ToUnity(), 0f);
+                StartCoroutine(Introduction());
+            }
+        }
+
+        protected abstract void Build();
+        protected abstract IEnumerator Introduction();
+        /// <summary>Jumps everything that is not a door to where the solved puzzles have left it.</summary>
+        protected virtual void ShowRestoredWorld() { }
+        /// <summary>Shows what solving a puzzle does. Its doors are opened by <see cref="OpenDoors"/>.</summary>
+        protected abstract IEnumerator Consequence(string puzzle);
+        /// <summary>Called every frame while the level is being played.</summary>
+        protected virtual void Animate() { }
+
+        /// <summary>The puzzle a hint should be about: an unsolved optional one close by, or the next on the way.</summary>
+        public Puzzle PuzzleForHint()
+        {
+            foreach (var optional in Rules.OptionalAt)
+                if (!Puzzles.IsSolved(optional.Key) && Vector3.Distance(Player.transform.position, Graph[optional.Value].Position.ToUnity()) < 3.6f)
+                    return Puzzles[optional.Key];
+            return Puzzles.Current;
+        }
+
+        // --- Saving
+
+        public void StoreState()
+        {
+            if (finished) return;
+            Save.Puzzles = Puzzles.Capture();
+            Save.Player = Player.Capture();
+            Journey.Save();
+        }
+
+        void Update()
+        {
+            if (finished || Player == null) return;
+            if (Time.timeScale <= 0f) return; // Paused.
+            Animate();
+            Journey.AddTime(Id, Time.unscaledDeltaTime);
+            autosave += Time.unscaledDeltaTime;
+            if (autosave < 20f || Player.State == PlayerRig.Mode.Cinematic) return;
+            autosave = 0f;
+            StoreState();
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused && Journey != null) StoreState();
+        }
+
+        void OnApplicationQuit()
+        {
+            if (Journey != null) StoreState();
+        }
+
+        // --- Consequences
+
+        void OnSolved(Puzzle puzzle)
+        {
+            Sounds.Play(Sound.Solved, Player.transform.position);
+            StoreState();
+            StartCoroutine(Follow(puzzle.Id));
+        }
+
+        IEnumerator Follow(string puzzle)
+        {
+            yield return new WaitForSeconds(0.9f); // Let the last stone settle first.
+            yield return Consequence(puzzle);
+            StoreState();
+        }
+
+        /// <summary>A slab that moves away when a puzzle is solved, and the places that become reachable.</summary>
+        protected sealed class Door
+        {
+            public Transform Slab;
+            public Vector3 Offset;
+            public float Seconds;
+            public Waypoint[] Beyond;
+
+            public void Reveal()
+            {
+                foreach (var point in Beyond) point.Open = true;
+            }
+
+            public void StandOpen()
+            {
+                Slab.localPosition += Offset;
+                Reveal();
+            }
+        }
+
+        protected void AddDoor(string puzzle, Transform slab, Vector3 offset, float seconds, params string[] beyond)
+        {
+            if (!doors.TryGetValue(puzzle, out var list)) doors[puzzle] = list = new List<Door>();
+            list.Add(new Door { Slab = slab, Offset = offset, Seconds = seconds, Beyond = beyond.Select(id => Graph[id]).ToArray() });
+        }
+
+        protected void OpenDoors(string puzzle)
+        {
+            foreach (var door in doors[puzzle])
+            {
+                door.Reveal();
+                StartCoroutine(Slide(door.Slab, door.Offset, door.Seconds));
+            }
+        }
+
+        protected static IEnumerator Slide(Transform part, Vector3 offset, float seconds)
+        {
+            var from = part.localPosition;
+            Sounds.Play(Sound.Slide, part.position);
+            for (var t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                part.localPosition = from + offset * Mathf.SmoothStep(0f, 1f, t / seconds);
+                yield return null;
+            }
+            part.localPosition = from + offset;
+            Sounds.Play(Sound.Thud, part.position);
+        }
+
+        // --- Leaving
+
+        protected Transform Portal { get; private set; }
+        GameObject portalSurface;
+        Interactable portalTouch;
+
+        /// <summary>A standing ring. It is dark until <see cref="LightPortal"/>.</summary>
+        protected void BuildPortal(Vector3 centre)
+        {
+            Portal = new GameObject("Portal").transform;
+            Portal.SetParent(transform, false);
+            Portal.localPosition = centre;
+            new MeshBuilder().Of(Surface.Pale).Ring(Vector3.zero, 1.6f, 2.05f, 0.5f, 40).Of(Surface.Gold).Ring(new Vector3(0f, 0f, -0.24f), 1.6f, 1.68f, 0.06f, 40)
+                .Create("Portal ring", Portal, true);
+            portalSurface = new MeshBuilder().Of(Surface.Glow).Disc(Vector3.zero, 1.62f).Create("Portal surface", Portal);
+            var glow = new GameObject("Portal light").AddComponent<Light>();
+            glow.transform.SetParent(portalSurface.transform, false);
+            glow.transform.localPosition = Vector3.back * 1.2f;
+            glow.type = LightType.Point;
+            glow.color = new Color(0.45f, 0.95f, 0.9f);
+            glow.range = 11f;
+            glow.intensity = 9f;
+            portalTouch = Interactable.Create<Interactable>("Enter portal", transform, centre, new Vector3(4f, 4.4f, 0.8f));
+            portalTouch.Approach = Graph["portal"];
+            portalTouch.Reach = 4.5f;
+            portalTouch.Used += () => StartCoroutine(Leave());
+            LightPortal(false);
+        }
+
+        protected void LightPortal(bool lit)
+        {
+            Graph["portal"].Open = lit;
+            portalSurface.SetActive(lit);
+            portalTouch.gameObject.SetActive(lit);
+        }
+
+        IEnumerator Leave()
+        {
+            if (finished) yield break;
+            StoreState();
+            finished = true;
+            Interaction.Active = false;
+            Sounds.Play(Sound.Portal, Portal.position);
+            var eye = Player.Camera.transform.position;
+            var centre = Portal.position;
+            yield return Player.Play(new PlayerRig.Shot { From = eye, To = centre + Vector3.back * 0.3f, LookFrom = centre, LookTo = centre + Vector3.forward, Seconds = 2.2f, Fov = 66f });
+            Completed?.Invoke();
+        }
+    }
+}

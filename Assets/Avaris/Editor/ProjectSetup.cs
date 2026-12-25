@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -33,6 +34,9 @@ namespace Avaris.Editor
             Debug.Log("Avaris is set up. Open Assets/Avaris/Main.unity and press Play.");
         }
 
+        /// <summary>Settings by their class name. On a fresh checkout, as in a cloud build, their files may not exist yet.</summary>
+        static Object SettingsOf(string type) => Unsupported.GetSerializedAssetInterfaceSingleton(type);
+
         static T LoadOrCreate<T>(string path, System.Func<T> create) where T : Object
         {
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);
@@ -46,7 +50,7 @@ namespace Avaris.Editor
         static void CreatePipeline()
         {
             var names = new[] { "Low", "Medium", "High" };
-            var quality = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/QualitySettings.asset")[0]);
+            var quality = new SerializedObject(SettingsOf("QualitySettings"));
             var levels = quality.FindProperty("m_QualitySettings");
             levels.arraySize = names.Length;
             for (var i = 0; i < names.Length; i++)
@@ -138,6 +142,22 @@ namespace Avaris.Editor
             sky.SetFloat("_SunSize", 0.05f);
             EditorUtility.SetDirty(sky);
             palette.sky = sky;
+            // In the order of the Track enum.
+            palette.music = new[] { "gate", "hall", "street", "granary" }.Select(name =>
+            {
+                var path = $"{Root}/Art/Music/{name}.ogg";
+                var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+                var sample = importer.defaultSampleSettings;
+                if (sample.loadType != AudioClipLoadType.Streaming)
+                {
+                    sample.loadType = AudioClipLoadType.Streaming;
+                    sample.compressionFormat = AudioCompressionFormat.Vorbis;
+                    sample.quality = 0.5f;
+                    importer.defaultSampleSettings = sample;
+                    importer.SaveAndReimport();
+                }
+                return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            }).ToArray();
             palette.display = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Marcellus-Regular.ttf");
             palette.body = AssetDatabase.LoadAssetAtPath<Font>($"{Root}/Art/Fonts/Jost-Variable.ttf");
             EditorUtility.SetDirty(palette);
@@ -157,7 +177,7 @@ namespace Avaris.Editor
         static void ConfigurePlayer()
         {
             // The game reads touches through the Input System package. Unity applies this after an editor restart.
-            var project = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+            var project = new SerializedObject(SettingsOf("PlayerSettings"));
             var input = project.FindProperty("activeInputHandler");
             if (input.intValue != 1)
             {

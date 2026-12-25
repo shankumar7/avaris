@@ -33,6 +33,9 @@ namespace Avaris.Core
             return level;
         }
 
+        /// <summary>Whether a level can be entered: it exists and the one before it has been finished.</summary>
+        public bool CanEnter(string id) => Catalog.Playable.Contains(id) && Data.Unlocked.Contains(id);
+
         /// <summary>Starts a level over. Items used in it return to their places; discoveries stay known.</summary>
         public void RestartLevel(string id)
         {
@@ -54,6 +57,8 @@ namespace Avaris.Core
             Data.Completed[id] = result;
             if (id == "1-1" && result.Hints == 0) Unlock("unaided");
             if (id == "1-1" && Completion(id) >= 1f) Unlock("thorough");
+            var finished = "level_" + id.Replace('-', '_');
+            if (Catalog.Achievements.Any(a => a.Id == finished)) Unlock(finished);
             var next = Catalog.NextLevel(id);
             if (next != null)
             {
@@ -87,7 +92,9 @@ namespace Avaris.Core
         public void Learn(string story)
         {
             Catalog.FindStory(story);
-            if (Data.Stories.Add(story)) StoryLearned?.Invoke(story);
+            if (!Data.Stories.Add(story)) return;
+            StoryLearned?.Invoke(story);
+            if (Catalog.Stories.Count(s => s.IsMemory && Knows(s.Id)) == 4) Unlock("rememberer");
         }
 
         public void Unlock(string achievement)
