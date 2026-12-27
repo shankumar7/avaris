@@ -246,7 +246,11 @@ namespace Avaris
         void Approach(Interactable part, Action then)
         {
             var goal = part.Approach ?? Graph.Nearest(part.transform.position.ToCore());
-            if (goal == null || !goal.Open) return;
+            if (goal == null || !goal.Open)
+            {
+                if (!Player.IsWalking && Player.State == PlayerRig.Mode.Explore) NoWay?.Invoke();
+                return;
+            }
             if (then != null && (goal.Position.ToUnity() - Player.transform.position).Flat().magnitude < 1.2f) then();
             else WalkTo(goal, part.transform.position, then);
         }
@@ -278,7 +282,7 @@ namespace Avaris
             var points = Graph.Route(NearestInSight(), goal).Select(p => p.Position.ToUnity()).ToList();
             if (points.Count == 0)
             {
-                NoWay?.Invoke();
+                if (!Player.IsWalking && Player.State == PlayerRig.Mode.Explore) NoWay?.Invoke();
                 return;
             }
             if (points.Count > 1)
