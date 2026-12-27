@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level]
+# Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level] [graphics-mode]
 # Steps, separated by semicolons: wait SECONDS | tap X Y | drag X1 Y1 X2 Y2 MILLISECONDS | key CODE | shot NAME | restart
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
@@ -15,7 +15,7 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | sdkmanager --install "$image" emulator platform-tools > "$out/sdk.txt" 2>&1
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_4 --force >> "$out/sdk.txt" 2>&1
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${6:-swiftshader_indirect}" -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
 limit=120 adb wait-for-device || { echo "The emulator did not start:"; cat "$out/emulator.txt"; exit 1; }
 for _ in $(seq 80); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell getprop ro.product.cpu.abilist

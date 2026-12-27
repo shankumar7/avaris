@@ -17,6 +17,9 @@ on:
       systems:
         description: Android versions to try, as a JSON list of API levels
         default: '["35"]'
+      gpus:
+        description: The emulator's graphics modes to try, as a JSON list
+        default: '["swiftshader_indirect"]'
 permissions: {}
 jobs:
   play:
@@ -26,6 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         system: ${{ fromJSON(inputs.systems) }}
+        gpu: ${{ fromJSON(inputs.gpus) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,10 +45,10 @@ jobs:
         run: |
           jq -r .inputs.steps "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/steps"
           jq -r '.inputs.launch // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/launch"
-          bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out" "${{ matrix.system }}"
+          bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out" "${{ matrix.system }}" "${{ matrix.gpu }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: result-${{ matrix.system }}
+          name: result-${{ matrix.system }}-${{ matrix.gpu }}
           path: ${{ runner.temp }}/out
           retention-days: 3
