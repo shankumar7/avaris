@@ -112,6 +112,7 @@ namespace Avaris.Editor
             var barkDetail = Texture("bark_detail", data: true);
             var mossNormal = Texture("moss_normal", true);
             var mossDetail = Texture("moss_detail", data: true);
+            var waterNormal = Texture("water_normal", true);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
             Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
@@ -170,7 +171,7 @@ namespace Avaris.Editor
                 Make(Surface.Moss, "#668448", 0.05f, 0f, mossNormal, 0f, mossDetail, new Vector2(1.6f, 1.6f)),
                 Make(Surface.Bark, "#916344", 0.18f, 0f, barkNormal, 0f, barkDetail, new Vector2(1.55f, 1.0f)),
                 Make(Surface.Leaf, "#3F6B34", 0.12f),
-                Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
+                Make(Surface.Water, "#205960", 0.87f, 0f, waterNormal),
             };
             palette.reflected = palette.surfaces.Select((surface, index) =>
             {

@@ -95,4 +95,11 @@ cushions = np.sqrt(np.clip(1.3 * patches + 0.4 * growth - 0.36, 0, 1))
 moss = 0.42 * cushions + 0.32 * growth + 0.26 * tufts
 save("moss_detail.png", detail_grey(moss, 0.38))
 save("moss_normal.png", normal_map(moss, 1.55))
+
+# Slow water. Two scales of crossing wavelets give broken reflections without
+# sharp granular highlights. StillSheet uses a clear tint instead of this map.
+rng = np.random.default_rng(37)
+swell = fbm(1.5, 3, 14, stretch=(2, 1), size=256)
+wavelets = fbm(1.2, 12, 38, stretch=(1, 2), size=256)
+save("water_normal.png", normal_map(swell + 0.25 * wavelets, 0.95))
 print("textures written to", OUT)
