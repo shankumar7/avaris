@@ -236,7 +236,7 @@ namespace Avaris.Core
     /// <summary>Decides which ending a journey earns.</summary>
     public static class Endings
     {
-        public const float InscriptionShare = 0.8f;
+        public const int InscriptionSharePercent = 80;
 
         public static Ending Evaluate(FinalChoice choice, ICollection<string> known, IReadOnlyCollection<Story> all)
         {
@@ -249,7 +249,7 @@ namespace Avaris.Core
         {
             var inscriptions = all.Where(s => !s.IsMemory).ToList();
             return all.Where(s => s.IsMemory).All(s => known.Contains(s.Id))
-                && inscriptions.Count(s => known.Contains(s.Id)) >= InscriptionShare * inscriptions.Count;
+                && inscriptions.Count(s => known.Contains(s.Id)) * 100 >= InscriptionSharePercent * inscriptions.Count;
         }
     }
 }

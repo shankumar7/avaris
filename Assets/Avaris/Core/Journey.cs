@@ -137,7 +137,7 @@ namespace Avaris.Core
             Catalog.FindStory(story);
             if (!Data.Stories.Add(story)) return;
             StoryLearned?.Invoke(story);
-            if (Catalog.Stories.Count(s => s.IsMemory && Knows(s.Id)) == 4) Unlock("rememberer");
+            if (Catalog.Stories.Count(s => s.IsMemory && Knows(s.Id)) >= 4) Unlock("rememberer");
         }
 
         public void Unlock(string achievement)

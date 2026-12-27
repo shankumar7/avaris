@@ -139,6 +139,9 @@ namespace Avaris.Core.Tests
             Assert.IsFalse(journey.Data.Achievements.Contains("rememberer"));
             journey.Learn(memories[3]);
             Assert.IsTrue(journey.Data.Achievements.Contains("rememberer"));
+            journey.Data.Achievements.Remove("rememberer");
+            journey.Learn(memories[4]);
+            Assert.IsTrue(journey.Data.Achievements.Contains("rememberer"));
         }
 
         [Test]
