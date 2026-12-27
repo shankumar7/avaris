@@ -322,8 +322,7 @@ namespace Avaris
             var station = AddStation("Dial", centre, new Vector3(4.6f, 5f, 0.6f), new Vector3(0f, 3.5f, 9.1f), centre, "landing", 50f);
             var rings = BuildRings(gateSlab, centre, station, new[] { 1.72f, 1.26f, 0.8f }, 0.42f, Gate.RingShows, 0.172f);
             for (var ring = 0; ring < rings.Length; ring++) Bind(puzzle, rings[ring], "rings", ring);
-            puzzle.SolvedNow += () => station.gameObject.SetActive(false);
-            puzzle.Restored += () => station.gameObject.SetActive(!puzzle.Solved);
+            RetireWith(puzzle, station);
 
             AddDoor(Gate.Dial, gateSlab, Vector3.down * 5.6f, 6f, "sanctum");
             BuildPortal(new Vector3(0f, 3.5f, 23.2f));

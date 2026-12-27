@@ -424,6 +424,7 @@ namespace Avaris
             AddDoor(Colossus.Heart, slab, Vector3.down * 4.5f, 4f);
 
             var station = AddStation("Two Chambers", HeartAt + Vector3.back * 0.1f, new Vector3(4.6f, 3.6f, 1f), HeartAt + new Vector3(0f, 0.05f, -4.5f), HeartAt, "chamber", 48f);
+            RetireWith(puzzle, station);
             for (var i = 0; i < 2; i++)
             {
                 var ring = i;

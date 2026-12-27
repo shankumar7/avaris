@@ -278,8 +278,7 @@ namespace Avaris
                 puzzle.Restored += () => rings[ring].Jump(puzzle.GetList("rings")[ring]);
                 LockWith(puzzle, rings[i]);
             }
-            puzzle.SolvedNow += () => station.gameObject.SetActive(false);
-            puzzle.Restored += () => station.gameObject.SetActive(!puzzle.Solved);
+            RetireWith(puzzle, station);
         }
 
         // --- What happens

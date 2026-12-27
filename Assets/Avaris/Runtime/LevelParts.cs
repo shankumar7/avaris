@@ -50,6 +50,21 @@ namespace Avaris
             puzzle.SolvedNow += Lock;
         }
 
+        /// <summary>While a puzzle is solved, neither the station nor any part used from it can be hit. Colliders are disabled rather than objects, so settling parts finish moving.</summary>
+        protected void RetireWith(Puzzle puzzle, FocusStation station)
+        {
+            void Apply()
+            {
+                var open = !puzzle.Solved;
+                if (station.GetComponent<Collider>() is Collider own) own.enabled = open;
+                foreach (var part in GetComponentsInChildren<Interactable>(true))
+                    if (part.Station == station && part.GetComponent<Collider>() is Collider box)
+                        box.enabled = open;
+            }
+            puzzle.Restored += Apply;
+            puzzle.SolvedNow += Apply;
+        }
+
         /// <summary>Connects a turning part to one entry of a puzzle's state, in both directions.</summary>
         protected void Bind(Puzzle puzzle, StepMechanism part, string key, int index = 0)
         {
