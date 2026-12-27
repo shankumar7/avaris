@@ -10,6 +10,12 @@
 - *Journey* page with playing time, findings and best times; what is still missing in each level is shown in the level list.
 - A ring on the ground where a tap leads, optional marks on things that can be touched, and a word when no way leads there.
 - Notes button in the level, a setting that keeps the screen awake, and an app icon.
+- Neutral grey detail textures on stone, pale stone, dark stone, sand, moss and bark.
+- Desert and forest post-processing looks for *Medium* and *High* quality (neutral tone mapping, gentle colour grade and vignette; HDR bloom on *High*).
+- Soft contact shadows under portals, standing tablets, artifacts, pylons, silos and near trees.
+- Layered swirling portal surface with a brighter rim and a short swell on opening, and drifting water with soft shoreline edges.
+- Quiet wind-blown sand in the desert, motes and occasional leaves in the forest, and dust in sunlight beams (*Medium* and *High* only).
+- Aspect-aware main menu framing across 4:3, 16:9 and 20:9 with a slow raking sunlight drift.
 
 ### Fixed
 - A first journey could not be started on a new installation, because the save folder did not exist yet.
@@ -22,6 +28,7 @@
 - A save with an overflowing version number is treated as damaged, so backup recovery and the latest-slot lookup keep working.
 - Replaying and finishing an earlier level continues to the first open unfinished level (or the next playable one), and the *Go on* button names the level it opens.
 - Scrolling panel text is re-measured at its real narrower width to clear the scrollbar, so the last lines are not clipped.
+- Temple pylon glyphs now follow the battered wall angle; portals rest on stone sills; floating artifacts, tablets and reset marks are grounded.
 
 ## 0.1.0, not released
 ### Added

@@ -26,6 +26,12 @@ Status: Chapter 1 and the first two levels of Chapter 2 are written. **No part h
 - [ ] Real touch input and comfort of the controls
 - [ ] Android and iOS builds, frame rate, memory, battery
 - [ ] Playing time, and whether the levels really feel harder one after another, with people who have not seen them
+- [ ] V1: neutral grey detail maps on stone, pale, dark, sand, moss and bark (check contrast against carved glyphs in Linear space)
+- [ ] V2: desert and forest post-processing on *Medium* (LDR) and *High* (HDR bloom), `PostProcessData` assignment, and clue pictures
+- [ ] V3: contact shadows (no flicker against ground) and grounded pylons/glyphs, portals, tablets, artifacts and reset marks (findings 15, 29)
+- [ ] V4: layered portal motion, rim pulse and swell on lighting; water drift and shoreline edge (check `noise.png` scrolling and shore depth)
+- [ ] V5: desert sand, forest motes/leaves, and beam dust particles (caps: 0 Low, ≤25 Medium, ≤60 High; reduced motion)
+- [ ] V6: main menu framing at 4:3, 16:9 and 20:9 and gentle raking light drift
 
 ## Next, once Unity runs
 1. Fix whatever the first run shows. Commit the `.meta` files and generated assets.
