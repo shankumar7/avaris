@@ -40,14 +40,16 @@ def detail_grey(signal, contrast):
     """Neutral grey detail map centred at 0.5 for URP/Lit _DetailAlbedoMap."""
     return np.clip(0.5 + (signal - signal.mean()) * contrast, 0.0, 1.0)
 
-# Sandstone. Fine grain, soft blotches, sediment bands with pits cut into them.
-grain = fbm(0.55, 20)
-blotch = fbm(1.6, 1, 40)
-strata = fbm(1.1, 2, 90, stretch=(5.0, 1.0))
-pits = np.clip((fbm(0.9, 14, 90) - 0.76) * 5, 0, 1)
-bands = np.clip(strata * (1 - 0.7 * pits), 0, 1)
-save("stone_detail.png", detail_grey(0.25 * grain + 0.45 * blotch + 0.30 * bands, 0.22))
-save("stone_normal.png", normal_map(0.35 * grain + 0.5 * blotch + 0.9 * strata - 1.1 * pits, 2.6))
+# Sandstone. Broad mineral beds with a broken lip and occasional shallow pores.
+# Keep the relief quiet on the faces that carry inscriptions.
+grain = fbm(0.6, 24)
+blotch = fbm(1.6, 1, 32)
+strata = fbm(1.2, 3, 72, stretch=(6.0, 1.0))
+pits = np.clip((fbm(1.0, 12, 64) - 0.74) * 4, 0, 1)
+beds = 0.5 + 0.5 * np.tanh((strata + 0.22 * (blotch - 0.5) - 0.49) * 5)
+stone = 0.42 * beds + 0.42 * blotch + 0.16 * grain - 0.34 * pits
+save("stone_detail.png", detail_grey(stone, 0.22))
+save("stone_normal.png", normal_map(stone, 1.65))
 
 # Sand. Wind ripples that fork and wander, plus grain.
 y, x = np.mgrid[0:N, 0:N] / N
