@@ -1,0 +1,43 @@
+# Puts a finished Android build on the releases page. Started by hand only. See DEVELOPMENT.md.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        description: The share id of a Unity Build Automation build (never printed)
+        required: true
+      version:
+        description: The version, for which Releases/VERSION.md exists
+        required: true
+      commit:
+        description: The commit the build was made from
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+      COMMIT: ${{ inputs.commit }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the build
+        run: |
+          share=$(jq -r .inputs.share "$GITHUB_EVENT_PATH"); echo "::add-mask::$share"
+          address=$(curl -fsS "https://build-automation.services.api.unity.com/v2/shares/$share" | jq -r '[.links.artifacts[] | select(.primary) | .files[0].href][0]')
+          echo "::add-mask::$address"
+          curl -fsSL -o "Avaris-$VERSION.apk" "$address"
+      - name: Look at the build
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump badging "Avaris-$VERSION.apk" | grep -E "^package|^sdkVersion|^targetSdkVersion|^native-code|debuggable" 
+          "$tools/apksigner" verify --print-certs "Avaris-$VERSION.apk" | grep -E "DN|SHA-256" | head -2
+          "$tools/aapt2" dump badging "Avaris-$VERSION.apk" | grep -q "name='com.shankumar7.avaris'.*versionName='$VERSION'"
+          sha256sum "Avaris-$VERSION.apk"
+      - name: Publish
+        run: gh release create "v$VERSION" "Avaris-$VERSION.apk" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Avaris $VERSION" --notes-file "Releases/$VERSION.md"
