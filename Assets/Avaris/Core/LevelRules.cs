@@ -23,7 +23,7 @@ namespace Avaris.Core
         /// that is still being set up empty.
         /// </summary>
         public static LevelRules[] All => all ??= new[] { GateOfAwakening.Rules, WeighingHall.Rules, StreetOfShadows.Rules, GranaryOfHours.Rules, BuriedColossus.Rules,
-            Meridian.Rules, RootAndLintel.Rules, TurningBridge.Rules, StillWater.Rules, QuietMill.Rules };
+            Meridian.Rules, RootAndLintel.Rules, TurningBridge.Rules, StillWater.Rules, QuietMill.Rules, CanopyChoir.Rules, LastSluice.Rules };
 
         public static LevelRules Find(string id) => All.First(l => l.Id == id);
     }

@@ -15,7 +15,7 @@ namespace Avaris
         const string LastKey = "avaris.update_day", SkippedKey = "avaris.update_skipped";
         const ulong LargestFile = 20000;
 
-        static string Platform => Application.platform == RuntimePlatform.IPhonePlayer ? "ios" : "android";
+        static string Platform => Application.platform == RuntimePlatform.IPhonePlayer ? "ios" : Application.platform == RuntimePlatform.OSXPlayer ? "mac" : "android";
         static int Today => (int)(DateTime.UtcNow - new DateTime(2025, 1, 1)).TotalDays;
 
         public static bool IsDue => Preferences.CheckUpdates && PlayerPrefs.GetInt(LastKey, 0) != Today;

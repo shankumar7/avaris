@@ -48,7 +48,7 @@ Collectibles are never needed for the first two endings or for level progression
 
 ## 3. Structure — 5 chapters × 6 levels
 
-**Status: Chapter 1 and levels 2-1 to 2-4 are written and their rules are tested; it builds in the real Unity, but nobody has played that build yet. The rest is designed only at the level of this table.**
+**Status: Chapter 1 and Chapter 2 are written and their rules are tested; it builds in the real Unity, but nobody has played that build yet. The rest is designed only at the level of this table.**
 
 | # | Level | New idea |
 |---|---|---|
@@ -200,6 +200,14 @@ reasoning before anything is touched. Shortest solutions in moves are given as a
 | | 2 | **Idle Wheels**: hang at most seven wheels, so that three gold ones turn the way their arrows show and nothing jams | Arrows; tablet; exactly one train fits | 7 wheels |
 | | 3 | **The Drum**: five pegs repeat until the cart is home or walks in a circle | The cart; tablet; exactly one drum fits | 5 pegs |
 | | ○ | **The Long Count**: wheels of five, six and seven teeth on one crank, one of which can be lifted out | Tablet | 10 |
+| **2-5 Canopy Choir**, early evening | 1 | **Light Through Five Leaves**: five leaves with holes, turned by quarters, until light falls on three marks | The screen shows what all five let through; tablet; one answer | 11 turns |
+| | 2 | **The Hanging Choir**: seven birds of weight one to seven on five beams that all have to hang level | Notches on the arms, dots on the birds; tablet; one answer | — |
+| | 3 | **The Round**: five rings of notes, turned until every beat has exactly one voice | The rim: lit, dark or crossed out; the golden bell plays it; tablet; one answer | 4 rings |
+| | ○ | **Answering**: whoever has an odd number of singing neighbours sings next; all nine have to sing on the fourth beat | Tablet; one beginning fits | — |
+| **2-6 The Last Sluice**, dusk | 1 | **Ten Hearths**: one fire at a wall of each house, none touching another | Notches count them by row and column; tablet; one answer | 10 |
+| | 2 | **Eight Gates, Four Wedges**: a gate moves only while all that feeds it is shut, and each shut gate holds a wedge | Small lights say what can move; tablet | 25 moves |
+| | 3 | **The Bridges Last**: planks between fourteen posts, never crossing, all joined | Dots on the posts; tablet; one answer | — |
+| | ○ | **The Last Ember**: embers leap over each other until one is left | Tablet; the half ring takes back a leap | 16 leaps |
 
 Story clue in 1-3: one trail of footprints, and all of it leads *out* of the portal.
 In 1-5 nineteen people said no, and each had the player's voice. In 1-6 the needle does not tell the hour but how much is left, and when
@@ -227,7 +235,11 @@ Settings can never leave a phone without a way to walk.
 
 ## 7. Hints
 Three stages for each puzzle: *direct attention → explain the mechanism → full solution.* Free, optional, counted locally and never punished.
-The hint panel always refers to the first available unsolved puzzle on the main path, or to the mechanism being looked at.
+The clue stands in a strip at the bottom, between the stick and the artifacts, and the level goes on behind it, so that it can be compared with what it
+speaks of. It shows one stage at a time: **Next**, **Answer** (the last one is named for what it is) and **Earlier**; it opens again where the reader left off.
+It refers to the first available unsolved puzzle on the main path, or to the optional one the player stands at.
+After every solved puzzle a note at the top names the next one with the first sentence of its first clue. A tap on it opens the strip; reading the note
+does not count as a hint. It can be switched off under *Display and reading*.
 
 ## 8. Accessibility
 Text size, sensitivity, reduced motion (cuts replace camera moves, no head bob, no portal rush), high-contrast markers, captions for meaningful sounds,

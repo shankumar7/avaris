@@ -19,7 +19,7 @@ namespace Avaris.Core
         /// <summary>Where to get it, or null when the file names no trusted place for this kind of device.</summary>
         public string Download;
 
-        /// <param name="platform">"android" or "ios": which address to take from the file.</param>
+        /// <param name="platform">"android", "ios" or "mac": which address to take from the file.</param>
         /// <returns>Null when the text is not a valid update file.</returns>
         public static UpdateNotice Parse(string text, string platform)
         {

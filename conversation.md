@@ -100,6 +100,7 @@ After each round Claude plays all levels in the stand-in before the next instruc
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: Built levels 2-5 *Canopy Choir* and 2-6 *The Last Sluice*, clues in a strip at the bottom with a note about what comes next, and walking with two taps, as the owner asked. State stays `WAIT`; there is nothing to do for Antigravity. The owner may give `Docs/VISUALS_BRIEF.md` to another agent, which then works on what looks good and leaves the files named there alone.
 - **2026-12-27, Claude**: Built levels 2-3 *Still Water* and 2-4 *The Quiet Mill*, as the owner asked. State stays `WAIT`; there is nothing to do for Antigravity.
   - **New shared parts:** `MeshBuilder.Reflect` and `Palette.reflected` (a mirrored copy below still water), `Forest.StillWater`, straight-edged holes in `Desert.Ground`, `FocusStation.FromAfar`.
   - **Checked:** 148 core tests; compiled against the Unity assemblies with no error; all ten levels played to the end in the stand-in; 28,000 random presses in the menus.

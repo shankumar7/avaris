@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Avaris
 {
     /// <summary>The pieces in Palette.music, in this order. Made by Tools/generate_music.py.</summary>
-    public enum Track { Gate, Hall, Street, Granary, Colossus, Meridian, Root, Bridge, Water, Mill }
+    public enum Track { Gate, Hall, Street, Granary, Colossus, Meridian, Root, Bridge, Water, Mill, Choir, Sluice }
 
     /// <summary>Plays one looping piece and fades between pieces, also while the game is paused.</summary>
     public sealed class Music : MonoBehaviour

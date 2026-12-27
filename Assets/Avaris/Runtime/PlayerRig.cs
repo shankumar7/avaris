@@ -187,7 +187,9 @@ namespace Avaris
         Vector3 StayOnGround(Vector3 move)
         {
             bool Ground(Vector3 step) => step == Vector3.zero || Physics.Raycast(transform.position + step.normalized * 0.3f + Vector3.up, Vector3.down, out var hit, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && hit.point.y > WaterLine;
-            if (Ground(move) || !Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var here, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) || here.point.y <= WaterLine) return move;
+            // Looks a little to every side too: a gap between two planks is not an edge.
+            bool Standing(Vector3 aside) => Physics.Raycast(transform.position + aside + Vector3.up, Vector3.down, out var here, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && here.point.y > WaterLine;
+            if (Ground(move) || !(Standing(Vector3.zero) || Standing(Vector3.forward * 0.12f) || Standing(Vector3.back * 0.12f) || Standing(Vector3.left * 0.12f) || Standing(Vector3.right * 0.12f))) return move;
             Vector3 alongX = new Vector3(move.x, 0f, 0f), alongZ = new Vector3(0f, 0f, move.z);
             if (Mathf.Abs(move.x) > Mathf.Abs(move.z) && Ground(alongX)) return alongX;
             if (Ground(alongZ)) return alongZ;

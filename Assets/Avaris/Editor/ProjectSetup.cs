@@ -230,7 +230,7 @@ namespace Avaris.Editor
             EditorUtility.SetDirty(sky);
             palette.sky = sky;
             // In the order of the Track enum.
-            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian", "root", "bridge", "water", "mill" }.Select(name =>
+            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian", "root", "bridge", "water", "mill", "choir", "sluice" }.Select(name =>
             {
                 var path = $"{Root}/Art/Music/{name}.ogg";
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path);
@@ -289,6 +289,11 @@ namespace Avaris.Editor
                 PlayerSettings.SetApplicationIdentifier(target, "com.shankumar7.avaris");
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
             }
+            // On a Mac: the whole screen, or a window of any size, for processors by Apple and by Intel.
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.shankumar7.avaris");
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+            EditorUserBuildSettings.SetPlatformSettings("OSXUniversal", "Architecture", "x64ARM64");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Icon/icon.png") }, IconKind.Any);
         }

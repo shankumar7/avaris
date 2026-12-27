@@ -345,6 +345,52 @@ def mill():
     p.write()
 
 
+def choir():
+    """A round for five voices in sixteen beats. No two of them ever begin a note together, and no beat is empty."""
+    p = Piece("choir", 92, 112, 25)
+    songs = ((0, 3, 6, 9), (12, 15, 4), (8, 11, 14), (5, 13, 2), (10, 1, 7))
+    chords = ((45, 52, 57, 64), (41, 48, 57, 64), (43, 50, 55, 62), (40, 52, 55, 62), (45, 52, 60, 64), (41, 53, 57, 64), (43, 50, 57, 62))
+    scales = ((69, 72, 76, 74), (67, 72, 69), (64, 74, 67), (76, 79, 74), (81, 76, 84))
+    for part, chord in enumerate(chords):
+        start = part * 16
+        p.pad(chord[:4], start, 16, 0.070)
+        p.pluck(chord[0], start, 0.26, -0.1, 3.2, 0.85)
+        p.pluck(chord[1], start + 8, 0.20, 0.1, 3.0, 0.85)
+        # The voices come in one after another, sing together in the middle, and leave in the same order.
+        for voice, (beats, notes) in enumerate(zip(songs, scales)):
+            if not voice <= part + 1 or part >= 5 and voice < part - 4:
+                continue
+            for i, beat in enumerate(sorted(beats)):
+                p.bar(notes[(i + part) % len(notes)], start + beat, 0.105 if voice else 0.12, (-0.7, 0.55, -0.3, 0.75, 0.1)[voice], 2.2)
+    for at, note, length in ((36, 76, 4), (42, 74, 2), (44, 67, 4), (68, 76, 3), (71, 79, 5), (77, 76, 3), (84, 72, 6), (98, 74, 4), (103, 69, 7)):
+        p.breath(note, at, length, 0.085, 0.1)
+    p.write()
+
+
+def sluice():
+    """The end of the forest: slow steps downward, each voice leaving in the order that was written down."""
+    p = Piece("sluice", 66, 80, 26)
+    chords = ((38, 50, 57, 65), (36, 52, 55, 64), (34, 50, 53, 62), (33, 49, 57, 64), (38, 50, 57, 65), (31, 50, 58, 62), (33, 52, 55, 61), (38, 50, 57, 62))
+    for part, chord in enumerate(chords):
+        start = part * 10
+        p.pad(chord, start, 10, 0.095)
+        p.drum(start, 0.24, 46)
+        p.drum(start + 5, 0.12, 46)
+        p.pluck(chord[0] + 12, start, 0.26, -0.1, 4.0, 0.8)
+        if part < 6:
+            for step, voice in enumerate((1, 2, 3, 2)):
+                p.pluck(chord[voice] + 12, start + 2 + step * 2, 0.12, 0.3 - 0.2 * step, 2.6, 0.9)
+        if part < 4:
+            for step in range(3):
+                p.bar(chord[1 + step] + 24, start + 3 + step * 2.5, 0.055, 0.5 - 0.5 * step, 2.6)
+        if part in (2, 3, 4):
+            for beat in (1, 3, 6, 8):
+                p.shaker(start + beat, 0.022, -0.3 if beat < 5 else 0.3)
+    for at, note, length in ((12, 76, 3), (15, 74, 5), (22, 74, 2), (24, 77, 6), (32, 76, 3), (35, 73, 5), (42, 74, 3), (45, 81, 4), (49, 77, 5), (56, 74, 4), (62, 73, 3), (65, 69, 5), (72, 74, 7)):
+        p.breath(note, at, length, 0.115, -0.1)
+    p.write()
+
+
 if __name__ == "__main__":
-    for piece in (gate, hall, street, granary, colossus, meridian, root, bridge, water, mill):
+    for piece in (gate, hall, street, granary, colossus, meridian, root, bridge, water, mill, choir, sluice):
         piece()

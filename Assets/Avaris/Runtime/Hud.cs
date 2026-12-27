@@ -186,7 +186,13 @@ namespace Avaris
         /// <summary>The on-screen stick, -1..1 each way. Zero while it is hidden.</summary>
         public Vector2 Stick => stick.isActiveAndEnabled ? stick.Value : Vector2.zero;
 
-        RectTransform safe, inventory, marks;
+        public bool ClueOpen => clueWanted;
+
+        RectTransform safe, inventory, marks, clueBox, nextBox;
+        Text clueWords, nextWords;
+        float clueTop;
+        bool clueWanted, nextWanted, controls;
+        Coroutine nextRoutine;
         readonly List<GlyphGraphic> markPool = new List<GlyphGraphic>();
         Canvas canvas;
         Action back;
@@ -249,6 +255,8 @@ namespace Avaris
             caption = Label(box, "", 25, Palette.Current.body, TextAnchor.LowerCenter);
             caption.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.85f);
             captionGroup.alpha = 0f;
+            clueBox = Box("Clue", safe, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            nextBox = Box("What comes next", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
             ShowPlayControls(false, false);
         }
 
@@ -268,10 +276,13 @@ namespace Avaris
             shownSafeWidth = safe.rect.width;
             LayoutInventory();
             PlaceCaption();
+            PlaceNext();
         }
 
         public void ShowPlayControls(bool playing, bool focused)
         {
+            controls = playing;
+            nextBox.gameObject.SetActive(playing && nextWanted);
             pauseButton.SetActive(playing);
             hintButton.SetActive(playing);
             notesButton.SetActive(playing);
@@ -409,12 +420,136 @@ namespace Avaris
             for (; captionGroup.alpha > 0f; captionGroup.alpha -= Time.unscaledDeltaTime * 1.5f) yield return null;
         }
 
+        // --- Clues
+
+        /// <summary>
+        /// A strip along the bottom, while the level goes on behind it: a clue is there to be compared with what it speaks of.
+        /// </summary>
+        public void ShowClue(string title, string text, Option[] options)
+        {
+            foreach (Transform child in clueBox) Destroy(child.gameObject);
+            clueWanted = true;
+            var plate = clueBox.gameObject.GetComponent<Image>();
+            if (plate == null) plate = clueBox.gameObject.AddComponent<Image>(); // Also stops touches reaching the world.
+            plate.color = Panel;
+            var edge = Box("Edge", clueBox, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -2f), Vector2.zero).gameObject.AddComponent<Image>();
+            edge.color = new Color(0.84f, 0.62f, 0.27f, 0.55f);
+            edge.raycastTarget = false;
+            var x = -10f;
+            for (var i = options.Length - 1; i >= 0; i--)
+            {
+                var button = MakeButton(clueBox, options[i].Action, new Color(1f, 1f, 1f, 0.07f));
+                Place(button, Vector2.one, Vector2.one, new Vector2(x - ClueButton, -ClueHead + 4f), new Vector2(x, -8f));
+                var label = Label(button, options[i].Label, 21, Palette.Current.body, TextAnchor.MiddleCenter);
+                Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(6f, 0f), new Vector2(-6f, 0f));
+                if (!options[i].IsBack) label.color = new Color(0.93f, 0.75f, 0.42f);
+                Fit(label);
+                x -= ClueButton + 8f;
+            }
+            var heading = Label(clueBox, title, 22, Palette.Current.body, TextAnchor.MiddleLeft);
+            heading.color = new Color(0.93f, 0.75f, 0.42f);
+            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(20f, -ClueHead + 4f), new Vector2(x - 4f, -8f));
+            Fit(heading);
+            clueWords = Label(clueBox, text, 22, Palette.Current.body, TextAnchor.UpperLeft);
+            PlaceCaption();
+        }
+
+        public void HideClue()
+        {
+            clueWanted = false;
+            clueWords = null;
+            PlaceCaption();
+        }
+
+        const float ClueHead = 58f, ClueButton = 112f, ClueTallest = 230f;
+
+        /// <summary>Between the stick and the artifacts, or above them where that is too narrow.</summary>
+        void PlaceClue()
+        {
+            clueTop = 0f;
+            clueBox.gameObject.SetActive(controls && clueWanted);
+            if (!controls || !clueWanted) return;
+            const float margin = 24f, stickRight = 262f, widest = 780f, narrowest = 560f;
+            var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
+            var stickSide = stick.gameObject.activeSelf ? stickRight : margin;
+            var itemSide = inventoryWidth > 0f ? 28f + inventoryWidth + 16f : margin;
+            var beside = room - stickSide - itemSide >= narrowest;
+            if (!beside) itemSide = margin;
+            float left = Preferences.StickOnRight ? itemSide : stickSide, right = Preferences.StickOnRight ? stickSide : itemSide;
+            var spare = Mathf.Max(0f, room - left - right - widest) * 0.5f;
+            left += spare;
+            right += spare;
+            var low = beside ? 24f : 112f;
+            // The width first: how high the words stand depends on it.
+            Place(clueBox, Vector2.zero, Vector2.zero, new Vector2(left, low), new Vector2(room - right, low + ClueTallest));
+            Place(clueWords.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 14f), new Vector2(-20f, -ClueHead - 4f));
+            clueWords.resizeTextForBestFit = false;
+            var height = clueWords.preferredHeight + ClueHead + 22f;
+            if (height > ClueTallest)
+            {
+                height = ClueTallest;
+                Fit(clueWords);
+            }
+            Place(clueBox, Vector2.zero, Vector2.zero, new Vector2(left, low), new Vector2(room - right, low + height));
+            clueTop = low + height;
+        }
+
+        /// <summary>A note at the top that says what comes next. A tap on it asks for the rest.</summary>
+        public void ShowNext(string title, string text, float seconds, Action tapped)
+        {
+            HideNext();
+            nextWanted = true;
+            var button = MakeButton(nextBox, () =>
+            {
+                HideNext();
+                tapped();
+            }, new Color(Panel.r, Panel.g, Panel.b, 0.72f));
+            var icon = Box("Icon", button, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(14f, -20f), new Vector2(54f, 20f));
+            AddGlyph(icon, "hint", 4f);
+            nextWords = Label(button, $"<b>Next: {title}</b>\n{text}", 20, Palette.Current.body, TextAnchor.MiddleLeft);
+            PlaceNext();
+            nextBox.gameObject.SetActive(controls);
+            nextRoutine = StartCoroutine(LetNextGo(seconds));
+        }
+
+        public void HideNext()
+        {
+            if (nextRoutine != null) StopCoroutine(nextRoutine);
+            nextRoutine = null;
+            nextWanted = false;
+            nextWords = null;
+            foreach (Transform child in nextBox) Destroy(child.gameObject);
+            nextBox.gameObject.SetActive(false);
+        }
+
+        IEnumerator LetNextGo(float seconds)
+        {
+            // Only time in which it can be seen counts.
+            for (var t = 0f; t < seconds; t += Time.deltaTime) yield return null;
+            HideNext();
+        }
+
+        /// <summary>Between the buttons at the top, or below them on a narrow screen.</summary>
+        void PlaceNext()
+        {
+            if (nextWords == null) return;
+            var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
+            var between = room - 2f * 340f;
+            var wide = Mathf.Min(620f, between >= 460f ? between : room - 48f);
+            var top = between >= 460f ? -18f : -100f;
+            Place(nextBox, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-wide * 0.5f, top - 120f), new Vector2(wide * 0.5f, top));
+            Place(nextWords.rectTransform, Vector2.zero, Vector2.one, new Vector2(66f, 0f), new Vector2(-16f, 0f));
+            var height = Mathf.Clamp(nextWords.preferredHeight + 22f, 64f, 150f);
+            Place(nextBox, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-wide * 0.5f, top - height), new Vector2(wide * 0.5f, top));
+        }
+
         /// <summary>
         /// At the bottom between the stick and the artifacts, or above them on a screen too narrow for that,
         /// with a plate behind that is no larger than the words.
         /// </summary>
         void PlaceCaption()
         {
+            PlaceClue();
             const float width = 740f, narrowest = 600f, platePad = 22f, margin = 28f, stickRight = 254f;
             var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
             var stickOn = stick.gameObject.activeSelf;
@@ -425,6 +560,7 @@ namespace Avaris
             var beside = wide >= narrowest;
             if (!beside) wide = Mathf.Min(width, room - 48f);
             var low = !beside ? stickOn ? 266f : 112f : room - 2f * rightCorner >= wide ? 30f : 112f;
+            if (clueTop > 0f) low = Mathf.Max(low, clueTop + 26f);
             Place(captionBox, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-wide * 0.5f, low), new Vector2(wide * 0.5f, low + 150f));
             var words = new Vector2(Mathf.Min(caption.preferredWidth, wide), caption.preferredHeight);
             Place(captionPlate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-words.x * 0.5f - platePad, -12f), new Vector2(words.x * 0.5f + platePad, words.y + 10f));

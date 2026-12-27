@@ -13,7 +13,7 @@ namespace Avaris.Core
     {
         public const string Title = "AVARIS";
         /// <summary>Raise this for every release: updates and the store compare it.</summary>
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
         public const string Subtitle = "The Forgotten Civilization";
 
         public static readonly Chapter[] Chapters =
@@ -31,7 +31,7 @@ namespace Avaris.Core
         };
 
         /// <summary>Levels that exist. Everything else is shown as not yet uncovered.</summary>
-        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4" };
+        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6" };
 
         public static readonly Item[] Items =
         {
@@ -57,6 +57,10 @@ namespace Avaris.Core
                 Text = "Flat and round, perfect for skipping. Someone carried it here, looked at the water, and put it down again." },
             new Item { Id = "folded_apron", Title = "The Folded Apron", Glyph = "seed", Level = "2-4",
                 Text = "Washed, dried and folded. The creases are still sharp." },
+            new Item { Id = "labelled_feather", Title = "The Labelled Feather", Glyph = "dawn", Level = "2-5",
+                Text = "A small label is tied to it, with a day and an hour. The bird was let go exactly then." },
+            new Item { Id = "fifth_wedge", Title = "The Fifth Wedge", Glyph = "mountain", Level = "2-6",
+                Text = "New oak, never used. There are only four hooks. Someone made one more, in case the one who came after would need it." },
         };
 
         public static readonly Story[] Stories =
@@ -226,6 +230,40 @@ namespace Avaris.Core
             new Story { Id = "last_loaf", Title = "Tenth Memory: The Last Loaf", Level = "2-4", IsMemory = true,
                 Text = "Everyone takes one loaf from the table. When all have gone there is one left over, and nobody comes back for it.\n"
                     + "It is still warm when you understand that they counted you." },
+
+            new Story { Id = "choir_order", Title = "The Ninth Evening", Level = "2-5",
+                Text = "The order of work says: the songs stop on the ninth evening.\nWe stopped on the ninth evening. Nobody was tired." },
+            new Story { Id = "leaf_rule", Title = "Five Leaves", Level = "2-5",
+                Text = "Light goes where all five let it through, and nowhere else.\nTurn them until it falls on the gold marks, and on nothing besides." },
+            new Story { Id = "hang_rule", Title = "The Hanging Choir", Level = "2-5",
+                Text = "The long arm makes a small bird heavy.\nSeven birds, of one to seven measures. Where both sides pull alike, a beam forgets that it is carrying anything." },
+            new Story { Id = "round_rule", Title = "The Round", Level = "2-5",
+                Text = "Five songs in sixteen beats. No two may sing at once, and no beat may be silent.\nThe oldest begins. The others find their place around it." },
+            new Story { Id = "round_note", Title = "Scratched Below", Level = "2-5",
+                Text = "It was made so that every voice can rest while another holds the song.\nWe will need that. It is going to be a long night." },
+            new Story { Id = "echo_rule", Title = "Answering", Level = "2-5",
+                Text = "A bird sings if exactly one of its neighbours sang the beat before. To two at once it does not listen.\nLet some begin. On the fourth beat all nine should answer." },
+            new Story { Id = "last_verse", Title = "Eleventh Memory: The Last Verse", Level = "2-5", IsMemory = true,
+                Text = "You stop singing, to hear whether the others go on. They go on for a while.\n"
+                    + "Then it is quiet, and you understand that each of them had stopped to listen for you." },
+
+            new Story { Id = "sluice_order", Title = "The Order of Work, Complete", Level = "2-6",
+                Text = "Hearths: cold. Water: shut. Mill: stopped. Songs: sung.\nBeside every line stands a mark, made by a calm hand. The last line has none. It says: bridges." },
+            new Story { Id = "hearth_rule", Title = "Ten Houses", Level = "2-6",
+                Text = "Every house kept one fire of its own, close against one of its walls. No two fires ever touched, not even at a corner.\nThe stones at the edge remember how many burned in each line." },
+            new Story { Id = "gate_rule", Title = "Still Water", Level = "2-6",
+                Text = "A gate moves only while everything that feeds it is shut. We have four wedges.\nWhen the last gate holds, take the others back. Whoever opens this again will want them." },
+            new Story { Id = "map_rule", Title = "The Keeper's Map", Level = "2-6",
+                Text = "A post says how many planks end at it. Two at most lie side by side, and none cross.\nFrom every post there was a way to every other. We never let that change." },
+            new Story { Id = "map_note", Title = "To the One Behind Us", Level = "2-6",
+                Text = "We took up all the bridges but did not burn them.\nWe could not agree whether you should follow. So we left you the planks." },
+            new Story { Id = "ember_rule", Title = "The Last Ember", Level = "2-6",
+                Text = "An ember that leaps over another puts it out.\nGo on until one is left, and carry that one." },
+            new Story { Id = "cold_note", Title = "On the Far Side", Level = "2-6",
+                Text = "It is colder from here on. We measured it for two hundred years, and it was always as cold as we had expected.\nThat was the worst of it." },
+            new Story { Id = "last_line", Title = "Twelfth Memory: The Last Line", Level = "2-6", IsMemory = true,
+                Text = "You read the list aloud, and they answer one after another. Cold. Shut. Stopped. Sung.\n"
+                    + "At the last line nobody answers. You look up, and see that it is yours." },
         };
 
         public static readonly Achievement[] Achievements =
@@ -245,6 +283,8 @@ namespace Avaris.Core
             new Achievement { Id = "level_2_2", Title = "Undone and Done", Glyph = "water", Text = "Cross the turning bridges." },
             new Achievement { Id = "level_2_3", Title = "Face to Face", Glyph = "eye", Text = "Meet the other walker on the still water." },
             new Achievement { Id = "level_2_4", Title = "Daily Bread", Glyph = "spiral", Text = "Set the quiet mill going." },
+            new Achievement { Id = "level_2_5", Title = "Sixteen Beats", Glyph = "star", Text = "Bring the canopy choir together." },
+            new Achievement { Id = "level_2_6", Title = "The Last Line", Glyph = "water", Text = "Finish the Silent Forest." },
             new Achievement { Id = "rememberer", Title = "Rememberer", Glyph = "spiral", Text = "Recover four memories." },
         };
 

@@ -1,12 +1,18 @@
 # Changelog
 
-## Not released
+## 0.3.0, not released yet
 ### Changed
+- **Clues are in a strip at the bottom**, one of three steps at a time, and the level goes on behind it. *Next* shows a little more, *Answer* everything, *Earlier* goes back.
 - **Walking no longer starts by accident.** The ground, and things more than a few steps away, now want two taps. One tap stops a walk.
 - The corner around the stick belongs to the stick: a thumb that misses the ring moves it there instead of tapping the world.
 - The stick gathers pace and comes to rest softly, and looking around while being walked is no longer pulled back.
 
 ### Added
+- Level 2-5, *Canopy Choir*, platforms high between the trees: light through five leaves, seven birds that have to hang level, a round for five voices, birds that answer each other.
+- Level 2-6, *The Last Sluice*, a village at dusk and the end of the forest: ten hearths, eight gates for four wedges, a map of bridges, the last ember.
+- **What comes next:** after a solved puzzle a note at the top names the next one and gives the beginning of its clue. It can be switched off.
+- Two more pieces of music, 15 writings, 2 artifacts and 2 achievements.
+- Settings for a version for the Mac.
 - *Settings → Controls*: walk with two taps, one tap or only the stick; the stick on the left or the right; walking speed.
 - A full README with the trailer and pictures of the app (`Docs/Media`), and a licence for the project (`LICENSE`).
 - Terms for contributions, in `LICENSE` and the README.
@@ -14,6 +20,8 @@
 
 ### Fixed
 - The first press of the Android back button is no longer ignored.
+- A ring that turns no longer answers in the corners of the square around it.
+- The guard at edges no longer lets go when the player stands exactly on a gap between two planks.
 
 ## 0.2.0, 2026-12-27
 The first version on the releases page, for Android (build 3).

@@ -270,6 +270,7 @@ namespace Avaris
                 Row($"Text size\t{Preferences.TextScale:P0}", () => Preferences.TextScale = Next(Preferences.TextScale, 1f, 1.15f, 1.3f), Again),
                 Row($"Reduced motion\t{OnOff(Preferences.ReducedMotion)}", () => Preferences.ReducedMotion = !Preferences.ReducedMotion, Again),
                 Row($"Sound captions\t{OnOff(Preferences.Captions)}", () => Preferences.Captions = !Preferences.Captions, Again),
+                Row($"Say what comes next\t{OnOff(Preferences.NextClue)}", () => Preferences.NextClue = !Preferences.NextClue, Again),
                 Row($"Keep screen on while playing\t{OnOff(Preferences.KeepAwake)}", () =>
                 {
                     Preferences.KeepAwake = !Preferences.KeepAwake;

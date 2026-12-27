@@ -243,6 +243,7 @@ namespace Avaris
                     centre + Vector3.back * (0.15f + ring * 0.12f), new Vector3(outer * 2f, outer * 2f, 0.1f));
                 part.HowToTurn = StepMechanism.Grip.Disc;
                 part.Pivot = turning;
+                part.Reaches = outer + 0.12f + ring * 0.12f; // The collider stands a little in front of the ring.
                 part.Station = station;
                 // Slot s sits at 45s degrees clockwise, so turning 45s degrees back brings it to the top.
                 part.Present = value => turning.localRotation = Quaternion.AngleAxis(45f * value, Vector3.forward);

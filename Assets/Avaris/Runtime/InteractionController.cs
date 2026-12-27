@@ -349,6 +349,7 @@ namespace Avaris
                 var found = hit.collider.GetComponent<Interactable>();
                 // At a station, its own "step closer" volume must not hide the parts inside it.
                 if (found is FocusStation && Player.State == PlayerRig.Mode.Focused) continue;
+                if (found is StepMechanism disc && disc.Pivot && Vector3.Distance(hit.point, disc.Pivot.position) > disc.Reaches) continue;
                 part = found;
                 point = hit.point;
                 return true;

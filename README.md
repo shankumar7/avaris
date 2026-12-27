@@ -40,10 +40,10 @@ colossus, and find out what became of the ones who built all this.
 
 - **The place is the puzzle.** Mechanisms are part of the architecture, and every solution visibly changes the world.
 - **Everything can be worked out.** Each answer stands somewhere in the ruins. No guessing, no timers, no dead ends.
-- **Ten levels in two worlds**, a desert city and a silent forest, each with its own ideas and its own music.
-- **Free hints in three steps**, from a nudge to the full answer, for when you want them.
+- **Twelve levels in two worlds**, a desert city and a silent forest, each with its own ideas and its own music.
+- **Free clues in three steps**, from a nudge to the full answer, in a strip at the bottom while you go on playing. After every puzzle a note says what comes next.
 - **Photograph a clue** and look at it again later, next to your notes.
-- **Things to find:** 73 writings, 11 artifacts and 16 achievements.
+- **Things to find:** 88 writings, 13 artifacts and 18 achievements.
 - **Comfortable to play:** walk with two taps, with one, or only with the on-screen stick, for either thumb; three walking speeds, larger text, sound captions, reduced motion, marks on things that can be touched.
 - **Yours to play anywhere:** offline, without ads, purchases or an account.
 
@@ -77,7 +77,7 @@ which removes saved progress; the [release notes](https://github.com/shankumar7/
 | Use the stick | walk freely, while the other thumb looks around |
 | Drag | look around, or turn and slide a mechanism |
 | Tap a thing | touch it, read it, pick it up or step up to it. Something further away takes two taps |
-| Buttons at the top right | take a picture, open notes, get a hint, pause |
+| Buttons at the top right | take a picture, open notes, open a clue, pause |
 
 *Settings → Controls* has the choices: walking with two taps, one tap or the stick alone; the stick on the left or right; walking speed; how fast the view turns.
 
@@ -88,7 +88,7 @@ which removes saved progress; the [release notes](https://github.com/shankumar7/
 | Chapter | Levels ready |
 |---|---|
 | 1 · The Lost Sands | 6 of 6 |
-| 2 · The Silent Forest | 4 of 6 |
+| 2 · The Silent Forest | 6 of 6 |
 | 3 · The Frozen Kingdom | planned |
 | 4 · Beyond the Clouds | planned |
 | 5 · The Forgotten Core | planned |

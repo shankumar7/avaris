@@ -96,6 +96,8 @@ namespace Avaris
         public float Radius = 0.7f;
         /// <summary>Centre of a disc grip.</summary>
         public Transform Pivot;
+        /// <summary>How far a disc really reaches. Its collider is square, and the corners belong to whatever lies around it.</summary>
+        public float Reaches = float.PositiveInfinity;
         /// <summary>For discs whose steps count with the clock instead of against it.</summary>
         public bool Clockwise;
         /// <summary>Shows a possibly fractional step.</summary>

@@ -48,6 +48,8 @@ namespace Avaris
                 case TurningBridge.LevelId: return place.AddComponent<BridgeLevel>();
                 case StillWater.LevelId: return place.AddComponent<WaterLevel>();
                 case QuietMill.LevelId: return place.AddComponent<MillLevel>();
+                case CanopyChoir.LevelId: return place.AddComponent<ChoirLevel>();
+                case LastSluice.LevelId: return place.AddComponent<SluiceLevel>();
                 default: throw new ArgumentException($"There is no level {id}");
             }
         }
@@ -160,6 +162,9 @@ namespace Avaris
 
         // --- Consequences
 
+        /// <summary>A solved puzzle has shown what it does, and this one is the next on the way.</summary>
+        public event Action<Puzzle> ComesNext;
+
         void OnSolved(Puzzle puzzle)
         {
             Sounds.Play(Sound.Solved, Player.transform.position);
@@ -172,6 +177,7 @@ namespace Avaris
             yield return new WaitForSeconds(0.9f); // Let the last stone settle first.
             yield return Consequence(puzzle);
             StoreState();
+            if (!finished && Puzzles.Current is Puzzle next) ComesNext?.Invoke(next);
         }
 
         /// <summary>A slab that moves away when a puzzle is solved, and the places that become reachable.</summary>

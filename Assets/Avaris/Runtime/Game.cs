@@ -48,7 +48,11 @@ namespace Avaris
             pace = gameObject.AddComponent<Pace>();
             hud.BackPressed += () => level?.Player.Unfocus();
             hud.PausePressed += Pause;
-            hud.HintPressed += () => WhilePlaying(() => ShowHint(0));
+            hud.HintPressed += () => WhilePlaying(() =>
+            {
+                if (hud.ClueOpen) CloseClue();
+                else OpenClue(level.PuzzleForHint());
+            });
             hud.NotesPressed += () => WhilePlaying(() => ShowNotes(Resume));
             hud.PicturePressed += () => WhilePlaying(TakePicture);
             StartCoroutine(OpenMenu());
@@ -58,6 +62,7 @@ namespace Avaris
         {
             if (level != null && level.Player != null) level.Player.Stick = hud.Stick;
             pace.Playing = level != null && !changing && !hud.PanelOpen;
+            if (clueFor != null && clueFor.Solved) CloseClue();
             if (backWanted) GoBack();
             backWanted = false;
         }
@@ -83,6 +88,7 @@ namespace Avaris
             if (changing) return;
             if (hud.PanelOpen) hud.GoBack();
             else if (level == null) return;
+            else if (hud.ClueOpen && level.Player.State != PlayerRig.Mode.Cinematic) CloseClue();
             else if (level.Player.State == PlayerRig.Mode.Focused) level.Player.Unfocus();
             else if (level.Player.State == PlayerRig.Mode.Cinematic) level.Player.Skip();
             else Pause();
@@ -110,6 +116,8 @@ namespace Avaris
             if (backdrop != null) Destroy(backdrop);
             backdrop = null;
             hud.ClearCaption();
+            hud.HideNext();
+            CloseClue();
             Time.timeScale = 1f;
             yield return null;
             yield return Resources.UnloadUnusedAssets();
@@ -134,6 +142,7 @@ namespace Avaris
                 level.Begin(journey, hud);
                 level.Player.FocusChanged += RefreshControls;
                 level.Completed += OnCompleted;
+                level.ComesNext += SayWhatComesNext;
                 music.Play(level.Music);
                 Screen.sleepTimeout = Preferences.KeepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
                 RefreshControls();
@@ -271,28 +280,50 @@ namespace Avaris
             shownPicture = null;
         }
 
-        // --- Hints
+        // --- Clues
 
-        void ShowHint(int stage)
+        /// <summary>The puzzle that the clue on the screen is about.</summary>
+        Puzzle clueFor;
+
+        /// <summary>Opens where the reader left off, at first with the first of three.</summary>
+        void OpenClue(Puzzle puzzle)
         {
-            Hold();
-            var puzzle = level.PuzzleForHint();
+            hud.HideNext();
             if (puzzle == null)
             {
-                hud.Open("The way is open", "Nothing here is left to solve. Walk into the light.", Option.Back("Close", Resume));
+                hud.Caption("Nothing here is left to solve. Walk into the light.");
                 return;
             }
-            var read = journey.Data.Hints.TryGetValue(puzzle.Id, out var highest) ? highest : 0;
-            stage = Mathf.Clamp(Mathf.Max(stage, read), 0, 3);
-            if (stage > 0) journey.ReadHint(level.Id, puzzle.Id, stage);
-            var text = stage == 0
-                ? "There are three hints for this, from a nudge to the full answer. They are free."
-                : string.Join("\n\n", puzzle.Definition.Hints.Take(stage));
-            var labels = new[] { "Show a nudge", "Explain the mechanism", "Show the solution" };
+            ShowClue(puzzle, journey.Data.Hints.TryGetValue(puzzle.Id, out var read) ? read : 1);
+        }
+
+        void ShowClue(Puzzle puzzle, int stage)
+        {
+            var clues = puzzle.Definition.Hints;
+            stage = Mathf.Clamp(stage, 1, clues.Length);
+            clueFor = puzzle;
+            journey.ReadHint(level.Id, puzzle.Id, stage);
             var options = new List<Option>();
-            if (stage < 3) options.Add(new Option(labels[stage], () => ShowHint(stage + 1)));
-            options.Add(Option.Back("Close", Resume));
-            hud.Open(puzzle.Definition.Title, text, options.ToArray());
+            if (stage > 1) options.Add(new Option("Earlier", () => ShowClue(puzzle, stage - 1)));
+            // The last one gives everything away, so it is not called just "next".
+            if (stage < clues.Length) options.Add(new Option(stage == clues.Length - 1 ? "Answer" : "Next", () => ShowClue(puzzle, stage + 1)));
+            options.Add(Option.Back("Close", CloseClue));
+            hud.ShowClue($"{stage} of {clues.Length}   {puzzle.Definition.Title}", clues[stage - 1], options.ToArray());
+        }
+
+        void CloseClue()
+        {
+            clueFor = null;
+            hud.HideClue();
+        }
+
+        /// <summary>The beginning of the first clue. Reading it counts as no help: most of the time it only says what can be touched.</summary>
+        void SayWhatComesNext(Puzzle puzzle)
+        {
+            if (!Preferences.NextClue || changing || hud.ClueOpen) return;
+            var clue = puzzle.Definition.Hints[0];
+            var end = clue.IndexOf(". ", StringComparison.Ordinal);
+            hud.ShowNext(puzzle.Definition.Title, end < 0 ? clue : clue.Substring(0, end + 1), 14f, () => WhilePlaying(() => OpenClue(puzzle.Solved ? level.PuzzleForHint() : puzzle)));
         }
 
         // --- The end of a level

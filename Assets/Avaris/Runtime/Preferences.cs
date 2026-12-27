@@ -34,6 +34,8 @@ namespace Avaris
 
         /// <summary>Puts a small mark on everything that answers to a touch from here.</summary>
         public static bool Markers { get => Get("markers", 0f) > 0f; set => Set("markers", value ? 1f : 0f); }
+        /// <summary>Says after every solved puzzle which one comes next, with the beginning of its clue.</summary>
+        public static bool NextClue { get => Get("next_clue", 1f) > 0f; set => Set("next_clue", value ? 1f : 0f); }
         /// <summary>Keeps the screen lit in a level, where thinking looks like doing nothing.</summary>
         public static bool KeepAwake { get => Get("keep_awake", 1f) > 0f; set => Set("keep_awake", value ? 1f : 0f); }
         /// <summary>Asks for the newest version once a day, when there is a connection.</summary>
