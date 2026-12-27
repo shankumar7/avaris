@@ -1,0 +1,42 @@
+# Opens a finished build for the Mac on a real Mac and keeps pictures and the log.
+# Started by hand only. See DEVELOPMENT.md.
+name: Mac
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        description: The share id of a Unity Build Automation build of "Avaris Mac" (never printed)
+        required: true
+      level:
+        description: The level to continue in after the menu
+        default: 1-1
+      steps:
+        description: "Steps, separated by semicolons: wait 5; click 300 200; drag 300 200 500 200; hold w 2; key esc; shot name"
+        required: true
+        default: wait 5; shot menu
+permissions: {}
+jobs:
+  look:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the build
+        run: |
+          share=$(jq -r .inputs.share "$GITHUB_EVENT_PATH"); echo "::add-mask::$share"
+          address=$(curl -fsS "https://build-automation.services.api.unity.com/v2/shares/$share" | jq -r '[.links.artifacts[] | select(.primary) | .files[0].href][0]')
+          echo "::add-mask::$address"
+          curl -fsSL -o "$RUNNER_TEMP/game.zip" "$address"
+      - name: Play
+        run: |
+          jq -r .inputs.steps "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/steps"
+          jq -r .inputs.level "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/level"
+          bash Tools/Mac/play.sh "$RUNNER_TEMP/game.zip" "$RUNNER_TEMP/steps" "$(cat "$RUNNER_TEMP/level")" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-mac
+          path: ${{ runner.temp }}/out
+          retention-days: 3
