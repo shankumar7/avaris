@@ -7,22 +7,24 @@ package=com.shankumar7.avaris
 image="system-images;android-30;google_apis;x86_64"   # This one also runs apps made for ARM phones.
 sdk=${ANDROID_HOME:-/usr/local/lib/android/sdk}
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
-mkdir -p "$out"
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$out" "$ANDROID_AVD_HOME"
+adb() { timeout "${limit:-60}" "$sdk/platform-tools/adb" "$@"; }   # Nothing may hang.
 
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | sdkmanager --install "$image" emulator platform-tools > "$out/sdk.txt" 2>&1
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_4 --force >> "$out/sdk.txt" 2>&1
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
-timeout 300 adb wait-for-device
-for _ in $(seq 100); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+limit=120 adb wait-for-device || { echo "The emulator did not start:"; cat "$out/emulator.txt"; exit 1; }
+for _ in $(seq 80); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell getprop ro.product.cpu.abilist
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell settings put global window_animation_scale 0
 adb shell wm size 720x1520
 adb logcat -G 16M; adb logcat -c
-adb install -r "$apk" || exit 1
+limit=240 adb install -r "$apk" || exit 1
 
 start() {
   if [ -n "$launch" ]; then adb shell am start -W -n "$activity" -e unity "'$launch'"; else adb shell am start -W -n "$activity"; fi
