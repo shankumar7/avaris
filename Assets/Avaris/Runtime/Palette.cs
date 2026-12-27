@@ -12,6 +12,8 @@ namespace Avaris
         public const string ResourceName = "AvarisPalette";
 
         public Material[] surfaces = Array.Empty<Material>();
+        /// <summary>The same surfaces as still water shows them: a little darker, and never in the shadow of the ground above.</summary>
+        public Material[] reflected = Array.Empty<Material>();
         public Material beam;
         public Material sky;
         public Material shadow;
@@ -36,5 +38,6 @@ namespace Avaris
         }
 
         public static Material Get(Surface surface) => Current.surfaces[(int)surface];
+        public static Material GetReflected(Surface surface) => Current.reflected[(int)surface];
     }
 }

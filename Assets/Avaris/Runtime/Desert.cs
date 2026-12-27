@@ -28,7 +28,8 @@ namespace Avaris
         public static void Build(Transform parent) => Ground(parent, Surface.Sand, Height);
 
         /// <summary>Land as far as the haze, with this height at every place.</summary>
-        public static void Ground(Transform parent, Surface surface, System.Func<float, float, float> height)
+        /// <param name="gaps">Where there is no ground at all (x and z), for still water with a reflection below it.</param>
+        public static void Ground(Transform parent, Surface surface, System.Func<float, float, float> height, params Rect[] gaps)
         {
             // Rings about a metre apart where people walk, wider and with fewer corners toward the haze.
             var middle = new Vector3(0f, 0f, -8f);
@@ -62,6 +63,7 @@ namespace Avaris
                 }
                 (inner, before) = (outer, around);
             }
+            foreach (var gap in gaps) triangles = CutOut(vertices, triangles, gap);
             var uvs = new Vector2[vertices.Count];
             for (var i = 0; i < uvs.Length; i++) uvs[i] = new Vector2(vertices[i].x, vertices[i].z) / 5f;
             var mesh = new Mesh { name = "Ground", vertices = vertices.ToArray(), uv = uvs };
@@ -73,6 +75,56 @@ namespace Avaris
             ground.AddComponent<MeshFilter>().sharedMesh = mesh;
             ground.AddComponent<MeshRenderer>().sharedMaterial = Palette.Get(surface);
             ground.AddComponent<MeshCollider>().sharedMesh = mesh;
+        }
+
+        /// <summary>The same surface with a straight-edged hole in it.</summary>
+        static System.Collections.Generic.List<int> CutOut(System.Collections.Generic.List<Vector3> vertices, System.Collections.Generic.List<int> triangles, Rect gap)
+        {
+            var made = new System.Collections.Generic.Dictionary<(int, int), int>();
+            // The part of a convex piece on one side of a line across it.
+            System.Collections.Generic.List<int> Side(System.Collections.Generic.List<int> piece, int axis, float limit, bool below)
+            {
+                var part = new System.Collections.Generic.List<int>();
+                float Past(int v) => (vertices[v][axis] - limit) * (below ? 1f : -1f);
+                for (var i = 0; i < piece.Count; i++)
+                {
+                    int a = piece[i], b = piece[(i + 1) % piece.Count];
+                    float pa = Past(a), pb = Past(b);
+                    if (pa <= 0f) part.Add(a);
+                    if (pa * pb >= 0f) continue;
+                    var edge = (System.Math.Min(a, b), System.Math.Max(a, b));
+                    // Neighbours share the new corner, unless the same edge is cut twice.
+                    if (!made.TryGetValue(edge, out var cut) || Mathf.Abs(vertices[cut][axis] - limit) > 0.0001f)
+                    {
+                        cut = vertices.Count;
+                        vertices.Add(Vector3.Lerp(vertices[a], vertices[b], pa / (pa - pb)));
+                        made[edge] = cut;
+                    }
+                    part.Add(cut);
+                }
+                return part;
+            }
+
+            var kept = new System.Collections.Generic.List<int>();
+            void Keep(System.Collections.Generic.List<int> piece)
+            {
+                for (var i = 2; i < piece.Count; i++) kept.AddRange(new[] { piece[0], piece[i - 1], piece[i] });
+            }
+            for (var i = 0; i < triangles.Count; i += 3)
+            {
+                var rest = triangles.GetRange(i, 3);
+                if (rest.TrueForAll(v => vertices[v].x <= gap.xMin) || rest.TrueForAll(v => vertices[v].x >= gap.xMax) || rest.TrueForAll(v => vertices[v].z <= gap.yMin) || rest.TrueForAll(v => vertices[v].z >= gap.yMax))
+                {
+                    kept.AddRange(rest);
+                    continue;
+                }
+                foreach (var (axis, limit, below) in new[] { (0, gap.xMin, true), (0, gap.xMax, false), (2, gap.yMin, true), (2, gap.yMax, false) })
+                {
+                    Keep(Side(rest, axis, limit, below));
+                    rest = Side(rest, axis, limit, !below);
+                }
+            }
+            return kept;
         }
 
         /// <summary>Sun, sky and haze. Returns the sun, so that a level can move it.</summary>

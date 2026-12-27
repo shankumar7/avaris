@@ -196,7 +196,9 @@ namespace Avaris
             var station = part as FocusStation ?? (part.Station != Player.Station ? part.Station : null);
             if (station)
             {
-                if (Player.State == PlayerRig.Mode.Explore) Approach(station, () => Player.Focus(station));
+                if (Player.State != PlayerRig.Mode.Explore) return;
+                if (station.FromAfar) Player.Focus(station);
+                else Approach(station, () => Player.Focus(station));
             }
             else if (CanUse(part)) part.Tap();
             else if (Player.State == PlayerRig.Mode.Explore) Approach(part, null);

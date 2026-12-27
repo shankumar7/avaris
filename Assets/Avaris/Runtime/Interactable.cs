@@ -71,6 +71,8 @@ namespace Avaris
         public Vector3 EyePosition;
         public Quaternion EyeRotation;
         public float FieldOfView = 50f;
+        /// <summary>Can be looked at from anywhere it is seen, without walking there.</summary>
+        public bool FromAfar;
         public Vector2 LookLimit = new Vector2(16f, 10f);
 
         public void SetView(Vector3 from, Vector3 toward)

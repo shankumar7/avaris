@@ -35,7 +35,8 @@ namespace Avaris
 
         /// <param name="open">Places that have to stay free of trees.</param>
         /// <param name="height">The ground, so that nothing floats.</param>
-        public static void Build(Transform parent, int seed, Func<float, float, bool> open, Func<float, float, float> height)
+        /// <param name="waterline">Height of still water that shows the nearer trees, if there is any.</param>
+        public static void Build(Transform parent, int seed, Func<float, float, bool> open, Func<float, float, float> height, float? waterline = null)
         {
             var random = new System.Random(seed);
             float R(float low, float high) => Mathf.Lerp(low, high, (float)random.NextDouble());
@@ -66,6 +67,9 @@ namespace Avaris
             {
                 trunks[i].Create("Trunks", parent, true);
                 crowns[i].Create("Crowns", parent);
+                if (!(waterline is float water) || i == 3 || i == 4) continue; // Nobody looks south across the water.
+                trunks[i].Reflect("Trunks in the water", parent, water);
+                crowns[i].Reflect("Crowns in the water", parent, water);
             }
 
             var low = new MeshBuilder();
@@ -145,6 +149,14 @@ namespace Avaris
             var water = sheet.Create("Water", parent, false, centre);
             WaterMotion.Attach(water, centre, size, height);
             return water.transform;
+        }
+
+        /// <summary>A clear, unmoving sheet. What it shows is built below it with <see cref="MeshBuilder.Reflect"/>.</summary>
+        public static void StillWater(Transform parent, Vector3 centre, Vector2 size)
+        {
+            var sheet = new MeshBuilder().Of(Surface.Water);
+            sheet.Quad(new Vector3(-size.x, 0f, -size.y) * 0.5f, new Vector3(-size.x, 0f, size.y) * 0.5f, new Vector3(size.x, 0f, size.y) * 0.5f, new Vector3(size.x, 0f, -size.y) * 0.5f, Vector3.up);
+            sheet.Create("Still water", parent, false, centre).AddComponent<StillSheet>();
         }
 
         /// <summary>A line of old paving slabs from one place to another, a little uneven.</summary>

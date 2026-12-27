@@ -165,6 +165,18 @@ namespace Avaris.Editor
                 Make(Surface.Leaf, "#3F6B34", 0.12f),
                 Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
             };
+            palette.reflected = palette.surfaces.Select((surface, index) =>
+            {
+                var material = LoadOrCreate($"{Root}/Art/Materials/{(Surface)index} reflected.mat", () => new Material(lit));
+                material.shader = lit;
+                material.CopyPropertiesFromMaterial(surface);
+                material.SetColor("_BaseColor", surface.GetColor("_BaseColor") * new Color(0.82f, 0.9f, 0.9f, 1f));
+                // The reflection lies below the ground, which would otherwise put all of it in the shade.
+                material.SetFloat("_ReceiveShadows", 0f);
+                material.EnableKeyword("_RECEIVE_SHADOWS_OFF");
+                EditorUtility.SetDirty(material);
+                return material;
+            }).ToArray();
             palette.beam = LoadOrCreate($"{Root}/Art/Materials/Beam.mat", () => new Material(Shader.Find("Sprites/Default")));
             var unlit = Shader.Find("Universal Render Pipeline/Unlit");
             var shadow = LoadOrCreate($"{Root}/Art/Materials/ContactShadow.mat", () => new Material(unlit));
@@ -218,7 +230,7 @@ namespace Avaris.Editor
             EditorUtility.SetDirty(sky);
             palette.sky = sky;
             // In the order of the Track enum.
-            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian", "root", "bridge" }.Select(name =>
+            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian", "root", "bridge", "water", "mill" }.Select(name =>
             {
                 var path = $"{Root}/Art/Music/{name}.ogg";
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path);

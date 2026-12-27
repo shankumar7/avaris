@@ -250,4 +250,27 @@ namespace Avaris
             if (shoreMesh != null) Destroy(shoreMesh);
         }
     }
+    /// <summary>Water without a ripple: a clear dark tint over the reflection that lies below it.</summary>
+    public sealed class StillSheet : MonoBehaviour
+    {
+        public static readonly Color Tint = new Color(0.05f, 0.17f, 0.18f, 0.5f);
+
+        Material tint;
+
+        void Awake()
+        {
+            var renderer = GetComponent<MeshRenderer>();
+            tint = new Material(Palette.Current.portal) { name = "Still water (runtime)" };
+            tint.SetTexture("_BaseMap", null);
+            tint.SetColor("_BaseColor", Tint);
+            renderer.sharedMaterial = tint;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        void OnDestroy()
+        {
+            if (tint != null) Destroy(tint);
+        }
+    }
 }

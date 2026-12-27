@@ -57,6 +57,34 @@ namespace Avaris
             return target;
         }
 
+        /// <summary>
+        /// The same shape upside down below a still water surface, for anything that would show in it. Real geometry
+        /// under a clear sheet costs a phone far less than drawing the whole view a second time.
+        /// </summary>
+        /// <param name="position">Where <see cref="Create"/> put the shape itself.</param>
+        public GameObject Reflect(string name, Transform parent, float waterline, Vector3 position = default)
+        {
+            Vector3 Turned(Vector3 v) => new Vector3(v.x, -v.y, v.z);
+            var mesh = new Mesh { name = name };
+            if (vertices.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(vertices.Select(Turned).ToList());
+            mesh.SetNormals(normals.Select(Turned).ToList());
+            mesh.SetUVs(0, uvs);
+            mesh.subMeshCount = triangles.Count;
+            var index = 0;
+            // Mirrored corners run the other way round.
+            foreach (var list in triangles.Values) mesh.SetTriangles(Enumerable.Reverse(list).ToList(), index++);
+            mesh.RecalculateTangents();
+            var target = new GameObject(name);
+            target.transform.SetParent(parent, false);
+            target.transform.localPosition = new Vector3(position.x, 2f * waterline - position.y, position.z);
+            target.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = target.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = triangles.Keys.Select(Palette.GetReflected).ToArray();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return target;
+        }
+
         // --- Faces
 
         public void Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 outward)
@@ -112,12 +140,13 @@ namespace Avaris
                 for (var side = -1; side <= 1; side += 2)
                     Quad(P(i, -bi, j, -bj, k, side * h[k]), P(i, bi, j, -bj, k, side * h[k]),
                         P(i, bi, j, bj, k, side * h[k]), P(i, -bi, j, bj, k, side * h[k]), P(i, 0, j, 0, k, side) - centre);
+                if (bevel <= 0f) continue; // Sharp edges cost a quarter of the triangles. For small things in number.
                 for (var si = -1; si <= 1; si += 2)
                     for (var sj = -1; sj <= 1; sj += 2)
                         Quad(P(i, si * h[i], j, sj * bj, k, -bk), P(i, si * h[i], j, sj * bj, k, bk),
                             P(i, si * bi, j, sj * h[j], k, bk), P(i, si * bi, j, sj * h[j], k, -bk), P(i, si, j, sj, k, 0) - centre);
             }
-            for (var corner = 0; corner < 8; corner++)
+            for (var corner = 0; corner < 8 && bevel > 0f; corner++)
             {
                 var s = new Vector3((corner & 1) * 2 - 1, (corner & 2) - 1, (corner & 4) / 2 - 1);
                 Vector3 C(float x, float y, float z) => centre + Vector3.Scale(s, new Vector3(x, y, z));
