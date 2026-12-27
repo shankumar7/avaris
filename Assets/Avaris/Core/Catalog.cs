@@ -31,7 +31,7 @@ namespace Avaris.Core
         };
 
         /// <summary>Levels that exist. Everything else is shown as not yet uncovered.</summary>
-        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2" };
+        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4" };
 
         public static readonly Item[] Items =
         {
@@ -53,6 +53,10 @@ namespace Avaris.Core
                 Text = "Two young branches bound together so that they would grow as one. The cord is still there. The tree is not." },
             new Item { Id = "lamp_oil", Title = "The Sixteenth Measure", Glyph = "lamp", Level = "2-2",
                 Text = "A small flask, full. Someone carried it across and never said that there had been more." },
+            new Item { Id = "skipping_stone", Title = "The Stone That Was Not Thrown", Glyph = "ring", Level = "2-3",
+                Text = "Flat and round, perfect for skipping. Someone carried it here, looked at the water, and put it down again." },
+            new Item { Id = "folded_apron", Title = "The Folded Apron", Glyph = "seed", Level = "2-4",
+                Text = "Washed, dried and folded. The creases are still sharp." },
         };
 
         public static readonly Story[] Stories =
@@ -190,6 +194,38 @@ namespace Avaris.Core
             new Story { Id = "carried_lamp", Title = "Eighth Memory: The Lamp", Level = "2-2", IsMemory = true,
                 Text = "You carry the lamp back across for the ones who are slow. Each time, fewer are waiting on the other side.\n"
                     + "The last time you go back for nobody. You simply go back." },
+
+            new Story { Id = "water_order", Title = "The Last Work at the Pool", Level = "2-3",
+                Text = "We took down the lamps and counted the boats.\nThe water we left as it was. It is keeping something for us." },
+            new Story { Id = "half_rule", Title = "Half Is Enough", Level = "2-3",
+                Text = "Carve the upper half. The water carves the other.\nFour stones, four figures, and no figure twice. The order on the wall is only the order in which we thought of them." },
+            new Story { Id = "knot_rule", Title = "To Still a Pool", Level = "2-3",
+                Text = "Each knot carries four stones round, the way the sun goes.\nTurn them until the lower half answers the upper, as water answers its bank." },
+            new Story { Id = "double_rule", Title = "Carved Into the Quay", Level = "2-3",
+                Text = "It steps when you step. It comes when you come, and it goes when you go. Where it has no stone, it waits.\nNobody ever crossed here without meeting it halfway." },
+            new Story { Id = "lamps_rule", Title = "Four Lamps", Level = "2-3",
+                Text = "Four lamps hang in this hall.\nDo not look up." },
+            new Story { Id = "double_note", Title = "In Another Hand", Level = "2-3",
+                Text = "The children asked who it was. We said it was only the light.\nThat was true. It is true of all of us now." },
+            new Story { Id = "leaning_over", Title = "Ninth Memory: The Reflection", Level = "2-3", IsMemory = true,
+                Text = "You lean over the water, and someone leans up to you. You both know that one of you will stay.\n"
+                    + "You only disagree about which." },
+
+            new Story { Id = "mill_door", Title = "On the Mill Door", Level = "2-4",
+                Text = "The last flour was baked and shared out on the same day.\nWe swept the stones twice. The second time there was nothing to sweep." },
+            new Story { Id = "weir_rule", Title = "Shares", Level = "2-4",
+                Text = "Sixteen measures come down. A weir sends them left, or right, or half each way.\nEvery trough is owed what its mark says. Nobody is owed more." },
+            new Story { Id = "wheel_rule", Title = "Two That Touch", Level = "2-4",
+                Text = "Two wheels that touch turn against each other. Three that all touch do not turn at all.\nWe left seven on the shelf. Seven is enough." },
+            new Story { Id = "count_rule", Title = "The Long Count", Level = "2-4",
+                Text = "Wheels of five, of six and of seven teeth. The crank turns them all, except the one that is lifted.\nWhen their marks stood at the top together, the miller went home." },
+            new Story { Id = "drum_rule", Title = "The Drum", Level = "2-4",
+                Text = "Five pegs, and then the same five again, until the cart is home.\nA wall does not stop the drum. It only stops the cart." },
+            new Story { Id = "drum_note", Title = "To Whoever Starts It", Level = "2-4",
+                Text = "If you hear it running, do not be afraid, and do not hurry.\nIt was stopped by hand. A hand can start it." },
+            new Story { Id = "last_loaf", Title = "Tenth Memory: The Last Loaf", Level = "2-4", IsMemory = true,
+                Text = "Everyone takes one loaf from the table. When all have gone there is one left over, and nobody comes back for it.\n"
+                    + "It is still warm when you understand that they counted you." },
         };
 
         public static readonly Achievement[] Achievements =
@@ -207,6 +243,8 @@ namespace Avaris.Core
             new Achievement { Id = "level_1_6", Title = "Noon", Glyph = "zenith", Text = "Finish the Lost Sands." },
             new Achievement { Id = "level_2_1", Title = "In Good Order", Glyph = "seed", Text = "Pass Root and Lintel." },
             new Achievement { Id = "level_2_2", Title = "Undone and Done", Glyph = "water", Text = "Cross the turning bridges." },
+            new Achievement { Id = "level_2_3", Title = "Face to Face", Glyph = "eye", Text = "Meet the other walker on the still water." },
+            new Achievement { Id = "level_2_4", Title = "Daily Bread", Glyph = "spiral", Text = "Set the quiet mill going." },
             new Achievement { Id = "rememberer", Title = "Rememberer", Glyph = "spiral", Text = "Recover four memories." },
         };
 

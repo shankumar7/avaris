@@ -165,7 +165,7 @@ namespace Avaris.Core.Tests
             foreach (var id in new[] { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1" }) journey.CompleteLevel(id);
             journey.CompleteLevel("1-1");
             Assert.AreEqual("2-2", journey.Data.Level);
-            journey.CompleteLevel("2-2");
+            foreach (var id in new[] { "2-2", "2-3", "2-4" }) journey.CompleteLevel(id);
             journey.CompleteLevel("1-1");
             Assert.AreEqual("1-2", journey.Data.Level);
         }

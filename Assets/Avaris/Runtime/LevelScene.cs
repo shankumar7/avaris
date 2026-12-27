@@ -46,6 +46,8 @@ namespace Avaris
                 case Meridian.LevelId: return place.AddComponent<MeridianLevel>();
                 case RootAndLintel.LevelId: return place.AddComponent<RootLevel>();
                 case TurningBridge.LevelId: return place.AddComponent<BridgeLevel>();
+                case StillWater.LevelId: return place.AddComponent<WaterLevel>();
+                case QuietMill.LevelId: return place.AddComponent<MillLevel>();
                 default: throw new ArgumentException($"There is no level {id}");
             }
         }

@@ -298,6 +298,53 @@ def bridge():
     p.write()
 
 
+def water():
+    """A melody and its reflection: what goes up on one side goes down on the other, and the second half is the first
+    one played backwards. Only the note in the middle is the same in both."""
+    p = Piece("water", 60, 96, 23)
+    chords = ((38, (50, 57, 62)), (43, (50, 55, 62)), (41, (53, 57, 60)), (45, (52, 57, 64)))
+    for part, (low, notes) in enumerate(chords + chords[::-1]):
+        start = part * 12
+        p.pad((low, *notes), start, 12, 0.10, 3.6)
+        p.pluck(low, start, 0.24, 0.0, 3.6, 0.75)
+        p.pluck(low + 7, start + 6, 0.13, 0.1, 3.2, 0.75)
+    middle = 69
+    phrase = ((2, 69, 3), (5, 72, 1), (6, 74, 4), (13, 72, 2), (15, 71, 1), (16, 67, 5), (26, 69, 2), (28, 76, 2), (30, 74, 5), (38, 72, 1), (39, 71, 1), (40, 69, 6))
+    for at, note, length in phrase:
+        for start in (at, 96 - at - length):
+            p.breath(note, start, length, 0.10, -0.4)
+            # The other side answers in steps of the same size, the other way, and a moment later.
+            p.bar(2 * middle - note if (2 * middle - note) % 12 not in (1, 3, 6, 8) else 2 * middle - note - 1, start + 0.5, 0.15, 0.5, 3.4)
+    for _ in range(18):
+        p.bar((62, 69, 74, 81)[p.random.integers(4)] + 12, p.random.random() * 96, 0.03, p.random.uniform(-0.9, 0.9), 2.4)
+    p.write()
+
+
+def mill():
+    """Work that goes by itself. Wheels of five, six and seven teeth turn on one crank and strike together once."""
+    p = Piece("mill", 100, 105, 24)
+    chords = ((43, (55, 59, 62, 67)), (40, (52, 59, 64, 67)), (36, (55, 60, 64, 67)), (38, (54, 57, 62, 69)), (43, (55, 59, 62, 71)), (36, (52, 60, 64, 67)), (38, (57, 62, 66, 69)))
+    for part, (low, notes) in enumerate(chords):
+        start = part * 15
+        p.pad((low, *notes[:3]), start, 15, 0.075)
+        for bar in range(5):
+            at = start + bar * 3
+            p.pluck(low + (0, 7, 12, 7, 0)[bar], at, 0.30, -0.1, 2.4, 0.85)
+            p.drum(at, 0.17 if bar % 2 == 0 else 0.10, 54)
+            for step in (1, 2):
+                p.pluck(notes[(bar + step) % 4], at + step, 0.12, 0.25, 1.4, 0.9)
+                p.shaker(at + step, 0.032, 0.4 if step == 1 else -0.4)
+    # Half beats: 5, 6 and 7 meet after 210 of them, which is the whole piece.
+    for step in range(210):
+        notes = chords[step // 30][1]
+        for teeth, voice, pan in ((5, 0, -0.6), (6, 1, 0.0), (7, 2, 0.6)):
+            if step % teeth == 0:
+                p.bar(notes[voice] + 12, step / 2, 0.10, pan, 1.2)
+    for at, note, length in ((15, 71, 2), (17, 69, 1), (18, 67, 3), (21, 64, 3), (24, 67, 5), (45, 69, 2), (47, 66, 1), (48, 69, 3), (51, 74, 6), (60, 74, 2), (62, 71, 1), (63, 74, 3), (66, 79, 3), (69, 74, 5), (90, 74, 2), (92, 72, 1), (93, 69, 3), (96, 66, 3), (99, 69, 5)):
+        p.breath(note, at, length, 0.095, 0.15)
+    p.write()
+
+
 if __name__ == "__main__":
-    for piece in (gate, hall, street, granary, colossus, meridian, root, bridge):
+    for piece in (gate, hall, street, granary, colossus, meridian, root, bridge, water, mill):
         piece()
