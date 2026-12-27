@@ -120,6 +120,18 @@ namespace Avaris.Core.Tests
         }
 
         [Test]
+        public void Finishing_an_earlier_level_again_leads_to_the_first_unfinished_one()
+        {
+            var journey = new Journey(new SaveStore(directory), 0);
+            foreach (var id in new[] { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1" }) journey.CompleteLevel(id);
+            journey.CompleteLevel("1-1");
+            Assert.AreEqual("2-2", journey.Data.Level);
+            journey.CompleteLevel("2-2");
+            journey.CompleteLevel("1-1");
+            Assert.AreEqual("1-2", journey.Data.Level);
+        }
+
+        [Test]
         public void The_best_time_and_help_are_kept_when_a_level_is_played_again()
         {
             var journey = new Journey(new SaveStore(directory), 0);

@@ -40,13 +40,23 @@ namespace Avaris.Core
         /// </summary>
         public string Resume()
         {
-            var next = Catalog.NextLevel(Data.Level);
-            if (Data.Completed.ContainsKey(Data.Level) && !Data.Levels.ContainsKey(Data.Level) && next != null && Catalog.Playable.Contains(next))
+            if (Data.Completed.ContainsKey(Data.Level) && !Data.Levels.ContainsKey(Data.Level))
             {
-                Data.Unlocked.Add(next);
-                Data.Level = next;
+                var next = Catalog.NextLevel(Data.Level);
+                if (next != null && Catalog.Playable.Contains(next)) Data.Unlocked.Add(next);
+                Data.Level = AfterLevel(Data.Level);
             }
             return Data.Level;
+        }
+
+        /// <summary>Where the journey goes on after a finished level: the first open unfinished level, else the next playable one, else stay.</summary>
+        string AfterLevel(string id)
+        {
+            var ordered = Catalog.Chapters.SelectMany((c, chapter) => c.Levels.Select((_, level) => Catalog.LevelId(chapter, level)));
+            var unfinished = ordered.FirstOrDefault(level => Catalog.Playable.Contains(level) && Data.Unlocked.Contains(level) && !Data.Completed.ContainsKey(level));
+            if (unfinished != null) return unfinished;
+            var next = Catalog.NextLevel(id);
+            return next != null && Catalog.Playable.Contains(next) ? next : id;
         }
 
         // --- Level in progress
@@ -89,11 +99,8 @@ namespace Avaris.Core
             var finished = "level_" + id.Replace('-', '_');
             if (Catalog.Achievements.Any(a => a.Id == finished)) Unlock(finished);
             var next = Catalog.NextLevel(id);
-            if (next != null)
-            {
-                Data.Unlocked.Add(next);
-                if (Catalog.Playable.Contains(next)) Data.Level = next;
-            }
+            if (next != null) Data.Unlocked.Add(next);
+            Data.Level = AfterLevel(id);
             RestartLevel(id); // Entering again later starts fresh.
             return result;
         }

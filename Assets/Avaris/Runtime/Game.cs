@@ -263,11 +263,12 @@ namespace Avaris
             hud.ShowPlayControls(false, false);
             var (found, total) = journey.Discoveries(id);
             var next = Catalog.NextLevel(id);
+            var target = journey.Data.Level;
             var options = new List<Option>();
             var more = found < total ? "\n\nSomething here has not been found yet. You can come back through Chapters." : "";
-            if (next != null && journey.CanEnter(next))
-                options.Add(new Option($"Go on\t{Catalog.LevelTitle(next)}", () => StartCoroutine(EnterLevel(new Journey(store, journey.Slot, journey.Data)))));
-            else if (next != null) more += $"\n\n{Catalog.LevelTitle(next)} has not been uncovered yet.";
+            if (target != id && journey.CanEnter(target))
+                options.Add(new Option($"Go on\t{Catalog.LevelTitle(target)}", () => StartCoroutine(EnterLevel(new Journey(store, journey.Slot, journey.Data)))));
+            else if (next != null && !journey.CanEnter(next)) more += $"\n\n{Catalog.LevelTitle(next)} has not been uncovered yet.";
             if (!stored) more += "\n\nThis could not be stored. Is this device full?";
             options.Add(new Option("Main menu", () => StartCoroutine(OpenMenu())));
             var best = before > 0 ? result.Seconds < before ? "   your quickest" : $"   quickest {Duration(before)}" : "";
