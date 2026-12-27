@@ -20,7 +20,12 @@ namespace Avaris
 
         public static bool IsDue => Preferences.CheckUpdates && PlayerPrefs.GetInt(LastKey, 0) != Today;
 
-        public static void Skip(UpdateNotice notice) => PlayerPrefs.SetString(SkippedKey, notice.Version.ToString());
+        public static void Skip(UpdateNotice notice)
+        {
+            PlayerPrefs.SetString(SkippedKey, notice.Version.ToString());
+            PlayerPrefs.SetInt(LastKey, Today);
+        }
+
         public static bool IsSkipped(UpdateNotice notice) => PlayerPrefs.GetString(SkippedKey, "") == notice.Version.ToString();
 
         /// <param name="done">Whether an answer came, and the notice when it speaks of a newer version.</param>
@@ -33,8 +38,10 @@ namespace Avaris
                 yield return request.SendWebRequest();
                 var notice = request.result == UnityWebRequest.Result.Success && request.downloadedBytes <= LargestFile
                     ? UpdateNotice.Parse(request.downloadHandler.text, Platform) : null;
-                if (notice != null) PlayerPrefs.SetInt(LastKey, Today); // Without an answer, ask again next time.
-                done(notice != null, notice != null && notice.IsNewerThan(Catalog.Version) ? notice : null);
+                var newer = notice != null && notice.IsNewerThan(Catalog.Version);
+                // Enough for today, unless there was no answer or a new version waits: the menu has to show it after every start.
+                if (notice != null && (!newer || IsSkipped(notice))) PlayerPrefs.SetInt(LastKey, Today);
+                done(notice != null, newer ? notice : null);
             }
         }
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+### Fixed
+- The menu shows a new version after every start until it is installed or skipped. Before, it was gone for the rest of the day once the game was closed.
+
 ## 0.3.0, 2026-12-27
 ### Changed
 - Each level of the forest has its own sunlight, shade and distance haze, down to the blue dusk of the Last Sluice, and shade is no longer nearly black. The desert keeps its golden light.
