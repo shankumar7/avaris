@@ -38,6 +38,7 @@ namespace Avaris
             var source = owner.AddComponent<AudioSource>();
             source.clip = wind;
             source.loop = true;
+            source.volume = Ambience.Level * Preferences.Ambience;
             source.Play();
             owner.AddComponent<Ambience>();
         }
@@ -67,7 +68,7 @@ namespace Avaris
         /// <summary>Follows the ambience setting while it is being changed.</summary>
         sealed class Ambience : MonoBehaviour
         {
-            const float Level = 0.7f;
+            public const float Level = 0.7f;
             AudioSource source;
 
             void Start()
@@ -135,16 +136,26 @@ namespace Avaris
         static AudioClip Render(Sound sound, float seconds, Func<float, float> tone, float noise, float softness = 0.2f, float decay = 0f,
             Func<float, float> envelope = null)
         {
+            const float PeakLimit = 0.95f;
             var random = new System.Random((int)sound + 11);
             var samples = new float[(int)(seconds * Rate)];
             var filtered = 0f;
+            var peak = 0f;
             for (var i = 0; i < samples.Length; i++)
             {
                 var t = (float)i / Rate;
                 filtered += ((float)random.NextDouble() * 2f - 1f - filtered) * softness;
                 var level = envelope?.Invoke(t) ?? Mathf.Exp(-t * decay);
                 var tail = Mathf.Clamp01((seconds - t) * 60f);
-                samples[i] = Mathf.Clamp((tone(t) + filtered * noise * level) * tail, -1f, 1f);
+                var sample = (tone(t) + filtered * noise * level) * tail;
+                samples[i] = sample;
+                var abs = Mathf.Abs(sample);
+                if (abs > peak) peak = abs;
+            }
+            if (peak > PeakLimit)
+            {
+                var scale = PeakLimit / peak;
+                for (var i = 0; i < samples.Length; i++) samples[i] *= scale;
             }
             return ToClip(sound.ToString(), samples);
         }
