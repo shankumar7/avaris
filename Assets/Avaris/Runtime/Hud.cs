@@ -370,14 +370,16 @@ namespace Avaris
         /// </summary>
         void PlaceCaption()
         {
-            const float width = 740f, platePad = 22f, margin = 28f, stickRight = 254f;
+            const float width = 740f, narrowest = 600f, platePad = 22f, margin = 28f, stickRight = 254f;
             var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
-            var wide = Mathf.Min(width, room - 48f);
             var stickOn = stick.gameObject.activeSelf;
             var leftCorner = (stickOn ? stickRight : margin) + platePad;
             var rightCorner = (inventory.gameObject.activeSelf && inventoryWidth > 0f ? margin + inventoryWidth : margin) + platePad;
-            var fitsLow = room - 2f * Mathf.Max(leftCorner, rightCorner) >= wide;
-            var low = fitsLow ? 30f : stickOn ? 266f : 112f;
+            // Rather a little narrower beside the stick than high above it, in the middle of the view.
+            var wide = Mathf.Min(width, room - 2f * leftCorner);
+            var beside = wide >= narrowest;
+            if (!beside) wide = Mathf.Min(width, room - 48f);
+            var low = !beside ? stickOn ? 266f : 112f : room - 2f * rightCorner >= wide ? 30f : 112f;
             Place(captionBox, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-wide * 0.5f, low), new Vector2(wide * 0.5f, low + 150f));
             var words = new Vector2(Mathf.Min(caption.preferredWidth, wide), caption.preferredHeight);
             Place(captionPlate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-words.x * 0.5f - platePad, -12f), new Vector2(words.x * 0.5f + platePad, words.y + 10f));
