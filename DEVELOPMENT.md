@@ -56,6 +56,16 @@ scene list and the input setting are, because Unity reads those before the metho
 succeeded with these settings, in 23 minutes, of which 18 count against the free minutes. The machine that made it cannot
 show the game, so a finished build says nothing about how it looks or plays.
 
+### Trying a build in an emulator
+A finished cloud build can be played without a phone: **Actions → Emulator** on GitHub starts Android 15 on a free runner, installs the build, follows a list of steps and keeps pictures, the log and the memory use as the artifact `result-…` for three days. `Tools/Emulator/play.sh` lists the steps, for example `level 2-3; wait 5; shot start; drag 900 400 600 400 500; shot turned`. Positions are in a picture of 1520 × 720.
+
+- `share` is the share id of the build in Unity Build Automation. It leads to download addresses, so it is kept out of the log and must not be written down in this public repository.
+- Keep the graphics mode `swangle_indirect` (or `lavapipe`). With `swiftshader_indirect` every lit surface stays black, because that mode has too few shader values.
+- Keep Android 15. The older images stop at an ARM instruction that Unity uses.
+- It shows errors, layout and the picture. It says nothing about speed on a phone, as everything is drawn by the processor.
+
+**Initial values of static fields.** On a phone they are set before a class is first used in any way, in the editor and in the desktop tests only when a value is read. Two classes whose initial values need each other therefore work everywhere except on a phone. `StartupOrderTests` looks for this in the rules.
+
 ## Releasing an update
 The game reads one small public file and compares its version with its own. It never downloads or installs anything by itself:
 **Get it** opens the store or download page.
