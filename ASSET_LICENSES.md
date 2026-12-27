@@ -11,7 +11,12 @@
 | Sound effects (`Runtime/Sounds.cs`) | Original, computed when the game runs | Project |
 | Glyphs (`Core/Glyphs.cs`) | Original | Project |
 | All geometry | Original, generated from code | Project |
+| `Docs/Media/*.jpg`, `*.webp` | Original, taken from the game | Project |
+| Music in `Docs/Media/avaris-trailer.mp4` (trailer only, not in the game) | A slowed hardstyle remix of *Cool for the Summer* (Demi Lovato), chosen by the author of the game | **Belongs to its owners.** Not covered by the licence of this project |
+| "Made with Unity" picture in the trailer | Recorded from the start of the game, unchanged | Trademark of Unity Technologies |
 
-Both fonts may be bundled in a commercial game. Their licence files must stay in the project.
+"Project" means the terms in [LICENSE](LICENSE).
+
+Both fonts in the game may be bundled in a commercial game. Their licence files must stay in the project.
 Unity packages are used under the Unity Companion License. A Unity Student licence is for learning: before selling
 the game, check Unity's current terms and move to Personal or Pro.

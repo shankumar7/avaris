@@ -1,6 +1,6 @@
 # Tasks
 
-Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs as an Android app in an emulator; on a phone only the menu of build 1 has been seen.**
+Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs as an Android app in an emulator and on a phone.**
 
 ## What has been checked, and how
 | Check | Result |
@@ -21,7 +21,8 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs 
 - [x] Installing that app and starting it on a phone: the menu worked, no level opened. Fixed in build 2 (commit `07dd30d`)
 - [x] Build 2 in an Android 15 emulator: a new journey, *Continue* after closing the app, all ten levels, looking around, the stick
 - [x] Build 3 (commit `e559e82`) in the emulator: the same, and tapping to skip the opening, to walk to a pillar and to turn it, dragging a block, photos, hints, notes, pause, collection and settings, lowering the resolution when slow
-- [ ] Build 3 on a phone, and its frame rate there
+- [x] Build 3 on a phone: the author played it and reported that everything feels okay
+- [ ] Its frame rate on a phone, and other phones
 - [x] Version 0.2.0 (build 3) on the releases page, signed with a debug key
 - [x] A Windows build that films the game, commit `a9dc32c`
 - [ ] A permanent signing key: the version that brings it has to be installed anew

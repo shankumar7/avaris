@@ -8,3 +8,6 @@
 *.ttf binary
 *.ogg binary
 *.wav binary
+*.jpg binary
+*.webp binary
+*.mp4 binary

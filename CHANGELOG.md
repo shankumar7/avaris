@@ -2,6 +2,7 @@
 
 ## Not released
 ### Added
+- A full README with the trailer and pictures of the app (`Docs/Media`), and a licence for the project (`LICENSE`).
 - A way to film the game for a trailer (`Tools/Film`): camera shots as text files, a desktop build that writes every picture, moving titles, and an edit on the beats of a song.
 
 ### Fixed
