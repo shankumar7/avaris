@@ -46,13 +46,16 @@ namespace Avaris.Core.Tests
         [TestCase("[]")]
         [TestCase("{\"format\":\"avaris-save\",\"version\":1,\"checksum\":\"0\",\"payload\":\"{}\"}")]
         [TestCase("{\"format\":\"avaris-save\",\"version\":[],\"payload\":{}}")]
+        [TestCase("{\"format\":\"avaris-save\",\"version\":99999999999,\"checksum\":\"0\",\"payload\":\"{}\"}")]
         public void A_damaged_file_falls_back_to_the_backup(string damage)
         {
             store.Write(0, new SaveData { Playtime = 1 });
             store.Write(0, new SaveData { Playtime = 2 });
             File.WriteAllText(store.PathOf(0), damage);
+            Assert.AreEqual(LoadStatus.Damaged, SaveCodec.Decode(damage, out _));
             Assert.AreEqual(LoadStatus.Recovered, store.Read(0, out var data));
             Assert.AreEqual(1, data.Playtime);
+            Assert.DoesNotThrow(() => store.Latest());
             // Saving over the damage must not replace the good backup with it.
             store.Write(0, data);
             File.WriteAllText(store.PathOf(0), damage);
