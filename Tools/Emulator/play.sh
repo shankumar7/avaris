@@ -43,7 +43,7 @@ PY
   local folder=/storage/emulated/0/Android/data/$package/files/saves
   adb shell am force-stop "$package"; adb shell rm -rf "$folder"; adb shell mkdir -p "$folder"
   adb push "$out/slot_0.json" "$folder/slot_0.json"; adb shell chmod -R 777 "$folder"
-  start; sleep 14; adb shell input tap 300 229
+  start; sleep 26; adb shell input tap 300 229
 }
 activity=$(adb shell cmd package resolve-activity --brief "$package" | tail -1 | tr -d '\r')
 echo "activity $activity"; start
