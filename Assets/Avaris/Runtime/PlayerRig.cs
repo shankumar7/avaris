@@ -17,7 +17,16 @@ namespace Avaris
 
         public const float EyeHeight = 1.65f;
         const float BaseFov = 62f;
-        const float LookDegrees = 138f; // A swipe across the short side of the screen, at sensitivity 1.
+        /// <summary>
+        /// Degrees for a swipe across the short side of the screen, at look speed 1. Up and down turn far less than left and right:
+        /// thumbs move in arcs, and nobody wants to end up staring at the sky.
+        /// </summary>
+        const float TurnDegrees = 200f, TiltDegrees = 90f, FocusDegrees = 62f;
+        /// <summary>What is higher than this is a wall.</summary>
+        const float HighestStep = 0.42f;
+        const float HighestLook = -60f, LowestLook = 70f;
+        /// <summary>The view turns on a little after a quick swipe: from this speed on and at most this fast, in degrees a second.</summary>
+        const float CoastFrom = 50f, CoastMost = 220f;
         const int WorldMask = 1;
 
         public Mode State { get; private set; } = Mode.Explore;
@@ -42,6 +51,11 @@ namespace Avaris
         Vector2 pace;
         /// <summary>The player looks around while being walked, so the way must not turn the view.</summary>
         bool lookingAway;
+        /// <summary>A finger that looks around is on the screen.</summary>
+        bool lookHeld;
+        /// <summary>Degrees a second the view was last turned by, and how long nobody has turned it.</summary>
+        float coast, sinceLook;
+        bool coasting;
         bool skip;
 
         Vector2 lookOffset;
@@ -86,6 +100,7 @@ namespace Avaris
             body.enabled = true;
             Yaw = yaw;
             Pitch = pitch;
+            coasting = false;
         }
 
         // --- Looking
@@ -93,22 +108,60 @@ namespace Avaris
         public void Look(Vector2 pixels)
         {
             // Dragging moves the world with the finger, so the view turns the other way.
-            var turn = pixels / Mathf.Min(Screen.width, Screen.height) * (LookDegrees * Preferences.Sensitivity);
-            if (Preferences.InvertY) turn.y = -turn.y;
+            var swipe = pixels / Mathf.Min(Screen.width, Screen.height) * Preferences.Sensitivity;
+            if (Preferences.InvertY) swipe.y = -swipe.y;
             if (State == Mode.Focused)
             {
-                lookOffset += new Vector2(-turn.x, turn.y) * 0.45f;
+                lookOffset += new Vector2(-swipe.x, swipe.y) * FocusDegrees;
                 lookOffset.x = Mathf.Clamp(lookOffset.x, -Station.LookLimit.x, Station.LookLimit.x);
                 lookOffset.y = Mathf.Clamp(lookOffset.y, -Station.LookLimit.y, Station.LookLimit.y);
             }
             else if (State == Mode.Explore)
             {
-                Yaw -= turn.x;
-                Pitch = Mathf.Clamp(Pitch + turn.y, -78f, 78f);
+                var seconds = Mathf.Max(Time.unscaledDeltaTime, 0.001f);
+                // A quick swipe turns further than a slow one of the same length: quick to turn round, slow to aim.
+                var quick = Mathf.Clamp01((Mathf.Abs(swipe.x) / seconds - 0.7f) / 2.3f);
+                var turn = -swipe.x * TurnDegrees * (1f + 0.5f * quick);
+                // A swipe that is meant to go sideways hardly tilts the view.
+                var upright = Mathf.Min(1f, 1.4f * Mathf.Abs(swipe.y) / Mathf.Max(swipe.magnitude, 0.00001f));
+                Yaw += turn;
+                Pitch = Mathf.Clamp(Pitch + swipe.y * TiltDegrees * upright, HighestLook, LowestLook);
+                coast = Mathf.Lerp(coast, turn / seconds, 0.5f);
+                coasting = false;
+                sinceLook = 0f;
                 turnGoal = null;
                 finalFace = null;
                 lookingAway = true;
             }
+        }
+
+        /// <summary>A finger came down that may look around. It also stops the view where it is.</summary>
+        public void LookBegin()
+        {
+            lookHeld = true;
+            coasting = false;
+            coast = 0f;
+        }
+
+        public void LookEnd()
+        {
+            lookHeld = false;
+            coasting = State == Mode.Explore && sinceLook < 0.06f && Mathf.Abs(coast) > CoastFrom && !Preferences.ReducedMotion;
+            coast = Mathf.Clamp(coast, -CoastMost, CoastMost);
+        }
+
+        void SettleView()
+        {
+            sinceLook += Time.deltaTime;
+            if (coasting)
+            {
+                Yaw += coast * Time.deltaTime;
+                coast *= Mathf.Exp(-9f * Time.deltaTime);
+                coasting = Mathf.Abs(coast) > 4f;
+            }
+            // Whoever walks wants to see the way: the view comes back from the sky or the floor by itself.
+            if (Preferences.LevelView && !lookHeld && sinceLook > 0.4f && (pace != Vector2.zero || IsWalking))
+                Pitch = Mathf.Lerp(Pitch, Mathf.Clamp(Pitch, -6f, 12f), 1f - Mathf.Exp(-2.5f * Time.deltaTime));
         }
 
         public void Zoom(float factor)
@@ -134,6 +187,7 @@ namespace Avaris
             setOut = 0.25f;
             pace = Vector2.zero;
             lookingAway = false;
+            coasting = false;
             finalFace = face;
             onArrival = arrived;
             turnGoal = null;
@@ -158,6 +212,7 @@ namespace Avaris
                 if (pace != Vector2.zero) WalkFreely(pace);
                 else if (IsWalking) FollowRoute();
                 else TurnTowardGoal();
+                SettleView();
             }
         }
 
@@ -171,25 +226,37 @@ namespace Avaris
 
         void WalkFreely(Vector2 input)
         {
-            var move = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(input.x, 0f, input.y) * (3.6f * Preferences.WalkSpeed);
+            var move = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(input.x, 0f, input.y) * (4f * Preferences.WalkSpeed);
             fall = body.isGrounded ? -1f : fall - 14f * Time.deltaTime;
             var before = transform.position;
             // Beyond the dunes there is nothing to see, so the desert gently ends.
             var next = transform.position + move * Time.deltaTime;
             if (Mathf.Abs(next.x) > 42f && Mathf.Abs(next.x) > Mathf.Abs(before.x)) move.x = 0f;
             if (Mathf.Abs(next.z + 5f) > 48f && Mathf.Abs(next.z + 5f) > Mathf.Abs(before.z + 5f)) move.z = 0f;
-            move = StayOnGround(move);
+            var stood = IsStanding;
+            move = StayOnGround(move, stood);
             body.Move((move + Vector3.up * fall) * Time.deltaTime);
+            if (stood && !GroundBelow(Vector3.zero))
+            {
+                // Over a gap between two planks the feet stay up. Past an edge, where sliding along a railing can lead, there is no step.
+                body.enabled = false;
+                transform.position = IsStanding ? new Vector3(transform.position.x, Mathf.Max(transform.position.y, before.y), transform.position.z) : before;
+                body.enabled = true;
+                fall = -1f;
+            }
             CountSteps((transform.position - before).Flat().magnitude);
         }
 
+        bool GroundBelow(Vector3 aside) => Physics.Raycast(transform.position + aside + Vector3.up, Vector3.down, out var here, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && here.point.y > WaterLine;
+
+        /// <summary>Looks a little to every side too: a gap between two planks is not an edge.</summary>
+        bool IsStanding => GroundBelow(Vector3.zero) || GroundBelow(Vector3.forward * 0.12f) || GroundBelow(Vector3.back * 0.12f) || GroundBelow(Vector3.left * 0.12f) || GroundBelow(Vector3.right * 0.12f);
+
         /// <summary>Nobody walks off an edge by accident: a step without ground slides along it, or is not taken.</summary>
-        Vector3 StayOnGround(Vector3 move)
+        Vector3 StayOnGround(Vector3 move, bool stood)
         {
-            bool Ground(Vector3 step) => step == Vector3.zero || Physics.Raycast(transform.position + step.normalized * 0.3f + Vector3.up, Vector3.down, out var hit, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && hit.point.y > WaterLine;
-            // Looks a little to every side too: a gap between two planks is not an edge.
-            bool Standing(Vector3 aside) => Physics.Raycast(transform.position + aside + Vector3.up, Vector3.down, out var here, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && here.point.y > WaterLine;
-            if (Ground(move) || !(Standing(Vector3.zero) || Standing(Vector3.forward * 0.12f) || Standing(Vector3.back * 0.12f) || Standing(Vector3.left * 0.12f) || Standing(Vector3.right * 0.12f))) return move;
+            bool Ground(Vector3 step) => step == Vector3.zero || Physics.Raycast(transform.position + step.normalized * 0.3f + Vector3.up, Vector3.down, out var hit, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && hit.point.y > WaterLine && hit.point.y < transform.position.y + HighestStep;
+            if (Ground(move) || !stood) return move;
             Vector3 alongX = new Vector3(move.x, 0f, 0f), alongZ = new Vector3(0f, 0f, move.z);
             if (Mathf.Abs(move.x) > Mathf.Abs(move.z) && Ground(alongX)) return alongX;
             if (Ground(alongZ)) return alongZ;
@@ -264,6 +331,7 @@ namespace Avaris
             FreezeView();
             Station = station;
             State = Mode.Focused;
+            coasting = false;
             lookOffset = Vector2.zero;
             zoom = 1f;
             FocusChanged?.Invoke();

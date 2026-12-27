@@ -5,6 +5,8 @@
 - **Clues are in a strip at the bottom**, one of three steps at a time, and the level goes on behind it. *Next* shows a little more, *Answer* everything, *Earlier* goes back.
 - **Walking no longer starts by accident.** The ground, and things more than a few steps away, now want two taps. One tap stops a walk.
 - The corner around the stick belongs to the stick: a thumb that misses the ring moves it there instead of tapping the world.
+- **Looking around with one finger is quicker and calmer.** A swipe turns further, a quick one further still and with a short glide; up and down turn much less, a sideways swipe hardly tilts the view, and while walking the view comes back from the sky or the floor by itself (*Settings → Controls → Look ahead while walking*).
+- The stick is a little faster, and nearly straight up means straight ahead.
 - The stick gathers pace and comes to rest softly, and looking around while being walked is no longer pulled back.
 
 ### Added
@@ -21,6 +23,7 @@
 ### Fixed
 - The first press of the Android back button is no longer ignored.
 - A ring that turns no longer answers in the corners of the square around it.
+- Sliding along a railing with the stick can no longer push the player over an edge.
 - The guard at edges no longer lets go when the player stands exactly on a gap between two planks.
 
 ## 0.2.0, 2026-12-27

@@ -257,6 +257,7 @@ namespace Avaris
                 }, Again),
                 Row($"Walking speed\t{(Preferences.WalkSpeed < 0.95f ? "calm" : Preferences.WalkSpeed > 1.05f ? "quick" : "normal")}", () => Preferences.WalkSpeed = Next(Preferences.WalkSpeed, 0.75f, 1f, 1.35f), Again),
                 Row($"Look speed\t{Preferences.Sensitivity:0.0#}", () => Preferences.Sensitivity = Next(Preferences.Sensitivity, 0.5f, 0.75f, 1f, 1.4f, 1.8f), Again),
+                Row($"Look ahead while walking\t{OnOff(Preferences.LevelView)}", () => Preferences.LevelView = !Preferences.LevelView, Again),
                 Row($"Invert up and down\t{OnOff(Preferences.InvertY)}", () => Preferences.InvertY = !Preferences.InvertY, Again),
                 Row($"Mark what can be touched\t{OnOff(Preferences.Markers)}", () => Preferences.Markers = !Preferences.Markers, Again),
                 Option.Back("Back", back));

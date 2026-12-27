@@ -25,6 +25,8 @@ namespace Avaris
         /// <summary>A factor on every pace, with the stick or without.</summary>
         public static float WalkSpeed { get => Get("walk_speed", 1f); set => Set("walk_speed", value); }
         public static float Sensitivity { get => Get("sensitivity", 1f); set => Set("sensitivity", value); }
+        /// <summary>While walking, the view comes back to the way by itself after somebody looked up or down.</summary>
+        public static bool LevelView { get => Get("level_view", 1f) > 0f; set => Set("level_view", value ? 1f : 0f); }
         public static float TextScale { get => Get("text", 1f); set => Set("text", value); }
         public static bool ReducedMotion { get => Get("reduced_motion", 0f) > 0f; set => Set("reduced_motion", value ? 1f : 0f); }
         public static bool InvertY { get => Get("invert_y", 0f) > 0f; set => Set("invert_y", value ? 1f : 0f); }

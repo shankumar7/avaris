@@ -226,6 +226,7 @@ namespace Avaris
 
         void OnPressed(Vector2 position)
         {
+            Player.LookBegin();
             held = null;
             draggingPart = false;
             if (Player.State == PlayerRig.Mode.Cinematic || !Pick(position, out var part, out grab)) return;
@@ -249,6 +250,7 @@ namespace Avaris
 
         void OnReleased()
         {
+            Player.LookEnd();
             if (draggingPart && held) held.DragEnd();
             held = null;
             draggingPart = false;

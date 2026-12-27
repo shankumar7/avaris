@@ -221,7 +221,7 @@ the light arrives the sun climbs to noon and the shadows of the square draw in.
 | One tap on the ground | Stops a walk; otherwise nothing, and after a moment a word about the second tap | — |
 | Tap object | Use it, or a few steps closer; two taps if it is further than 4.5 m | Use / one step |
 | Drag on a moving part | Moves the part | Moves the part |
-| Drag elsewhere | Look | Look a little around the subject |
+| Drag elsewhere | Look: 200° for the short side of the screen, up to half as much again when quick, up and down 90°; levels itself while walking | Look a little around the subject |
 | Stick (lower left or right, optional) | Walk freely; the other finger looks. The whole corner belongs to it | — |
 | Pinch / wheel | — | Zoom |
 | Back / Esc | Pause | Step back |

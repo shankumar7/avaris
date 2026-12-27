@@ -166,9 +166,16 @@ namespace Avaris
             Move(Vector2.zero);
         }
 
+        /// <summary>A thumb that points nearly straight up or down means straight ahead or back.</summary>
+        static Vector2 Straighten(Vector2 value)
+        {
+            var aside = Mathf.Abs(value.x) - 0.2f * Mathf.Abs(value.y);
+            return new Vector2(aside <= 0f ? 0f : Mathf.Sign(value.x) * Mathf.Min(Mathf.Abs(value.x), aside * 1.25f), value.y);
+        }
+
         void Move(Vector2 value)
         {
-            Value = value.magnitude < Rest ? Vector2.zero : value;
+            Value = value.magnitude < Rest ? Vector2.zero : Straighten(value);
             knob.anchoredPosition = value * Reach;
             group.alpha = finger != null ? 0.85f : 0.4f;
         }
