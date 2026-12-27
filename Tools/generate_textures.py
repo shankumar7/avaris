@@ -80,4 +80,14 @@ wood = 0.44 * plates + 0.19 * fibres + 0.12 * grain + 0.16 * flecks
 wood -= 0.23 * cracks + splits * (0.12 + 0.45 * fibres)
 save("bark_detail.png", detail_grey(wood, 0.36))
 save("bark_normal.png", normal_map(wood, 1.35))
+
+# Moss. Rounded cushions sit in darker seams, with short tufts over their tops.
+rng = np.random.default_rng(29)
+growth = fbm(1.7, 2, 10)
+patches = fbm(1.1, 6, 32)
+tufts = fbm(0.8, 35, 145)
+cushions = np.sqrt(np.clip(1.3 * patches + 0.4 * growth - 0.36, 0, 1))
+moss = 0.42 * cushions + 0.32 * growth + 0.26 * tufts
+save("moss_detail.png", detail_grey(moss, 0.38))
+save("moss_normal.png", normal_map(moss, 1.55))
 print("textures written to", OUT)
