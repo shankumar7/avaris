@@ -16,7 +16,7 @@ on:
         default: ""
       systems:
         description: Android versions to try, as a JSON list of API levels
-        default: '["34"]'
+        default: '["35"]'
 permissions: {}
 jobs:
   play:

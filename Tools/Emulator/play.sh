@@ -4,7 +4,7 @@
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
 package=com.shankumar7.avaris
-image="system-images;android-${5:-34};google_apis;x86_64"   # These also run apps made for ARM phones.
+image="system-images;android-${5:-35};google_apis;x86_64"   # These also run apps made for ARM phones.
 sdk=${ANDROID_HOME:-/usr/local/lib/android/sdk}
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
@@ -22,6 +22,7 @@ adb shell getprop ro.product.cpu.abilist
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell settings put global window_animation_scale 0
+adb shell settings put secure immersive_mode_confirmations confirmed   # Its notice would cover the game.
 adb shell wm size 720x1520
 adb logcat -G 16M; adb logcat -c
 limit=240 adb install -r "$apk" || exit 1
