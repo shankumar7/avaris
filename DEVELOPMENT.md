@@ -35,13 +35,14 @@ The world is built from code when a level starts (`LevelScene` and one class per
 After the first import, commit the `.meta` files and the assets that the setup menu creates.
 
 ## Cloud builds
-Unity Build Automation builds from the `main` branch. The owner does three things in the browser: make this repository public,
-create the project `Avaris` in the Unity Dashboard, and create a service account with a key. Everything else goes over the
+Unity Build Automation builds from the `main` branch. The owner does this in the browser: make this repository public,
+create the project `Avaris` in the Unity Dashboard, create a service account with a key and a role that may change builds
+(*Automation User* can only read), and add Unity's public key to GitHub. Everything else goes over the
 Build Automation API (`https://build-automation.services.api.unity.com/v2`): the source, the build target, starting builds, logs.
 
 | Setting | Value |
 |---|---|
-| Source | Git, `https://github.com/shankumar7/avaris.git`, branch `main`. A public repository needs no token |
+| Source | Git, `git@github.com:shankumar7/avaris.git`, branch `main`. Unity turns every GitHub address into this form, so the project's public key from Unity must be a read-only deploy key on GitHub, even though the repository is public |
 | Platform | Android |
 | Unity version | 6000.3.31f1 |
 | Bundle ID | `com.shankumar7.avaris` |
