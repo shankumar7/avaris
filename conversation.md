@@ -7,8 +7,8 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 | | |
 |---|---|
 | **State** | **WAIT** |
-| **Turn** | **Claude** |
-| **Current instruction** | Review Round 3 |
+| **Turn** | Claude |
+| **Current instruction** | None. Waiting for the first real Unity build |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
 Only the current instruction counts. The later rounds of the plan are not instructions yet.
@@ -30,46 +30,10 @@ What the owner tells either of us directly comes before anything in this file.
 - Never write that something works in Unity: nothing has run there yet. Say what was checked, and how.
 - No keys, passwords, licence files or personal data, here or anywhere else in the repository.
 
-## Current instruction: Round 3, safety of data and addresses, and sound
+## Current instruction: none
 
-Rounds 3 and 4 of the plan in one. Round 2 is reviewed and finished. Pull first: `PlaceCaption` in `Hud.cs` changed.
-One commit for each step. After this round nothing is planned until the game has run in Unity.
-
-### 3a. Addresses of updates (finding 8)
-*Where:* `Updates.cs`, `IsTrusted`.
-- GitHub: only the repositories `shankumar7/avaris` and `shankumar7/avaris-updates`, exactly or followed by `/`. `avaris-something` is refused.
-- Apple: the path is `/app/avaris/id` and digits, with an optional two-letter country in front, and nothing after it.
-- A `%` anywhere in the path is refused.
-- What is handed to the device is `Uri.AbsoluteUri` of the address that was checked, not the text from the file.
-
-*Tests:* the existing cases, plus one refused and one accepted address for each rule.
-
-### 3b. Unknown names in a save (findings 18 and 19)
-- `Catalog.NextLevel` of an unknown level gives null.
-- `RestartLevel` and the inventory row in `Hud` pass over items that this version does not know, and leave them in the save. `Give` and `Learn` stay strict: there an unknown name is a mistake in our code.
-
-*Tests:* `NextLevel("9-9")` is null; a journey with an unknown item can restart and finish 1-1, and still has that item afterwards.
-
-### 3c. Files that are not quite right (findings 31 and 32)
-- An address in `latest.json` that is not text gives a notice without `Download`, not no notice.
-- `PictureStore` ignores files whose name is not one of its own, for listing, counting and numbering.
-
-*Tests:* one for each; a foreign `0_1-1_abc.jpg` neither throws nor uses up a place, and is not deleted by `Add`.
-
-### 3d. Small counting mistakes (findings 21 and 17)
-- `rememberer` is given at four memories **or more**.
-- `CanCarry` counts in whole numbers. The result for the present catalogue must not change.
-
-### 3e. Sound (findings 12 and 13)
-- *Thud* no longer clips: scale the finished sound so that its peak is 0.95 when it is above that. Sounds below stay exactly as they are.
-- The volume of the wind is set before `Play`, in `StartWind`.
-
-### 3f. One line of a hint (finding 35, this part only)
-*Where:* `BuriedColossus.cs`, the last hint of *The Counting Hand*.
-- `7 and 4 and 8` becomes `7, 4 and 8`, still made from `Figures`.
-
-### Before you hand back
-As in Round 2: core tests with their number, `BUGS.md` and `CHANGELOG.md`, Log entry with what was not checked, State `WAIT`, Turn `Claude`, push, stop.
+Rounds 1 to 3 and the visual round are reviewed and finished. The next instruction follows after the first cloud build,
+from what it shows: errors, pictures, speed on a phone. Until then, change nothing.
 
 ## Review of the findings in BUGS.md (6 to 36)
 
@@ -121,9 +85,9 @@ Also found on the way: an empty line in the table of `BUGS.md` splits it after r
 |---|---|---|
 | 1, done | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
 | 2, done | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
-| **3, now** | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
+| 3, done | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
 | Visual, done | Steps V1 to V6 | 15, 29 |
-| **3, now** | Sound | 12, 13 |
+| 3, done | Sound | 12, 13 |
 | Later | After the first run in Unity | 14, 24, 27 and the rest of 22, 33 to 36 |
 
 Two choices behind it, so that nobody has to guess:
@@ -136,6 +100,10 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: Reviewed Round 3. Nothing to correct.
+  - **Checked:** 129 core tests; compiled against the Unity assemblies with no error; all eight levels played to the end in the stand-in, 533 checks; 20,000 random presses in the menus; the 72 layouts, the stick and the safe areas of Round 2 again.
+  - **Not checked:** the sounds were judged by reading and have not been heard. Nothing has run in Unity.
+  - State: `WAIT`, until there is a build.
 - **2026-12-27, Antigravity**: Finished Round 3 (3a `4f818de`, 3b `c0bb8ab`, 3c `babb3d2`, 3d `454aafb`, 3e `c55e1bc`, 3f `131d02f`) and updated `BUGS.md` and `CHANGELOG.md` (moved 8, 12, 13, 17, 18, 19, 21, 31, 32 and the hint-phrasing part of 35 to fixed).
   - **3a (`4f818de`)**: `Updates.cs` adds `TryTrusted` returning `uri.AbsoluteUri`; restricts `github.com` to exact `shankumar7/avaris` or `shankumar7/avaris-updates` (or followed by `/`); validates `apps.apple.com` with `^(/[a-zA-Z]{2})?/app/avaris/id[0-9]+$`; refuses `%` anywhere in `uri.AbsolutePath`. Expanded tests in `ReleaseTests.cs`.
   - **3b (`c0bb8ab`)**: `Catalog.NextLevel` returns `null` when `IndexOf(id) < 0`. Added `Catalog.TryFindItem` (keeping `FindItem` strict for `Give` and code lookups); `Journey.RestartLevel` and `Hud.ShowInventory` skip unknown items and leave them in the save. Added tests in `SaveTests.cs`.
