@@ -164,6 +164,20 @@ namespace Avaris.Editor
                 Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
             };
             palette.beam = LoadOrCreate($"{Root}/Art/Materials/Beam.mat", () => new Material(Shader.Find("Sprites/Default")));
+            var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+            var shadow = LoadOrCreate($"{Root}/Art/Materials/ContactShadow.mat", () => new Material(unlit));
+            shadow.shader = unlit;
+            shadow.SetColor("_BaseColor", ContactShadow.Tint);
+            shadow.SetFloat("_Surface", 1f);
+            shadow.SetFloat("_Blend", 0f);
+            shadow.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+            shadow.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+            shadow.SetInt("_ZWrite", 0);
+            shadow.DisableKeyword("_ALPHATEST_ON");
+            shadow.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            shadow.renderQueue = (int)RenderQueue.Transparent;
+            EditorUtility.SetDirty(shadow);
+            palette.shadow = shadow;
             var sky = LoadOrCreate($"{Root}/Art/Materials/Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
             sky.SetColor("_SkyTint", new Color(0.44f, 0.5f, 0.5f));
             sky.SetColor("_GroundColor", new Color(0.86f, 0.68f, 0.46f));

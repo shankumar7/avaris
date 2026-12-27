@@ -67,7 +67,7 @@ namespace Avaris
             foreach (var side in new[] { -1f, 1f })
                 twig.At(new Vector3(side * 0.05f, 0f, 0f), Quaternion.Euler(0f, 0f, side * -9f)).Of(Surface.Bark).Lathe(Vector3.zero, 6, new Vector2(0.05f, 0f), new Vector2(0.03f, 0.6f), new Vector2(0f, 0.62f));
             twig.At(Vector3.zero).Of(Surface.Gold).Lathe(new Vector3(0f, 0.16f, 0f), 10, new Vector2(0.12f, 0f), new Vector2(0.12f, 0.1f));
-            AddArtifact("tied_twig", new Vector3(10.9f, 0.02f, -17.2f), twig, "hollow");
+            AddArtifact("tied_twig", new Vector3(10.9f, Forest.Height(10.9f, -17.2f) + 0.01f, -17.2f), twig, "hollow");
         }
 
         void BuildRuins()

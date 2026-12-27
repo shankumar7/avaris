@@ -47,13 +47,13 @@ namespace Avaris
             AddTablet("gaze_first", new Vector3(-16.6f, 1.25f, -18f), new Vector3(4.2f, 0f, 3f), "hand", new string[0], 1, true);
             AddTablet("gaze_second", new Vector3(7f, 1.25f, -7.2f), new Vector3(-4.8f, 0f, 0.8f), "yard", new string[0], 2, true);
             palmTablet = AddTablet("gaze_third", WestHand + new Vector3(0f, 3.2f, -0.55f), Vector3.back, "hand", new string[0], 3);
-            AddTablet("heart_rule", new Vector3(-3.05f, 1.6f, 11.4f), Vector3.right, "chamber", new[] { "dusk", "zenith", "dawn" });
+            AddTablet("heart_rule", new Vector3(-3.19f, 1.6f, 11.4f), Vector3.right, "chamber", new[] { "dusk", "zenith", "dawn" });
             AddTablet("hand_numbers", new Vector3(16.2f, 1.25f, -11.8f), new Vector3(-3.8f, 0f, -3.2f), "other_hand", new[] { "twin" }, 0, true);
             AddTablet("hand_question", new Vector3(15.4f, 1.25f, -24f), new Vector3(1f, 0f, 3.4f), "figures_east", new[] { "eye", "twin" }, 0, true);
 
             var cord = new MeshBuilder().Of(Surface.Gold).At(new Vector3(0f, 0.05f, 0f), Quaternion.Euler(82f, 20f, 0f)).Ring(Vector3.zero, 0.2f, 0.24f, 0.04f, 24).Ring(new Vector3(0.05f, 0.03f, -0.03f), 0.15f, 0.19f, 0.04f, 24, 30f, 330f).Of(Surface.Dark);
             foreach (var angle in new[] { 0f, 80f, 150f, 205f, 245f, 275f, 295f }) cord.Block(MeshBuilder.Clock(angle) * 0.22f, Vector3.one * 0.075f, 0.02f);
-            AddArtifact("measuring_cord", new Vector3(-10.6f, 0.02f, 15f), cord, "behind");
+            AddArtifact("measuring_cord", new Vector3(-10.6f, Desert.Height(-10.6f, 15f) + 0.01f, 15f), cord, "behind");
         }
 
         // --- The figure

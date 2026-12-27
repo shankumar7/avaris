@@ -325,7 +325,7 @@ namespace Avaris
             RetireWith(puzzle, station);
 
             AddDoor(Gate.Dial, gateSlab, Vector3.down * 5.6f, 6f, "sanctum");
-            BuildPortal(new Vector3(0f, 3.5f, 23.2f));
+            BuildPortal(new Vector3(0f, 3.5f, 23.2f), 2.3f);
         }
 
         // --- Optional: The Singing Stones

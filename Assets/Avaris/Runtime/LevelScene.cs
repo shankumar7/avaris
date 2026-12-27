@@ -226,13 +226,18 @@ namespace Avaris
         Interactable portalTouch;
 
         /// <summary>A standing ring. It is dark until <see cref="LightPortal"/>.</summary>
-        protected void BuildPortal(Vector3 centre)
+        protected void BuildPortal(Vector3 centre, float sillDrop = 2.15f)
         {
             Portal = new GameObject("Portal").transform;
             Portal.SetParent(transform, false);
             Portal.localPosition = centre;
-            new MeshBuilder().Of(Surface.Pale).Ring(Vector3.zero, 1.6f, 2.05f, 0.5f, 40).Of(Surface.Gold).Ring(new Vector3(0f, 0f, -0.24f), 1.6f, 1.68f, 0.06f, 40)
+            var sillHeight = Mathf.Max(0.24f, sillDrop - 1.92f);
+            var sillY = -sillDrop + sillHeight * 0.5f;
+            new MeshBuilder().Of(Surface.Pale).Ring(Vector3.zero, 1.6f, 2.05f, 0.5f, 40)
+                .Of(Surface.Stone).Block(new Vector3(0f, sillY, 0f), new Vector3(2.8f, sillHeight, 0.9f), 0.04f)
+                .Of(Surface.Gold).Ring(new Vector3(0f, 0f, -0.24f), 1.6f, 1.68f, 0.06f, 40)
                 .Create("Portal ring", Portal, true);
+            ContactShadow.Place(Portal, new Vector3(0f, -sillDrop, 0f), 2.3f, 1.1f);
             portalSurface = new MeshBuilder().Of(Surface.Glow).Disc(Vector3.zero, 1.62f).Create("Portal surface", Portal);
             var glow = new GameObject("Portal light").AddComponent<Light>();
             glow.transform.SetParent(portalSurface.transform, false);

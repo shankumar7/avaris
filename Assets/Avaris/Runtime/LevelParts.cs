@@ -106,7 +106,11 @@ namespace Avaris
                 shape.Of(Surface.Dark).Glyph(signs[i], new Vector3((i - (signs.Length - 1) * 0.5f) * 0.44f, notches > 0 ? 0.12f : 0f, -0.11f), signs.Length > 1 ? 0.17f : 0.26f);
             for (var i = 0; i < notches; i++)
                 shape.Of(Surface.Dark).Block(new Vector3((i - (notches - 1) * 0.5f) * 0.14f, signs.Length > 0 ? -0.36f : 0f, -0.12f), new Vector3(0.05f, signs.Length > 0 ? 0.2f : 0.5f, 0.03f), 0.005f);
-            if (standing) shape.Of(Surface.Stone).Block(new Vector3(0f, -0.57f - centre.y * 0.5f, 0.02f), new Vector3(wide * 0.6f, centre.y, 0.34f), 0.05f);
+            if (standing)
+            {
+                shape.Of(Surface.Stone).Block(new Vector3(0f, -0.57f - centre.y * 0.5f, 0.02f), new Vector3(wide * 0.6f, centre.y, 0.34f), 0.05f);
+                ContactShadow.Place(transform, new Vector3(centre.x, 0f, centre.z), wide * 0.55f, 0.45f, 0.85f);
+            }
             shape.Create($"Tablet {story}", transform, true);
             var station = AddStation($"Inscription {story}", spot, new Vector2(wide + 0.3f, 1.6f), 2.5f, waypoint);
             ReadAt(station, story);
@@ -276,6 +280,7 @@ namespace Avaris
             holder.SetParent(transform, false);
             holder.localPosition = at;
             var found = Pickup.Create(item, holder, Vector3.zero, shape, Journey, Hud);
+            ContactShadow.Place(found.transform, Vector3.zero, 0.46f, 0.46f, 0.7f);
             found.Approach = Graph[waypoint];
             found.gameObject.SetActive(!Save.Flags.Contains(item));
             found.Used += () => Save.Flags.Add(item);

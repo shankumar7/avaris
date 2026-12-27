@@ -58,6 +58,7 @@ namespace Avaris
                     at.y = height(at.x, at.z) - 0.25f;
                     var piece = Mathf.FloorToInt(Mathf.Repeat(Mathf.Atan2(at.x, at.z + 2f) / (Mathf.PI * 2f), 1f) * Pieces) % Pieces;
                     Tree(trunks[piece], crowns[piece], at, R(0.8f, 1.25f), ring > 3, R);
+                    if (ring <= 3) ContactShadow.Place(parent, new Vector3(at.x, at.y + 0.25f, at.z), 1.9f, 1.9f, 0.72f);
                 }
             }
             for (var i = 0; i < Pieces; i++)

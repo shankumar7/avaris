@@ -14,6 +14,7 @@ namespace Avaris
         public Material[] surfaces = Array.Empty<Material>();
         public Material beam;
         public Material sky;
+        public Material shadow;
         /// <summary>In the order of <see cref="Track"/>.</summary>
         public AudioClip[] music = Array.Empty<AudioClip>();
         public Font display;

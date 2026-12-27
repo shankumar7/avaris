@@ -61,10 +61,14 @@ namespace Avaris
                 temple.At(Vector3.zero).Of(Surface.Stone).Masonry(new Vector3(side * 7.7f, -0.2f, 14.9f), new Vector3(7f, 11.7f, 4.8f), 0.95f, 1.9f, random, 0.09f);
                 temple.Of(Surface.Glaze).Block(new Vector3(side * 7.7f, 9.1f, 12.98f + 0.25f), new Vector3(5.1f, 0.5f, 0.5f), 0.04f);
                 temple.Of(Surface.Gold).Block(new Vector3(side * 7.7f, 9.45f, 12.98f + 0.27f), new Vector3(5.1f, 0.09f, 0.5f), 0.02f);
-                temple.Of(Surface.Dark).Glyph(side < 0f ? "zenith" : "eye", new Vector3(side * 7.7f, 5.6f, 12.72f), 1.5f);
+                // Follow the battered front face (0.09 m inward per 0.975 m course).
+                temple.At(new Vector3(side * 7.7f, 5.6f, 12.90f), Quaternion.Euler(5.27f, 0f, 0f))
+                    .Of(Surface.Dark).Glyph(side < 0f ? "zenith" : "eye", Vector3.zero, 1.5f);
+                temple.At(Vector3.zero);
                 // Jambs beside the gate.
                 temple.Of(Surface.Stone).Block(new Vector3(side * 3.35f, 3.9f, 14.6f), new Vector3(1.9f, 5.4f, 2.6f), 0.08f);
                 temple.Of(Surface.Gold).Block(new Vector3(side * 2.52f, 3.9f, 13.28f), new Vector3(0.1f, 5.2f, 0.08f), 0.02f);
+                ContactShadow.Place(parent, new Vector3(side * 7.7f, -0.05f, 14.9f), 4.4f, 3.3f, 0.9f);
             }
             temple.Of(Surface.Stone).Block(new Vector3(0f, 7.15f, 14.6f), new Vector3(8.6f, 1.1f, 3f), 0.1f);
             temple.Of(Surface.Glaze).Block(new Vector3(0f, 7.15f, 13.1f), new Vector3(6.2f, 0.35f, 0.12f), 0.03f);

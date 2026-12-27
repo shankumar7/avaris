@@ -150,7 +150,12 @@ namespace Avaris
             }
             puzzle.Changed += _ => Show();
             puzzle.Restored += Show;
-            AddReset(puzzle, station, PondCentre + new Vector3(3.7f, 0.25f, 3f), Quaternion.Euler(90f, 0f, 0f));
+            var resetAt = PondCentre + new Vector3(3.7f, 0.25f, 3f);
+            var padBottom = Height(resetAt.x, resetAt.z) - 0.1f;
+            var padHeight = resetAt.y - 0.03f - padBottom;
+            new MeshBuilder().Of(Surface.Pale).Block(new Vector3(resetAt.x, padBottom + padHeight * 0.5f, resetAt.z), new Vector3(0.54f, padHeight, 0.54f), 0.04f)
+                .Create("Pond reset stone", transform, false);
+            AddReset(puzzle, station, resetAt, Quaternion.Euler(90f, 0f, 0f));
             Player.FocusChanged += () =>
             {
                 if (Player.Station == station) Hud.Lesson(Save, "pond", "Tap stone after stone, beginning with the gold one.");

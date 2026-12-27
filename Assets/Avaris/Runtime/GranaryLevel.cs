@@ -44,7 +44,7 @@ namespace Avaris
 
             var jar = new MeshBuilder().Of(Surface.Glaze).Lathe(Vector3.zero, 12, new Vector2(0f, 0f), new Vector2(0.12f, 0f), new Vector2(0.22f, 0.18f), new Vector2(0.18f, 0.36f), new Vector2(0.1f, 0.42f), new Vector2(0.1f, 0.48f))
                 .Of(Surface.Pale).Lathe(new Vector3(0f, 0.48f, 0f), 12, new Vector2(0.13f, 0f), new Vector2(0.12f, 0.05f), new Vector2(0f, 0.06f));
-            AddArtifact("seed_jar", new Vector3(17.2f, 0f, -9.8f), jar, "silo");
+            AddArtifact("seed_jar", new Vector3(17.2f, Desert.Height(17.2f, -9.8f) + 0.01f, -9.8f), jar, "silo");
         }
 
         void BuildYard()
@@ -57,6 +57,7 @@ namespace Avaris
                 towers.At(new Vector3(x, -0.4f, z)).Of(Surface.Stone).Lathe(Vector3.zero, 18, new Vector2(radius, 0f), new Vector2(radius * 0.94f, height * 0.45f), new Vector2(radius * 0.86f, height));
                 towers.Of(Surface.Glaze).Lathe(new Vector3(0f, height, 0f), 18, new Vector2(radius * 0.9f, 0f), new Vector2(radius * 0.9f, 0.3f), new Vector2(radius * 0.86f, 0.3f));
                 towers.Of(Surface.Pale).Lathe(new Vector3(0f, height + 0.3f, 0f), 18, new Vector2(radius * 0.86f, 0f), new Vector2(radius * 0.6f, height * 0.16f), new Vector2(0f, height * 0.24f));
+                ContactShadow.Place(transform, new Vector3(x, Desert.Height(x, z), z), radius * 1.28f, radius * 1.28f, 0.85f);
             }
             towers.Create("Towers", transform, true);
 
@@ -116,7 +117,7 @@ namespace Avaris
             stream = Beam("Pouring sand", 0.16f);
             stream.startColor = stream.endColor = new Color(0.88f, 0.66f, 0.42f, 1f);
             stream.positionCount = 3;
-            AddReset(puzzle, station, new Vector3(3.2f, 1.1f, -0.92f), Quaternion.identity);
+            AddReset(puzzle, station, new Vector3(3.15f, 0.32f, -0.88f), Quaternion.identity);
             puzzle.Restored += () =>
             {
                 Unchoose();
