@@ -1,0 +1,43 @@
+# Runs a finished Android build in an emulator, plays the given steps and keeps screenshots and the log.
+# Started by hand only. See DEVELOPMENT.md, "Trying a build in an emulator".
+name: Emulator
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        description: The share id of a Unity Build Automation build (never printed)
+        required: true
+      steps:
+        description: "Steps, separated by semicolons: wait 5; tap 640 360; shot name"
+        required: true
+        default: wait 25; shot start
+      launch:
+        description: Arguments for the Unity player
+        default: ""
+permissions: {}
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the build
+        run: |
+          share=$(jq -r .inputs.share "$GITHUB_EVENT_PATH"); echo "::add-mask::$share"
+          address=$(curl -fsS "https://build-automation.services.api.unity.com/v2/shares/$share" | jq -r '[.links.artifacts[] | select(.primary) | .files[0].href][0]')
+          echo "::add-mask::$address"
+          curl -fsSL -o "$RUNNER_TEMP/game.apk" "$address"
+          ls -l "$RUNNER_TEMP/game.apk"
+      - name: Play
+        run: |
+          jq -r .inputs.steps "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/steps"
+          jq -r '.inputs.launch // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/launch"
+          bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result
+          path: ${{ runner.temp }}/out
+          retention-days: 3
