@@ -73,6 +73,7 @@ namespace Avaris
                 Sounds.Play(Sound.Knock, Player.transform.position, 0.4f);
                 Hud.Caption("No way leads there now.", 1.8f);
             };
+            Interaction.WantsTwoTaps += thing => Hud.Caption(thing ? "Tap it twice to walk there." : "Tap the ground twice to walk there.", 2.2f);
             gameObject.AddComponent<TouchMarkers>().Begin(this, Hud);
 
             Puzzles.Restore(Save.Puzzles);

@@ -37,6 +37,10 @@ namespace Avaris
         Vector2 origin, last;
         float started, pinch;
 
+        /// <summary>When the last tap began and ended, in seconds.</summary>
+        public double TapBegan { get; private set; }
+        public double TapEnded { get; private set; }
+
         readonly struct Point
         {
             public readonly int Id;
@@ -97,10 +101,14 @@ namespace Avaris
         void Lift()
         {
             var held = Time.unscaledTime - started;
+            TapBegan = started;
+            TapEnded = Time.unscaledTime;
             foreach (var touch in Touch.activeTouches)
             {
                 if (touch.touchId != owner) continue;
                 held = (float)(touch.time - touch.startTime);
+                TapBegan = touch.startTime;
+                TapEnded = touch.time;
                 Follow(touch.screenPosition); // It may have moved and left within one picture.
             }
             End(!moved && held <= TapSeconds);
@@ -156,6 +164,12 @@ namespace Avaris
         const int Mask = 1 | (1 << Interactable.Layer);
         /// <summary>A tap that misses looks this far around it, as a share of the short screen side.</summary>
         const float Forgiveness = 0.035f;
+        /// <summary>Two taps are one wish when they follow each other this quickly and lie this close, as a share of the short side.</summary>
+        const float AgainSeconds = 0.5f, AgainReach = 0.1f;
+        /// <summary>A thing this close needs only a few steps, and one tap.</summary>
+        const float FewSteps = 4.5f;
+        /// <summary>How often a level explains that the ground wants two taps. Things always say it.</summary>
+        const int Explanations = 3;
 
         public PlayerRig Player;
         public WaypointGraph Graph;
@@ -164,11 +178,22 @@ namespace Avaris
         public event Action<Vector3> Walking;
         /// <summary>Something was tapped that no way leads to at the moment.</summary>
         public event Action NoWay;
+        /// <summary>One tap on something that would have been a walk. The argument tells whether it was a thing and not the ground.</summary>
+        public event Action<bool> WantsTwoTaps;
 
         readonly PointerGestures gestures = new PointerGestures();
         Interactable held;
         Vector3 grab;
         bool draggingPart;
+
+        // The first of two taps, while the second may still come.
+        bool waiting, waitingForThing, explain;
+        Vector2 firstTap;
+        double firstEnded;
+        /// <summary>The last tap set the player in motion: one more right behind it is the same wish, and means nothing new.</summary>
+        bool acted;
+        float waited;
+        int explained;
 
         void Awake()
         {
@@ -185,7 +210,18 @@ namespace Avaris
         void Update()
         {
             if (Active) gestures.Poll();
-            else gestures.Cancel();
+            else
+            {
+                gestures.Cancel();
+                waiting = false;
+            }
+            if (!waiting) return;
+            waited += Time.unscaledDeltaTime;
+            if (waited < AgainSeconds + 0.25f) return;
+            waiting = false;
+            if (!explain || !waitingForThing && explained >= Explanations) return;
+            if (!waitingForThing) explained++;
+            WantsTwoTaps?.Invoke(waitingForThing);
         }
 
         void OnPressed(Vector2 position)
@@ -198,6 +234,7 @@ namespace Avaris
 
         void OnDragged(Vector2 position, Vector2 delta)
         {
+            waiting = false; // Someone who drags is looking, not walking.
             if (Player.State == PlayerRig.Mode.Cinematic) return;
             if (held == null)
             {
@@ -219,13 +256,56 @@ namespace Avaris
 
         void OnTapped(Vector2 position)
         {
-            if (Player.State == PlayerRig.Mode.Cinematic) Player.Skip();
-            else if (Pick(position, out var part, out var point))
+            if (Player.State == PlayerRig.Mode.Cinematic)
             {
-                if (part) Activate(part);
-                else if (Player.State == PlayerRig.Mode.Explore && Graph.Nearest(point.ToCore(), 6.5f) is Waypoint goal)
-                    WalkTo(goal, goal.Face?.ToUnity());
+                Player.Skip();
+                return;
             }
+            var again = gestures.TapBegan - firstEnded <= AgainSeconds && Vector2.Distance(position, firstTap) <= AgainReach * Mathf.Min(Screen.width, Screen.height);
+            var second = waiting && again;
+            var echo = acted && again;
+            waiting = false;
+            acted = false;
+            firstTap = position;
+            firstEnded = gestures.TapEnded;
+            if (echo) return;
+            var before = Player.State;
+            Answer(position, second);
+            acted = !waiting && (Player.IsWalking || Player.State != before);
+        }
+
+        void Answer(Vector2 position, bool second)
+        {
+            var single = Preferences.Walking == WalkTaps.One;
+            Pick(position, out var part, out var point);
+            if (part)
+            {
+                if (single || second || !IsWalkTo(part)) Activate(part);
+                else Hesitate(true);
+                return;
+            }
+            if (Player.State != PlayerRig.Mode.Explore) return;
+            var goal = point == default || Preferences.Walking == WalkTaps.Off ? null : Graph.Nearest(point.ToCore(), 6.5f);
+            if (goal != null && (single || second)) WalkTo(goal, goal.Face?.ToUnity());
+            else if (goal != null || Player.IsWalking) Hesitate(false);
+        }
+
+        /// <summary>One tap where two are needed: it ends a walk, and otherwise waits for the second.</summary>
+        void Hesitate(bool thing)
+        {
+            explain = !Player.IsWalking;
+            Player.Stop();
+            waiting = true;
+            waitingForThing = thing;
+            waited = 0f;
+        }
+
+        /// <summary>Would using this send the player across the place, rather than a few steps?</summary>
+        bool IsWalkTo(Interactable part)
+        {
+            if (Player.State != PlayerRig.Mode.Explore || CanUse(part) || part is FocusStation { FromAfar: true }) return false;
+            var goal = part.Approach ?? Graph.Nearest(part.transform.position.ToCore());
+            return goal != null && goal.Open && (goal.Position.ToUnity() - Player.transform.position).Flat().magnitude > FewSteps;
         }
 
         /// <summary>The full meaning of "tap this": walk closer, step up to it, or use it.</summary>

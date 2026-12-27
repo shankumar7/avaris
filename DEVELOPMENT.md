@@ -88,7 +88,7 @@ for a platform is left out until there is something to download.
 Only `https` addresses of known store and project pages are opened; `UpdateNotice.IsTrusted` lists them.
 
 ## Controls while developing
-Tap or click to walk, touch and take · drag to look, or to turn a mechanism · **WASD** or the on-screen stick (Settings) to walk freely · **Esc** to pause.
+Tap or click to touch and take, twice to walk (Settings → Controls has other ways) · drag to look, or to turn a mechanism · **WASD** or the on-screen stick (Settings) to walk freely · **Esc** to pause.
 
 ## Adding a level
 1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`.

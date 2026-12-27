@@ -237,7 +237,25 @@ namespace Avaris
         {
             void Again() => ShowControls(back);
             Show("Controls", null,
-                Row($"On-screen stick\t{OnOff(Preferences.Joystick)}", () => Preferences.Joystick = !Preferences.Joystick, Again),
+                Row($"Walk by tapping\t{new[] { "two taps", "one tap", "off, only the stick" }[(int)Preferences.Walking]}", () =>
+                {
+                    Preferences.Walking = (WalkTaps)(((int)Preferences.Walking + 1) % 3);
+                    if (Preferences.Walking == WalkTaps.Off) Preferences.Joystick = true; // There is always a way to walk.
+                }, Again),
+                Row($"On-screen stick\t{(!Preferences.Joystick ? "off" : Preferences.StickOnRight ? "on the right" : "on the left")}", () =>
+                {
+                    if (Preferences.Joystick && Preferences.StickOnRight)
+                    {
+                        Preferences.Joystick = false;
+                        if (Preferences.Walking == WalkTaps.Off) Preferences.Walking = WalkTaps.Two;
+                    }
+                    else
+                    {
+                        Preferences.StickOnRight = Preferences.Joystick;
+                        Preferences.Joystick = true;
+                    }
+                }, Again),
+                Row($"Walking speed\t{(Preferences.WalkSpeed < 0.95f ? "calm" : Preferences.WalkSpeed > 1.05f ? "quick" : "normal")}", () => Preferences.WalkSpeed = Next(Preferences.WalkSpeed, 0.75f, 1f, 1.35f), Again),
                 Row($"Look speed\t{Preferences.Sensitivity:0.0#}", () => Preferences.Sensitivity = Next(Preferences.Sensitivity, 0.5f, 0.75f, 1f, 1.4f, 1.8f), Again),
                 Row($"Invert up and down\t{OnOff(Preferences.InvertY)}", () => Preferences.InvertY = !Preferences.InvertY, Again),
                 Row($"Mark what can be touched\t{OnOff(Preferences.Markers)}", () => Preferences.Markers = !Preferences.Markers, Again),

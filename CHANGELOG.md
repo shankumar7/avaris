@@ -1,7 +1,13 @@
 # Changelog
 
 ## Not released
+### Changed
+- **Walking no longer starts by accident.** The ground, and things more than a few steps away, now want two taps. One tap stops a walk.
+- The corner around the stick belongs to the stick: a thumb that misses the ring moves it there instead of tapping the world.
+- The stick gathers pace and comes to rest softly, and looking around while being walked is no longer pulled back.
+
 ### Added
+- *Settings → Controls*: walk with two taps, one tap or only the stick; the stick on the left or the right; walking speed.
 - A full README with the trailer and pictures of the app (`Docs/Media`), and a licence for the project (`LICENSE`).
 - Terms for contributions, in `LICENSE` and the README.
 - A way to film the game for a trailer (`Tools/Film`): camera shots as text files, a desktop build that writes every picture, moving titles, and an edit on the beats of a song.

@@ -44,7 +44,7 @@ colossus, and find out what became of the ones who built all this.
 - **Free hints in three steps**, from a nudge to the full answer, for when you want them.
 - **Photograph a clue** and look at it again later, next to your notes.
 - **Things to find:** 73 writings, 11 artifacts and 16 achievements.
-- **Comfortable to play:** tap to walk or use the on-screen stick, larger text, sound captions, reduced motion, marks on things that can be touched.
+- **Comfortable to play:** walk with two taps, with one, or only with the on-screen stick, for either thumb; three walking speeds, larger text, sound captions, reduced motion, marks on things that can be touched.
 - **Yours to play anywhere:** offline, without ads, purchases or an account.
 
 ## Screenshots
@@ -73,10 +73,13 @@ which removes saved progress; the [release notes](https://github.com/shankumar7/
 
 | Do this | To |
 |---|---|
-| Tap the ground | walk there |
+| Tap the ground **twice** | walk there. One tap stops a walk |
+| Use the stick | walk freely, while the other thumb looks around |
 | Drag | look around, or turn and slide a mechanism |
-| Tap a thing | touch it, read it, pick it up or step up to it |
+| Tap a thing | touch it, read it, pick it up or step up to it. Something further away takes two taps |
 | Buttons at the top right | take a picture, open notes, get a hint, pause |
+
+*Settings → Controls* has the choices: walking with two taps, one tap or the stick alone; the stick on the left or right; walking speed; how fast the view turns.
 
 ## State of the project
 

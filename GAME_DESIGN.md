@@ -209,15 +209,21 @@ the light arrives the sun climbs to noon and the shadows of the square draw in.
 
 | Gesture | Exploring | At a mechanism |
 |---|---|---|
-| Tap ground / marker | Walk there | — |
-| Tap object | Approach or use | Use / one step |
+| Two taps on the ground | Walk there | — |
+| One tap on the ground | Stops a walk; otherwise nothing, and after a moment a word about the second tap | — |
+| Tap object | Use it, or a few steps closer; two taps if it is further than 4.5 m | Use / one step |
 | Drag on a moving part | Moves the part | Moves the part |
 | Drag elsewhere | Look | Look a little around the subject |
-| Stick (lower left, optional) | Walk freely; the other finger looks | — |
+| Stick (lower left or right, optional) | Walk freely; the other finger looks. The whole corner belongs to it | — |
 | Pinch / wheel | — | Zoom |
 | Back / Esc | Pause | Step back |
 
 A gesture belongs to whatever was under the finger when it began, so looking and manipulating never conflict.
+
+**Nobody is walked by accident.** Players were sent off by touches they did not mean. So a walk of more than a few steps needs two taps in the same place
+within half a second; a drag between them cancels, a third in haste means nothing, and one tap ends any walk. Settings → Controls offers *two taps* (at first),
+*one tap*, or *only the stick*. The stick gathers pace and comes to rest, looking around while being walked is not pulled back, and there are three speeds.
+Settings can never leave a phone without a way to walk.
 
 ## 7. Hints
 Three stages for each puzzle: *direct attention → explain the mechanism → full solution.* Free, optional, counted locally and never punished.

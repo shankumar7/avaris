@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace Avaris
 {
+    /// <summary>How the ground answers to taps. With <see cref="Off"/> only things lead anywhere, with two taps, and the stick does the rest.</summary>
+    public enum WalkTaps { Two, One, Off }
+
     /// <summary>Player preferences. Kept apart from save slots, so they survive a new game.</summary>
     public static class Preferences
     {
@@ -13,8 +16,14 @@ namespace Avaris
         public static float Music { get => Get("music", 0.6f); set => Set("music", value); }
         public static float Effects { get => Get("effects", 0.9f); set => Set("effects", value); }
         public static float Ambience { get => Get("ambience", 0.7f); set => Set("ambience", value); }
-        /// <summary>Shows a stick for free walking. Tapping the ground works either way.</summary>
+        /// <summary>Shows a stick for free walking.</summary>
         public static bool Joystick { get => Get("joystick", Application.isMobilePlatform ? 1f : 0f) > 0f; set => Set("joystick", value ? 1f : 0f); }
+        /// <summary>For the other thumb. What the player carries is then shown on the left.</summary>
+        public static bool StickOnRight { get => Get("stick_right", 0f) > 0f; set => Set("stick_right", value ? 1f : 0f); }
+        /// <summary>What it takes to be walked somewhere. Two taps at first, because single ones happen by accident.</summary>
+        public static WalkTaps Walking { get => (WalkTaps)Mathf.Clamp((int)Get("walking", 0f), 0, 2); set => Set("walking", (int)value); }
+        /// <summary>A factor on every pace, with the stick or without.</summary>
+        public static float WalkSpeed { get => Get("walk_speed", 1f); set => Set("walk_speed", value); }
         public static float Sensitivity { get => Get("sensitivity", 1f); set => Set("sensitivity", value); }
         public static float TextScale { get => Get("text", 1f); set => Set("text", value); }
         public static bool ReducedMotion { get => Get("reduced_motion", 0f) > 0f; set => Set("reduced_motion", value ? 1f : 0f); }

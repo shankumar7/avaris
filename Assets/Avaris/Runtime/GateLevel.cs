@@ -39,7 +39,7 @@ namespace Avaris
             yield return Player.Play(
                 new PlayerRig.Shot { From = new Vector3(-46f, 21f, -70f), To = new Vector3(-28f, 13f, -56f), LookFrom = new Vector3(0f, 7f, 14f), LookTo = new Vector3(0f, 6f, 14f), Seconds = 6f, Fov = 46f },
                 new PlayerRig.Shot { From = new Vector3(3f, 0.5f, -26f), To = new Vector3(1f, 1.6f, -33f), LookFrom = new Vector3(0f, 8f, 14f), LookTo = new Vector3(0f, 6f, 14f), Seconds = 5f, Fov = 54f });
-            Hud.Lesson(Save, "look", "Drag to look around. Tap the ground to walk.");
+            Hud.Lesson(Save, "look", "Drag to look around. " + (Preferences.Walking == WalkTaps.Two ? "Tap the ground twice to walk." : Preferences.Walking == WalkTaps.One ? "Tap the ground to walk." : "The stick walks."));
         }
 
         static readonly Vector3 DaisRise = Vector3.up * 1.05f;

@@ -37,7 +37,11 @@ namespace Avaris
         Action onArrival;
         Vector3? finalFace;
         Vector2? turnGoal;
-        float speed, stride, bob, fall;
+        float speed, stride, bob, fall, setOut;
+        /// <summary>The stick as the body follows it: it gathers pace and comes to rest instead of jumping.</summary>
+        Vector2 pace;
+        /// <summary>The player looks around while being walked, so the way must not turn the view.</summary>
+        bool lookingAway;
         bool skip;
 
         Vector2 lookOffset;
@@ -103,6 +107,7 @@ namespace Avaris
                 Pitch = Mathf.Clamp(Pitch + turn.y, -78f, 78f);
                 turnGoal = null;
                 finalFace = null;
+                lookingAway = true;
             }
         }
 
@@ -125,7 +130,10 @@ namespace Avaris
                 length += Vector3.Distance(from, point);
                 from = point;
             }
-            speed = Mathf.Lerp(3.4f, 5.4f, (length - 8f) / 20f);
+            speed = Mathf.Lerp(3.4f, 5.4f, (length - 8f) / 20f) * Preferences.WalkSpeed;
+            setOut = 0.25f;
+            pace = Vector2.zero;
+            lookingAway = false;
             finalFace = face;
             onArrival = arrived;
             turnGoal = null;
@@ -136,6 +144,7 @@ namespace Avaris
             route.Clear();
             onArrival = null;
             turnGoal = null;
+            pace = Vector2.zero;
         }
 
         void Update()
@@ -143,11 +152,10 @@ namespace Avaris
             if (State == Mode.Explore)
             {
                 var keys = Vector2.ClampMagnitude(ReadMoveKeys() + Stick, 1f);
-                if (keys != Vector2.zero)
-                {
-                    Stop();
-                    WalkFreely(keys);
-                }
+                if (keys != Vector2.zero && (IsWalking || turnGoal != null)) Stop();
+                pace = Vector2.Lerp(pace, keys, 1f - Mathf.Exp((keys == Vector2.zero ? -16f : -9f) * Time.deltaTime));
+                if (keys == Vector2.zero && pace.magnitude < 0.06f) pace = Vector2.zero;
+                if (pace != Vector2.zero) WalkFreely(pace);
                 else if (IsWalking) FollowRoute();
                 else TurnTowardGoal();
             }
@@ -163,7 +171,7 @@ namespace Avaris
 
         void WalkFreely(Vector2 input)
         {
-            var move = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(input.x, 0f, input.y) * 3.6f;
+            var move = Quaternion.Euler(0f, Yaw, 0f) * new Vector3(input.x, 0f, input.y) * (3.6f * Preferences.WalkSpeed);
             fall = body.isGrounded ? -1f : fall - 14f * Time.deltaTime;
             var before = transform.position;
             // Beyond the dunes there is nothing to see, so the desert gently ends.
@@ -190,7 +198,8 @@ namespace Avaris
         {
             var offset = (route.Peek() - transform.position).Flat();
             var distance = offset.magnitude;
-            var travel = speed * Time.deltaTime;
+            setOut = Mathf.MoveTowards(setOut, 1f, Time.deltaTime * 2.5f);
+            var travel = speed * setOut * Time.deltaTime;
             if (route.Count == 1) travel *= Mathf.Clamp(distance / 0.9f, 0.25f, 1f); // Ease into the last step.
             // Waypoint lines are clear by design, so the body moves directly and cannot snag.
             body.enabled = false;
@@ -203,7 +212,7 @@ namespace Avaris
             {
                 transform.position = OnGround(transform.position + offset / distance * travel);
                 CountSteps(travel);
-                Yaw = Mathf.MoveTowardsAngle(Yaw, Heading(offset), 130f * Time.deltaTime * Mathf.Clamp01(distance));
+                if (!lookingAway) Yaw = Mathf.MoveTowardsAngle(Yaw, Heading(offset), 130f * Time.deltaTime * Mathf.Clamp01(distance));
             }
             body.enabled = true;
             if (route.Count > 0) return;

@@ -69,7 +69,10 @@ namespace Avaris
 
         public Vector2 Value { get; private set; }
 
-        RectTransform area, knob;
+        /// <summary>The corner that belongs to the stick. A thumb that misses the ring moves the stick there, and nothing in the world is tapped.</summary>
+        const float Corner = 310f, Radius = 104f, Home = 150f;
+
+        RectTransform zone, area, knob;
         CanvasGroup group;
         int? finger;
 
@@ -88,20 +91,44 @@ namespace Avaris
                 graphic.raycastTarget = false;
                 return rect;
             }
-            var area = Circle("Joystick", parent, new Vector2(150f, 150f), 104f, "ring", 0.75f);
-            var stick = area.gameObject.AddComponent<Joystick>();
+            var zone = new GameObject("Joystick", typeof(RectTransform)).GetComponent<RectTransform>();
+            zone.SetParent(parent, false);
+            zone.sizeDelta = Vector2.one * Corner;
+            zone.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.004f); // Takes the finger. Unseen, but not left out by the canvas.
+            var area = Circle("Ring", zone, Vector2.zero, Radius, "ring", 0.75f);
+            var stick = zone.gameObject.AddComponent<Joystick>();
+            stick.zone = zone;
             stick.area = area;
             stick.group = area.gameObject.AddComponent<CanvasGroup>();
-            area.GetComponent<GlyphGraphic>().raycastTarget = true; // The whole square takes the finger.
+            stick.group.blocksRaycasts = false;
             stick.knob = Circle("Knob", area, Vector2.zero, 40f, "knob", 1f);
-            stick.Move(Vector2.zero);
+            stick.Settle();
             return stick;
         }
+
+        /// <summary>Puts the stick into its corner, left or right, with nobody holding it.</summary>
+        public void Settle()
+        {
+            var right = Preferences.StickOnRight;
+            zone.anchorMin = zone.anchorMax = new Vector2(right ? 1f : 0f, 0f);
+            zone.anchoredPosition = new Vector2(right ? -Corner : Corner, Corner) * 0.5f;
+            Release();
+        }
+
+        /// <summary>Where the ring rests, from the middle of the corner.</summary>
+        static Vector2 Rested => new Vector2(Preferences.StickOnRight ? Corner * 0.5f - Home : Home - Corner * 0.5f, Home - Corner * 0.5f);
 
         public void OnPointerDown(PointerEventData touch)
         {
             if (finger != null) return;
             finger = touch.pointerId;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(zone, touch.position, touch.pressEventCamera, out var point);
+            if ((point - Rested).magnitude > Radius)
+            {
+                // Beside the ring: the ring comes to the thumb, as far as it stays in its corner.
+                const float Room = Corner * 0.5f - Radius;
+                area.anchoredPosition = new Vector2(Mathf.Clamp(point.x, -Room, Room), Mathf.Clamp(point.y, -Room, Room));
+            }
             OnDrag(touch);
         }
 
@@ -135,6 +162,7 @@ namespace Avaris
         void Release()
         {
             finger = null;
+            area.anchoredPosition = Rested;
             Move(Vector2.zero);
         }
 
@@ -208,7 +236,7 @@ namespace Avaris
             backButton = IconButton("back", new Vector2(0f, 1f), new Vector2(52f, -52f), () => BackPressed?.Invoke());
             inventory = Box("Inventory", safe, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-428f, 28f), new Vector2(-28f, 92f));
             stick = Joystick.Create(safe);
-            Preferences.Changed += ShowStick;
+            Preferences.Changed += OnPreferences;
 
             var box = Box("Caption", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-370f, 30f), new Vector2(370f, 180f));
             captionBox = box;
@@ -260,7 +288,20 @@ namespace Avaris
             PlaceCaption();
         }
 
-        void OnDestroy() => Preferences.Changed -= ShowStick;
+        bool stickWasRight = Preferences.StickOnRight;
+
+        void OnPreferences()
+        {
+            if (stickWasRight != Preferences.StickOnRight)
+            {
+                stickWasRight = Preferences.StickOnRight;
+                stick.Settle();
+                LayoutInventory(); // It takes the other corner.
+            }
+            ShowStick();
+        }
+
+        void OnDestroy() => Preferences.Changed -= OnPreferences;
 
         public void ShowInventory(IEnumerable<string> items)
         {
@@ -282,7 +323,7 @@ namespace Avaris
                 Place(inventory, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 28f), new Vector2(-28f, 92f));
                 return;
             }
-            const float rightMargin = 28f, stickReserve = 270f;
+            const float rightMargin = 28f, stickReserve = 316f;
             const float fullSize = 64f, minSize = 44f, fullGap = 8f, minGap = 4f;
             var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
             var maxWidth = Mathf.Max(minSize, room - rightMargin - stickReserve);
@@ -296,7 +337,9 @@ namespace Avaris
                 size = Mathf.Max(minSize, (maxWidth - (count - 1) * gap) / count);
             }
             inventoryWidth = count * size + (count - 1) * gap;
-            Place(inventory, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-rightMargin - inventoryWidth, 28f), new Vector2(-rightMargin, 28f + size));
+            var corner = new Vector2(Preferences.StickOnRight ? 0f : 1f, 0f);
+            var from = Preferences.StickOnRight ? rightMargin : -rightMargin - inventoryWidth;
+            Place(inventory, corner, corner, new Vector2(from, 28f), new Vector2(from + inventoryWidth, 28f + size));
             var margin = Mathf.Round(size * 0.2f);
             var x = -size;
             foreach (var id in inventoryItems)
