@@ -17,6 +17,8 @@ namespace Avaris
         public const float VeilRotationSpeed = 4.5f;
         public const float RimPulseSpeed = 1.3f;
         public const float SwellSeconds = 0.85f;
+        /// <summary>The noise takes away about half of this, and the veil some more.</summary>
+        public const float CoreStrength = 4f;
         public static readonly Color CoreEmission = new Color(0.36f, 0.94f, 0.87f);
         public static readonly Color VeilColor = new Color(0.62f, 0.99f, 0.94f, 0.48f);
         public static readonly Color RimColor = new Color(0.75f, 1.0f, 0.96f);
@@ -43,7 +45,7 @@ namespace Avaris
             coreMaterial.SetTextureScale("_BaseMap", Vector2.one * LayerOneScale);
             coreMaterial.SetTexture("_EmissionMap", noise);
             coreMaterial.SetTextureScale("_EmissionMap", Vector2.one * LayerOneScale);
-            coreMaterial.SetColor("_EmissionColor", CoreEmission.linear * 1.9f);
+            coreMaterial.SetColor("_EmissionColor", CoreEmission.linear * CoreStrength);
             coreRenderer.sharedMaterial = coreMaterial;
 
             // Second translucent layer moving across the first.
@@ -145,16 +147,19 @@ namespace Avaris
         {
             var renderer = GetComponent<MeshRenderer>();
             waterMaterial = new Material(renderer.sharedMaterial) { name = "Water (runtime)" };
-            waterMaterial.SetTextureScale("_BumpMap", new Vector2(0.6f, 0.6f));
+            // URP/Lit moves every map by the scale and offset of _BaseMap. Those of _BumpMap are never read.
+            waterMaterial.SetTextureScale("_BaseMap", new Vector2(0.6f, 0.6f));
             renderer.sharedMaterial = waterMaterial;
 
             // Soft drifting surface shimmer.
-            var veilObject = new MeshBuilder().Of(Surface.Water).Quad(
+            var sheet = new MeshBuilder().Of(Surface.Water);
+            sheet.Quad(
                 new Vector3(-size.x, 0f, -size.y) * 0.5f,
                 new Vector3(-size.x, 0f, size.y) * 0.5f,
                 new Vector3(size.x, 0f, size.y) * 0.5f,
                 new Vector3(size.x, 0f, -size.y) * 0.5f,
-                Vector3.up).Create("Water shimmer", transform, false, Vector3.up * 0.008f);
+                Vector3.up);
+            var veilObject = sheet.Create("Water shimmer", transform, false, Vector3.up * 0.008f);
             var veilRenderer = veilObject.GetComponent<MeshRenderer>();
             veilMaterial = new Material(Palette.Current.portal) { name = "Water shimmer (runtime)" };
             veilMaterial.SetTexture("_BaseMap", Palette.Current.noise);
@@ -232,7 +237,7 @@ namespace Avaris
         {
             if (waterMaterial == null || Preferences.ReducedMotion) return;
             clock += Time.deltaTime;
-            waterMaterial.SetTextureOffset("_BumpMap", NormalDriftSpeed * clock);
+            waterMaterial.SetTextureOffset("_BaseMap", NormalDriftSpeed * clock);
             veilMaterial.SetTextureOffset("_BaseMap", VeilDriftSpeed * clock);
         }
 

@@ -17,7 +17,7 @@ namespace Avaris
         static Texture2D radial;
         static Material material;
 
-        public static void Place(Transform parent, Vector3 groundPosition, float radiusX, float radiusZ, float opacityScale = 1f)
+        public static GameObject Place(Transform parent, Vector3 groundPosition, float radiusX, float radiusZ, float opacityScale = 1f)
         {
             var go = new GameObject("Contact shadow");
             go.transform.SetParent(parent, false);
@@ -36,6 +36,7 @@ namespace Avaris
                 block.SetColor("_BaseColor", tinted);
                 renderer.SetPropertyBlock(block);
             }
+            return go;
         }
 
         static Mesh SharedQuad()
@@ -99,6 +100,22 @@ namespace Avaris
             material.SetTexture("_BaseMap", SharedTexture());
             material.SetColor("_BaseColor", Tint);
             return material;
+        }
+    }
+
+    /// <summary>Lays a patch on whatever is really there, ground or paving, once the whole level stands.</summary>
+    public sealed class SettleOnGround : MonoBehaviour
+    {
+        /// <summary>Where to look, seen from the patch.</summary>
+        public Vector3 Beside;
+
+        void Start()
+        {
+            Physics.SyncTransforms();
+            var from = transform.position + Beside + Vector3.up * 0.9f;
+            if (!Physics.Raycast(from, Vector3.down, out var hit, 3f, 1, QueryTriggerInteraction.Ignore)) return;
+            transform.rotation = Quaternion.FromToRotation(Vector3.up, hit.normal);
+            transform.position = new Vector3(transform.position.x, hit.point.y + ContactShadow.HeightOffset, transform.position.z);
         }
     }
 }

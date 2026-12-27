@@ -87,15 +87,17 @@ namespace Avaris.Editor
 
         static void CreatePalette()
         {
-            Texture2D Texture(string name, bool normal = false)
+            // Data is for textures that hold numbers and not colours: 0.5 has to stay 0.5 in linear space.
+            Texture2D Texture(string name, bool normal = false, bool data = false)
             {
                 var path = $"{Root}/Art/Textures/{name}.png";
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
                 var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                if (importer.textureType != type || importer.wrapMode != TextureWrapMode.Repeat)
+                if (importer.textureType != type || importer.wrapMode != TextureWrapMode.Repeat || !normal && importer.sRGBTexture == data)
                 {
                     importer.textureType = type;
                     importer.wrapMode = TextureWrapMode.Repeat;
+                    if (!normal) importer.sRGBTexture = !data;
                     importer.anisoLevel = 4;
                     importer.SaveAndReimport();
                 }
@@ -104,8 +106,8 @@ namespace Avaris.Editor
 
             var stoneNormal = Texture("stone_normal", true);
             var sandNormal = Texture("sand_normal", true);
-            var stoneDetail = Texture("stone_detail");
-            var sandDetail = Texture("sand_detail");
+            var stoneDetail = Texture("stone_detail", data: true);
+            var sandDetail = Texture("sand_detail", data: true);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
             Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
@@ -178,7 +180,7 @@ namespace Avaris.Editor
             shadow.renderQueue = (int)RenderQueue.Transparent;
             EditorUtility.SetDirty(shadow);
             palette.shadow = shadow;
-            var noise = Texture("noise");
+            var noise = Texture("noise", data: true);
             palette.noise = noise;
             var portal = LoadOrCreate($"{Root}/Art/Materials/PortalVeil.mat", () => new Material(unlit));
             portal.shader = unlit;

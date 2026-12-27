@@ -59,7 +59,7 @@ namespace Avaris
             Camera = eyes.AddComponent<Camera>();
             Camera.nearClipPlane = 0.05f;
             Camera.farClipPlane = 900f;
-            Look.ConfigureCamera(Camera);
+            Avaris.Look.ConfigureCamera(Camera); // In full: Look is also a method here.
             eyes.AddComponent<AudioListener>();
         }
 

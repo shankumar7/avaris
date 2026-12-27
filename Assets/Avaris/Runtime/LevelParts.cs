@@ -109,7 +109,9 @@ namespace Avaris
             if (standing)
             {
                 shape.Of(Surface.Stone).Block(new Vector3(0f, -0.57f - centre.y * 0.5f, 0.02f), new Vector3(wide * 0.6f, centre.y, 0.34f), 0.05f);
-                ContactShadow.Place(transform, new Vector3(centre.x, 0f, centre.z), wide * 0.55f, 0.45f, 0.85f);
+                // Looks for the ground just in front of the foot, where the tablet itself is not in the way.
+                ContactShadow.Place(transform, new Vector3(centre.x, 0f, centre.z), wide * 0.55f, 0.45f, 0.85f)
+                    .AddComponent<SettleOnGround>().Beside = spot.Facing * Vector3.back * 0.34f;
             }
             shape.Create($"Tablet {story}", transform, true);
             var station = AddStation($"Inscription {story}", spot, new Vector2(wide + 0.3f, 1.6f), 2.5f, waypoint);
