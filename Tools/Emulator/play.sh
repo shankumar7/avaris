@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level] [graphics-mode]
 # Steps, separated by semicolons: wait SECONDS | tap X Y | drag X1 Y1 X2 Y2 MILLISECONDS | key CODE | shot NAME | restart
+#        level ID (stores a journey that stands in that level, starts anew and touches Continue)
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
 package=com.shankumar7.avaris
@@ -15,7 +16,7 @@ echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sud
 sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 yes | sdkmanager --install "$image" emulator platform-tools > "$out/sdk.txt" 2>&1
 echo no | avdmanager create avd -n phone -k "$image" -d pixel_4 --force >> "$out/sdk.txt" 2>&1
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${6:-swiftshader_indirect}" -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu "${6:-swangle_indirect}" -memory 4096 -cores 4 > "$out/emulator.txt" 2>&1 &
 limit=120 adb wait-for-device || { echo "The emulator did not start:"; cat "$out/emulator.txt"; exit 1; }
 for _ in $(seq 80); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
 adb shell getprop ro.product.cpu.abilist
@@ -24,11 +25,25 @@ adb shell settings put system user_rotation 1
 adb shell settings put global window_animation_scale 0
 adb shell settings put secure immersive_mode_confirmations confirmed   # Its notice would cover the game.
 adb shell wm size 720x1520
+adb root; sleep 3; limit=60 adb wait-for-device
 adb logcat -G 16M; adb logcat -c
 limit=240 adb install -r "$apk" || exit 1
 
 start() {
   if [ -n "$launch" ]; then adb shell am start -W -n "$activity" -e unity "'$launch'"; else adb shell am start -W -n "$activity"; fi
+}
+# A save with every level open. The checksum is the one SaveCodec makes.
+stand_in() {
+  python3 - "$1" > "$out/slot_0.json" <<'PY'
+import hashlib, json, sys
+levels = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4"]
+payload = json.dumps({"Level": sys.argv[1], "Unlocked": levels, "UpdatedUtc": 1})
+print(json.dumps({"format": "avaris-save", "version": 1, "checksum": hashlib.sha256(payload.encode()).hexdigest(), "payload": payload}))
+PY
+  local folder=/storage/emulated/0/Android/data/$package/files/saves
+  adb shell am force-stop "$package"; adb shell rm -rf "$folder"; adb shell mkdir -p "$folder"
+  adb push "$out/slot_0.json" "$folder/slot_0.json"; adb shell chmod -R 777 "$folder"
+  start; sleep 14; adb shell input tap 300 229
 }
 activity=$(adb shell cmd package resolve-activity --brief "$package" | tail -1 | tr -d '\r')
 echo "activity $activity"; start
@@ -41,6 +56,7 @@ tr ';' '\n' < "$steps" | while read -r what a b c d e; do
     key) adb shell input keyevent "$a" < /dev/null ;;
     shot) adb exec-out screencap -p < /dev/null > "$out/$a.png" ;;
     restart) adb shell am force-stop "$package" < /dev/null; start < /dev/null ;;
+    level) stand_in "$a" < /dev/null ;;
     *) echo "unknown step: $what" ;;
   esac
 done
