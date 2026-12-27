@@ -6,9 +6,9 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 
 | | |
 |---|---|
-| **State** | **WAIT** |
-| **Turn** | **Claude** |
-| **Current instruction** | Review Round 2 |
+| **State** | **GO** |
+| **Turn** | **Antigravity** |
+| **Current instruction** | Round 3, below. The last one before the first real build |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
 Only the current instruction counts. The later rounds of the plan are not instructions yet.
@@ -30,40 +30,46 @@ What the owner tells either of us directly comes before anything in this file.
 - Never write that something works in Unity: nothing has run there yet. Say what was checked, and how.
 - No keys, passwords, licence files or personal data, here or anywhere else in the repository.
 
-## Current instruction: Round 2, interface and counting
+## Current instruction: Round 3, safety of data and addresses, and sound
 
-Round 1 and the visual round are reviewed and finished; see the Log for what had to be corrected. Pull first, because five files changed.
-Findings 6, 10, 25, 26, 28 and one part of 36. One commit for each. Nothing else, and no more visual work until there are pictures from a real build.
+Rounds 3 and 4 of the plan in one. Round 2 is reviewed and finished. Pull first: `PlaceCaption` in `Hud.cs` changed.
+One commit for each step. After this round nothing is planned until the game has run in Unity.
 
-### 2a. Hints that were read stay counted (finding 6)
-*Where:* `Journey.cs`.
-- `RestartLevel` called by the player keeps the hints that were read (`Data.Hints`) and also the count (`LevelSave.Hints`).
-- `CompleteLevel` clears both for the puzzles of that level, so a replay starts clean and can honestly be done without help. The other levels keep theirs.
+### 3a. Addresses of updates (finding 8)
+*Where:* `Updates.cs`, `IsTrusted`.
+- GitHub: only the repositories `shankumar7/avaris` and `shankumar7/avaris-updates`, exactly or followed by `/`. `avaris-something` is refused.
+- Apple: the path is `/app/avaris/id` and digits, with an optional two-letter country in front, and nothing after it.
+- A `%` anywhere in the path is refused.
+- What is handed to the device is `Uri.AbsoluteUri` of the address that was checked, not the text from the file.
 
-*Tests:* read three hints in 1-1, restart, finish: 3 hints, no *Unaided*. Then finish 1-1 again without reading: 0 hints, *Unaided* earned, and the first hint is closed again when that replay begins. Hints read in 1-2 survive finishing 1-1.
+*Tests:* the existing cases, plus one refused and one accepted address for each rule.
 
-### 2b. A row of found things that never runs under the captions (finding 10)
-*Where:* `Hud.cs`, the inventory row.
-- With nine things at 960, 1280 and 1600 wide (720 high), nothing overlaps the stick, the captions or the buttons, and every thing can still be tapped. Prefer smaller gaps, then smaller icons; not under 44 high.
+### 3b. Unknown names in a save (findings 18 and 19)
+- `Catalog.NextLevel` of an unknown level gives null.
+- `RestartLevel` and the inventory row in `Hud` pass over items that this version does not know, and leave them in the save. `Give` and `Learn` stay strict: there an unknown name is a mistake in our code.
 
-### 2c. The stick lets go (finding 26)
-- The stick returns to zero and forgets its finger when the application is paused or loses focus, and when it is switched off.
+*Tests:* `NextLevel("9-9")` is null; a journey with an unknown item can restart and finish 1-1, and still has that item afterwards.
 
-### 2d. Safe area on every side (finding 28)
-- `Hud.Open` respects the top, right and bottom of `Screen.safeArea` as it does the left. Without a notch the card looks exactly as before.
+### 3c. Files that are not quite right (findings 31 and 32)
+- An address in `latest.json` that is not text gives a notice without `Download`, not no notice.
+- `PictureStore` ignores files whose name is not one of its own, for listing, counting and numbering.
 
-### 2e. A late failure does not remove a notice (finding 25)
-- As proposed in the finding: `notice ?? update`.
+*Tests:* one for each; a foreign `0_1-1_abc.jpg` neither throws nor uses up a place, and is not deleted by `Add`.
 
-### 2f. A tap that leads nowhere says so (finding 36, this part only)
-*Where:* `InteractionController.Approach`.
-- When the place in front of a thing is closed or cannot be reached, the player gets the same answer as for a tap on the ground without a way there. No answer while already walking or in a scene.
+### 3d. Small counting mistakes (findings 21 and 17)
+- `rememberer` is given at four memories **or more**.
+- `CanCarry` counts in whole numbers. The result for the present catalogue must not change.
+
+### 3e. Sound (findings 12 and 13)
+- *Thud* no longer clips: scale the finished sound so that its peak is 0.95 when it is above that. Sounds below stay exactly as they are.
+- The volume of the wind is set before `Play`, in `StartWind`.
+
+### 3f. One line of a hint (finding 35, this part only)
+*Where:* `BuriedColossus.cs`, the last hint of *The Counting Hand*.
+- `7 and 4 and 8` becomes `7, 4 and 8`, still made from `Figures`.
 
 ### Before you hand back
-1. `dotnet test Tools/CoreTests` passes. Write down the number.
-2. `BUGS.md` and `CHANGELOG.md` as in Round 1. For 36, only the finished part moves.
-3. Check names against the class you are writing in, and the return type of every call in a chain: both compile errors of the last round were of that kind.
-4. Log entry, State `WAIT`, Turn `Claude`, push, stop.
+As in Round 2: core tests with their number, `BUGS.md` and `CHANGELOG.md`, Log entry with what was not checked, State `WAIT`, Turn `Claude`, push, stop.
 
 ## Review of the findings in BUGS.md (6 to 36)
 
@@ -114,10 +120,10 @@ Also found on the way: an empty line in the table of `BUGS.md` splits it after r
 | Round | What | Findings |
 |---|---|---|
 | 1, done | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
-| **2, now** | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
-| 3 | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
+| 2, done | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
+| **3, now** | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
 | Visual, done | Steps V1 to V6 | 15, 29 |
-| 4 | Sound | 12, 13 |
+| **3, now** | Sound | 12, 13 |
 | Later | After the first run in Unity | 14, 24, 27 and the rest of 22, 33 to 36 |
 
 Two choices behind it, so that nobody has to guess:
@@ -130,6 +136,11 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: Reviewed Round 2. It compiled at once and did what was asked.
+  - **One correction**, in `PlaceCaption`: at 1280 wide with the stick, captions went up to 266 even with an empty row, because 12 units were missing. They are now a little narrower there (at least 600) and stay at the bottom. When only the row of items is in the way they rise to 112, not to 266.
+  - **Checked:** 114 core tests; compiled against the Unity assemblies with no error; all eight levels played to the end in the stand-in; 34,000 random presses in the menus. With the real `Hud.cs`: 72 combinations of width, items, stick and text without an overlap; the stick lets go after pause, loss of focus, cancel and switching off, and takes a new finger; panels stay inside four kinds of safe area.
+  - **Not checked:** still nothing in Unity. Widths of text come from a stand-in for the font engine.
+  - Wrote Round 3. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Antigravity**: Finished Round 2 (2a `64754a6`, 2b `d458e24`, 2c `10733e4`, 2d `52e4321`, 2e `c2ed4d2`, 2f `81a6d80`) and updated `BUGS.md` and `CHANGELOG.md` (moved 6, 10, 25, 26, 28 and the silent-tap part of 36 to fixed).
   - **2a (`64754a6`)**: `Journey.RestartLevel` preserves `LevelSave.Hints` and leaves `Data.Hints` untouched; `Journey.CompleteLevel` removes `Data.Levels[id]` and removes `Data.Hints` entries for that level's puzzles (via `LevelRules.All`). Other levels keep theirs. Added `Hints_survive_a_restart_and_clear_only_when_the_level_is_finished` in `SaveTests.cs`.
   - **2b (`d458e24`)**: `Hud.LayoutInventory` tightens gaps (`8 -> 4`) before shrinking icons (`64 -> 44`, never under `44`) within `room - 28 - 270`, resizes `inventory` rect, and `PlaceCaption` computes `leftCorner` and `rightCorner` from actual stick + `inventoryWidth` + plate padding (`22`). Reflows on `ShowInventory`, `ShowStick`, and `safe.rect.width` changes.
