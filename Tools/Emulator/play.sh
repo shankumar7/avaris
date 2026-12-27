@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level] [graphics-mode]
 # Steps, separated by semicolons: wait SECONDS | tap X Y | drag X1 Y1 X2 Y2 MILLISECONDS | key CODE | shot NAME | restart
+#        net (shows whether the emulator and the game can use the network)
 #        update (installs the game over the older version in $BEFORE and starts it)
 #        level ID (stores a journey that stands in that level, starts anew and touches Continue)
 set -uo pipefail
@@ -57,6 +58,10 @@ tr ';' '\n' < "$steps" | while read -r what a b c d e; do
     key) adb shell input keyevent "$a" < /dev/null ;;
     shot) adb exec-out screencap -p < /dev/null > "$out/$a.png" ;;
     restart) adb shell am force-stop "$package" < /dev/null; start < /dev/null ;;
+    net)
+      adb shell dumpsys package "$package" < /dev/null | grep "permission.INTERNET" | sort -u
+      adb shell ping -c 2 -W 5 raw.githubusercontent.com < /dev/null | head -4
+      adb shell dumpsys connectivity < /dev/null | grep -oE "NetworkAgentInfo\{.{0,60}|IS_VALIDATED|everValidated.{0,8}" | sort | uniq -c | head ;;
     update)
       adb shell am force-stop "$package" < /dev/null
       limit=240 adb install -r "$apk" < /dev/null && echo "updated to $(adb shell dumpsys package "$package" < /dev/null | grep -m1 -o 'versionName=[0-9.]*')"
