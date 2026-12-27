@@ -50,7 +50,8 @@ jobs:
           SIZE: ${{ inputs.size }}
           EVERY: ${{ inputs.every }}
           EXTRA: ${{ inputs.extra }}
-        run: bash Tools/Film/film.sh
+        run: |
+          if [ "$CLIPS" = splash ]; then bash Tools/Film/splash.sh; else bash Tools/Film/film.sh; fi
       - name: Name the result
         id: name
         if: always()
