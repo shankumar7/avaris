@@ -64,4 +64,20 @@ save("sand_detail.png", detail_grey(0.20 * sand_fine + 0.45 * sand_broad + 0.35 
 
 # Neutral greyscale cloud noise used by the portal surface and water drift (V4).
 save("noise.png", np.clip(0.55 * fbm(1.5, 1) + 0.45 * fbm(1.2, 3), 0.0, 1.0))
+
+# Bark and timber share a warm grain. Broad plates split along the trunk, with
+# finer fibres that follow the same bend. V points up on vertical mesh faces.
+rng = np.random.default_rng(19)
+bend = fbm(1.7, 1, 10, stretch=(1, 2)) - 0.5
+fibres = fbm(1.0, 8, 125, stretch=(1, 10))
+plates = fbm(1.3, 3, 42, stretch=(1, 6))
+flow = 2 * np.pi * (13 * x + 1.45 * bend + 0.52 * plates)
+splits = (0.5 + 0.5 * np.cos(flow)) ** 5
+grain = 0.5 + 0.5 * np.cos(3 * flow + 4 * fibres)
+flecks = fbm(0.7, 25, 180, stretch=(1, 3))
+cracks = np.clip((fibres + 0.35 * flecks - 0.85) * 5, 0, 1)
+wood = 0.44 * plates + 0.19 * fibres + 0.12 * grain + 0.16 * flecks
+wood -= 0.23 * cracks + splits * (0.12 + 0.45 * fibres)
+save("bark_detail.png", detail_grey(wood, 0.36))
+save("bark_normal.png", normal_map(wood, 1.35))
 print("textures written to", OUT)

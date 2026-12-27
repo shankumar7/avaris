@@ -108,6 +108,8 @@ namespace Avaris.Editor
             var sandNormal = Texture("sand_normal", true);
             var stoneDetail = Texture("stone_detail", data: true);
             var sandDetail = Texture("sand_detail", data: true);
+            var barkNormal = Texture("bark_normal", true);
+            var barkDetail = Texture("bark_detail", data: true);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
             Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
@@ -164,7 +166,7 @@ namespace Avaris.Editor
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
                 Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
                 Make(Surface.Moss, "#5B7432", 0.06f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.5f, 1.5f)),
-                Make(Surface.Bark, "#5E4632", 0.1f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(2.0f, 0.7f)),
+                Make(Surface.Bark, "#916344", 0.18f, 0f, barkNormal, 0f, barkDetail, new Vector2(1.55f, 1.0f)),
                 Make(Surface.Leaf, "#3F6B34", 0.12f),
                 Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
             };
