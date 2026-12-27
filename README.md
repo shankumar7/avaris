@@ -10,7 +10,8 @@ clues, hints, an on-screen stick and an optional look for new versions.
 
 ## Build in the cloud, without installing Unity
 Unity Build Automation makes the Android app on Unity's machines. The steps are in
-[DEVELOPMENT.md](DEVELOPMENT.md#cloud-builds). This has not been run yet.
+[DEVELOPMENT.md](DEVELOPMENT.md#cloud-builds). Finished versions are on the
+[releases page](https://github.com/shankumar7/avaris/releases).
 
 ## Open the project on a computer
 1. Install Unity Hub, sign in, and install editor **6000.3.31f1** with *Android Build Support* (and *iOS* on a Mac).

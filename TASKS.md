@@ -22,6 +22,9 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs 
 - [x] Build 2 in an Android 15 emulator: a new journey, *Continue* after closing the app, all ten levels, looking around, the stick
 - [x] Build 3 (commit `e559e82`) in the emulator: the same, and tapping to skip the opening, to walk to a pillar and to turn it, dragging a block, photos, hints, notes, pause, collection and settings, lowering the resolution when slow
 - [ ] Build 3 on a phone, and its frame rate there
+- [x] Version 0.2.0 (build 3) on the releases page, signed with a debug key
+- [x] A Windows build that films the game, commit `a9dc32c`
+- [ ] A permanent signing key: the version that brings it has to be installed anew
 - [ ] The back button from its first press (fixed after build 3)
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look

@@ -32,8 +32,13 @@ One text file per shot in `clips/`. `#` starts a comment, names with spaces stan
 
 ## The trailer
 
-`trailer.txt` is the edit: which clip, from where, for how long, and the words over it. `cut.py` turns it into a film:
+`trailer.txt` is the edit, counted in beats of the song: which clip, from where, for how many beats, and the words over it.
 
-    python3 Tools/Film/cut.py FILMS trailer.mp4 --music SONG
+    python3 Tools/Film/cut.py FILMS SONG trailer.mp4 --draft
 
-FILMS is a folder with everything the workflow left behind. Films and songs are not kept in the repository.
+FILMS is a folder with everything the workflow left behind. The titles are drawn by `titles.html` in Chromium, always the same for the
+same time. Films and songs are not kept in the repository: a song usually belongs to somebody else.
+
+The picture "Made with Unity" is a recording of what Unity itself shows when the game starts: run the workflow with the clip name
+`splash`. Unity does not allow its logo to be redrawn, animated or recoloured, so `cut.py` leaves those pictures as they are, and
+the last card carries the notice that Unity asks for.

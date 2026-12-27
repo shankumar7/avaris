@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.2.0, not released
+## Not released
+### Added
+- A way to film the game for a trailer (`Tools/Film`): camera shots as text files, a desktop build that writes every picture, moving titles, and an edit on the beats of a song.
+
+### Fixed
+- The first press of the Android back button is no longer ignored.
+
+## 0.2.0, 2026-12-27
+The first version on the releases page, for Android (build 3).
 ### Added
 - The first Android apps from Unity Build Automation, and a way to play a build in an emulator on GitHub (`Tools/Emulator`).
 - Level 2-1, *Root and Lintel*, the start of The Silent Forest: seeds that fall through forks, sluices to close in the right order, a court of trees, a narrow log.
@@ -24,7 +32,6 @@
 
 ### Fixed
 - No level could be opened on a phone: the screen stayed dark after *New journey* and *Continue*.
-- The first press of the Android back button is no longer ignored.
 - Quick taps in the level are no longer lost when the pictures come slowly, and a tap during a hitch no longer counts as a long press.
 - When a level cannot be opened, the game returns to the menu and says why.
 - A first journey could not be started on a new installation, because the save folder did not exist yet.
