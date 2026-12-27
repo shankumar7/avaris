@@ -22,6 +22,7 @@ namespace Avaris
         Journey journey;
         LevelScene level;
         Music music;
+        Pace pace;
         GameObject backdrop;
         /// <summary>The screen is dark and the place is being changed. Nothing else may start meanwhile.</summary>
         bool changing;
@@ -36,6 +37,7 @@ namespace Avaris
             pictures = new PictureStore(Path.Combine(Application.persistentDataPath, "pictures"));
             hud = Hud.Create(transform);
             music = gameObject.AddComponent<Music>();
+            pace = gameObject.AddComponent<Pace>();
             hud.BackPressed += () => level?.Player.Unfocus();
             hud.PausePressed += Pause;
             hud.HintPressed += () => WhilePlaying(() => ShowHint(0));
@@ -47,6 +49,7 @@ namespace Avaris
         void Update()
         {
             if (level != null && level.Player != null) level.Player.Stick = hud.Stick;
+            pace.Playing = level != null && !changing && !hud.PanelOpen;
             // Escape is also the Android back button.
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) GoBack();
         }

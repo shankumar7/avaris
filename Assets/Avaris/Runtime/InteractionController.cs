@@ -5,10 +5,16 @@ using Avaris.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.EnhancedTouch;
+using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 
 namespace Avaris
 {
-    /// <summary>Turns touches or the mouse into press, drag, release, tap and pinch. Input over the interface is ignored.</summary>
+    /// <summary>
+    /// Turns touches or the mouse into press, drag, release, tap and pinch. Input over the interface is ignored.
+    /// Touches are read from the record the input system keeps of them, with their real times: looking only at which fingers
+    /// are down in each picture would miss quick taps, and take them for long ones, whenever the pictures come slowly.
+    /// </summary>
     public sealed class PointerGestures
     {
         const float TapSeconds = 0.45f;
@@ -22,19 +28,30 @@ namespace Avaris
         readonly List<RaycastResult> interfaceHits = new List<RaycastResult>();
         /// <summary>Fingers now on the screen, and whether each came down on the interface, for example on the stick.</summary>
         readonly Dictionary<int, bool> fingers = new Dictionary<int, bool>();
+        /// <summary>The mouse instead of a finger. Real fingers have ids above zero.</summary>
+        const int MouseId = -1;
         bool mouseHeld, mouseOnInterface;
         bool active, moved, waitForRelease;
+        /// <summary>Whose gesture it is.</summary>
+        int owner;
         Vector2 origin, last;
         float started, pinch;
+
+        readonly struct Point
+        {
+            public readonly int Id;
+            public readonly Vector2 Position;
+            public Point(int id, Vector2 position) { Id = id; Position = position; }
+        }
 
         public void Poll()
         {
             var points = CurrentPoints();
+            if (active && points.All(p => p.Id != owner)) Lift();
             if (points.Count == 0)
             {
                 waitForRelease = false;
                 pinch = 0f;
-                if (active) End(!moved && Time.unscaledTime - started <= TapSeconds);
                 return;
             }
             if (points.Count >= 2)
@@ -42,22 +59,28 @@ namespace Avaris
                 // A second finger ends whatever the first one was doing.
                 if (active) End(false);
                 waitForRelease = true;
-                var distance = Vector2.Distance(points[0], points[1]);
+                var distance = Vector2.Distance(points[0].Position, points[1].Position);
                 if (pinch > 1f && distance > 1f) Pinched?.Invoke(distance / pinch);
                 pinch = distance;
                 return;
             }
             if (waitForRelease) return;
-            var now = points[0];
+            var now = points[0].Position;
             if (!active)
             {
                 active = true;
                 moved = false;
+                owner = points[0].Id;
                 origin = last = now;
                 started = Time.unscaledTime;
                 Pressed?.Invoke(now);
                 return;
             }
+            Follow(now);
+        }
+
+        void Follow(Vector2 now)
+        {
             if (!moved && Vector2.Distance(now, origin) < TapSlop * Mathf.Min(Screen.width, Screen.height)) return;
             moved = true;
             if (now != last) Dragged?.Invoke(now, now - last);
@@ -70,6 +93,19 @@ namespace Avaris
             waitForRelease = true;
         }
 
+        /// <summary>The finger or button is up. A finger left behind where it was, and how long it was down.</summary>
+        void Lift()
+        {
+            var held = Time.unscaledTime - started;
+            foreach (var touch in Touch.activeTouches)
+            {
+                if (touch.touchId != owner) continue;
+                held = (float)(touch.time - touch.startTime);
+                Follow(touch.screenPosition); // It may have moved and left within one picture.
+            }
+            End(!moved && held <= TapSeconds);
+        }
+
         void End(bool tap)
         {
             active = false;
@@ -77,27 +113,26 @@ namespace Avaris
             if (tap) Tapped?.Invoke(origin);
         }
 
-        List<Vector2> CurrentPoints()
+        List<Point> CurrentPoints()
         {
-            var points = new List<Vector2>();
-            if (Touchscreen.current != null)
+            var points = new List<Point>();
+            var down = new HashSet<int>();
+            // One that came and went within one picture is reported as down now, and as ended next time.
+            foreach (var touch in Touch.activeTouches)
             {
-                var down = Touchscreen.current.touches.Where(t => t.press.isPressed).ToList();
-                foreach (var gone in fingers.Keys.Except(down.Select(t => t.touchId.ReadValue())).ToList()) fingers.Remove(gone);
-                foreach (var touch in down)
-                {
-                    var id = touch.touchId.ReadValue();
-                    var position = touch.position.ReadValue();
-                    if (!fingers.TryGetValue(id, out var onInterface)) fingers[id] = onInterface = IsOverInterface(position);
-                    if (!onInterface) points.Add(position);
-                }
+                if (touch.ended) continue;
+                var id = touch.touchId;
+                down.Add(id);
+                if (!fingers.TryGetValue(id, out var onInterface)) fingers[id] = onInterface = IsOverInterface(touch.screenPosition);
+                if (!onInterface) points.Add(new Point(id, touch.screenPosition));
             }
+            foreach (var gone in fingers.Keys.Where(id => !down.Contains(id)).ToList()) fingers.Remove(gone);
             var mouse = Mouse.current;
             if (fingers.Count > 0 || mouse == null) return points;
             var held = mouse.leftButton.isPressed || mouse.rightButton.isPressed;
             if (held && !mouseHeld) mouseOnInterface = IsOverInterface(mouse.position.ReadValue());
             mouseHeld = held;
-            if (held && !mouseOnInterface) points.Add(mouse.position.ReadValue());
+            if (held && !mouseOnInterface) points.Add(new Point(MouseId, mouse.position.ReadValue()));
             var wheel = mouse.scroll.ReadValue().y;
             if (wheel != 0f) Pinched?.Invoke(wheel > 0f ? 1.08f : 1f / 1.08f);
             return points;
@@ -143,6 +178,9 @@ namespace Avaris
             gestures.Tapped += OnTapped;
             gestures.Pinched += factor => Player.Zoom(factor);
         }
+
+        void OnEnable() => EnhancedTouchSupport.Enable();
+        void OnDisable() => EnhancedTouchSupport.Disable();
 
         void Update()
         {

@@ -13,6 +13,7 @@
 - **Updates**: the game can look for a new version in `latest.json` of this repository, at most once a day or when asked. It can be switched off and sends nothing about the player.
 - *Journey* page with playing time, findings and best times; what is still missing in each level is shown in the level list.
 - A ring on the ground where a tap leads, optional marks on things that can be touched, and a word when no way leads there.
+- On a phone that is too slow for the chosen quality, a level is drawn at a slightly lower resolution by itself.
 - Notes button in the level, a setting that keeps the screen awake, and an app icon.
 - Neutral grey detail textures on stone, pale stone, dark stone, sand, moss and bark.
 - Desert and forest post-processing looks for *Medium* and *High* quality (neutral tone mapping, gentle colour grade and vignette; HDR bloom on *High*).
@@ -23,6 +24,7 @@
 
 ### Fixed
 - No level could be opened on a phone: the screen stayed dark after *New journey* and *Continue*.
+- Quick taps in the level are no longer lost when the pictures come slowly, and a tap during a hitch no longer counts as a long press.
 - When a level cannot be opened, the game returns to the menu and says why.
 - A first journey could not be started on a new installation, because the save folder did not exist yet.
 - Solving a puzzle works even when the device is full; Back no longer leaves the end-of-level page.
