@@ -35,6 +35,12 @@
 - Panels and clue pictures respect the top, right and bottom safe area insets as well as the left.
 - A failed automatic update check no longer clears an update notice that was already found.
 - Tapping a thing whose way is closed or unreachable now gives the same "no way" answer as tapping blocked ground (when standing in explore mode).
+- Update addresses are checked more strictly (exact GitHub repositories, Apple numeric app ID, no `%` in paths) and returned as parsed URIs; non-string download entries keep the notice without a link.
+- Unknown level IDs return no next level; unknown item IDs in a save are left alone on restart, completion and in the inventory bar.
+- Foreign files in the pictures folder are ignored when listing, counting and numbering, and left untouched.
+- The *Rememberer* achievement unlocks at four or more memories, and the ending share check uses whole-number arithmetic.
+- Synthesised sound peaks are scaled down to 0.95 instead of clipping, and wind volume is set before playback begins.
+- Fixed phrasing in the last hint of *The Counting Hand* (`7, 4 and 8`).
 
 ## 0.1.0, not released
 ### Added

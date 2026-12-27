@@ -12,44 +12,45 @@ Nothing here has been seen in the real Unity editor yet, so expect this list to 
 | 5 | Only the general app icon is set. Android launchers that want a separate foreground and background may show it smaller, in a frame | Low |
 
 ### Found in code review
-All 114 core tests pass (`dotnet test Tools/CoreTests`). These issues were found by reviewing Core, Runtime, Editor, and all 8 level scenes against their rules:
+All 129 core tests pass (`dotnet test Tools/CoreTests`). These issues were found by reviewing Core, Runtime, Editor, and all 8 level scenes against their rules:
 
 | # | Issue | Where | Severity |
 |---|---|---|---|
-| 8 | Weak URL validation in `UpdateNotice.IsTrusted`: `apps.apple.com` only checks `uri.AbsolutePath.Contains("/app/avaris/")` without validating the numeric `id<digits>` segment or anchoring the path (allowing redirect to an arbitrary app ID). `github.com` allows any `shankumar7/avaris*` repo prefix and keeps percent-encoded traversal (`%2e%2e`) unrejected. `Parse()` also returns raw `download` rather than `uri.AbsoluteUri` | `Assets/Avaris/Core/Updates.cs:31, 54-64` | High |
-| 12 | Hard audio clipping in synthesized effects: `Sound.Thud` peaks at `1.375` (249/52,920 samples clipped) and `Sound.Lever` peaks at `1.114` (4/30,869 samples clipped) | `Assets/Avaris/Runtime/Sounds.cs:113, 115, 147` | Medium |
-| 13 | `StartWind()` plays at default volume `1.0` for one frame before `Ambience.Start()` applies `0.7f * Preferences.Ambience`, causing a brief burst even when ambience is muted | `Assets/Avaris/Runtime/Sounds.cs:35-43, 73-81` | Medium |
 | 14 | `Jost-Variable.ttf` (OpenType variable font with `fvar`/`gvar`/`HVAR`/`STAT`/`avar`, `wght` 100–900) is used with legacy `UnityEngine.Font` / uGUI `Text` and `<b>` rich-text tags, which lacks variable-axis selection for bold weight and can produce inconsistent metrics | `Assets/Avaris/Editor/ProjectSetup.cs:167`; `Assets/Avaris/Runtime/Hud.cs:204` | Medium |
 | 16 | Pause/Restart panel stays interactive during the 0.8s fade-out of `EnterLevel()`, because `hud.Close()` runs after the fade. `Restart` also calls `level.Retire(); journey.RestartLevel(...); journey.Save();` before `EnterLevel()` checks `changing`, so tapping `Restart` or `Keep going` mid-fade can retire the level without transitioning or wipe state repeatedly | `Assets/Avaris/Runtime/Game.cs:89-96, 156-163` | Medium |
-| 17 | `Endings.CanCarry` uses `0.8f * inscriptions.Count`; single-precision `0.8f` exceeds exact `4/5`, so knowing exactly 80% fails on multiples of 5 (latent while count is 51). Use `found * 5 >= 4 * inscriptions.Count` | `Assets/Avaris/Core/Catalog.cs:238, 247-252` | Medium |
-| 18 | `Catalog.NextLevel` returns `"1-1"` for unknown level IDs because `IndexOf(id) == -1` gives `next = 0` instead of `null` | `Assets/Avaris/Core/Catalog.cs:224-229` | Medium |
-| 19 | Unknown item IDs throw `InvalidOperationException` via `Catalog.FindItem` (`.First(...)`) in `RestartLevel`, `CompleteLevel`, and `ShowInventory` | `Assets/Avaris/Core/Catalog.cs:213`; `Assets/Avaris/Core/Journey.cs:67`; `Assets/Avaris/Runtime/Hud.cs:240` | Medium |
-| 21 | `Journey.Learn` checks `== 4` instead of `>= 4` for the `rememberer` achievement, skipping it if a save already has more than 4 memories without the achievement | `Assets/Avaris/Core/Journey.cs:126` | Medium |
 | 22 | Latent re-entrancy in `Puzzle.Set`: `Changed` runs before `Solved = true` with no `!Solved` guard, so a re-entrant `Set` can fire `SolvedNow` twice | `Assets/Avaris/Core/Puzzle.cs:59-64` | Medium |
 | 24 | Division by zero when `Screen.width`/`height == 0` produces `NaN` camera orientation in `PlayerRig.Look()` and `RenderTexture.GetTemporary(int.MinValue, ...)` crash in `Photographer.Take()` | `Assets/Avaris/Runtime/PlayerRig.cs:91`; `Assets/Avaris/Runtime/Photographer.cs:15-16` | Low |
 | 27 | Overlapping `Hud.Fade()` / `Flash()` coroutines can fight over `shade`, and `changing = false` is cleared before fade-in completes (allowing Escape/Back mid-fade) | `Assets/Avaris/Runtime/Hud.cs:273, 443-460`; `Assets/Avaris/Runtime/Menus.cs:35-37`; `Assets/Avaris/Runtime/Game.cs:110-111` | Low |
 | 30 | `CatchFall()` uses `Graph.Nearest(...)` without filtering to `Open` waypoints, so falling can teleport into a locked area | `Assets/Avaris/Runtime/LevelScene.cs:141-146` | Low |
-| 31 | Non-string platform URL in `latest.json` drops the entire update notice instead of only clearing `Download` | `Assets/Avaris/Core/Updates.cs:30-36` | Low |
-| 32 | `PictureStore.Add` parses filenames outside `Try(...)` and breaks ordinal sort past 999,999 (`:D6`) | `Assets/Avaris/Core/Pictures.cs:20-31` | Low |
 | 33 | `SaveStore.Write`/`Erase` can leave orphaned `.tmp` files; `LevelResult.Quickest` uses `0` as sentinel | `Assets/Avaris/Core/Save.cs:38, 127-158` | Low |
 | 34 | Cloned forest skybox `Material` stays referenced by `RenderSettings.skybox` until a later transition replaces it and runs `Resources.UnloadUnusedAssets()` | `Assets/Avaris/Runtime/Forest.cs:27-30` | Low |
-| 35 | Latent core edge cases: `LightTracer` `NaN` on vertical rays / collinear `NormalBetween`; `SlidingTiles.Slide` missing bounds check; `RootAndLintel.CourtAgrees` missing `1..4` range check; `BalanceScale.IsLevel` ignores invalid placements; `EnergyNetwork.Place` duplicate/stale sources; `"7 and 4 and 8"` phrasing in `BuriedColossus`; `WaypointGraph.Route`/`Nearest` closed/`NaN` handling; `Catalog.LevelTitle` unchecked parse; `Glyphs.Strokes` unchecked `degreesPerSegment <= 0` | `Assets/Avaris/Core/LightTracer.cs:68-79`; `Assets/Avaris/Core/SlidingTiles.cs:15-22`; `Assets/Avaris/Core/RootAndLintel.cs:95-100`; `Assets/Avaris/Core/BalanceScale.cs:23-27`; `Assets/Avaris/Core/EnergyNetwork.cs:22-27`; `Assets/Avaris/Core/BuriedColossus.cs:126`; `Assets/Avaris/Core/WaypointGraph.cs:39-81`; `Assets/Avaris/Core/Catalog.cs:217-221`; `Assets/Avaris/Core/Glyphs.cs:69` | Low |
+| 35 | Latent core edge cases: `LightTracer` `NaN` on vertical rays / collinear `NormalBetween`; `SlidingTiles.Slide` missing bounds check; `RootAndLintel.CourtAgrees` missing `1..4` range check; `BalanceScale.IsLevel` ignores invalid placements; `EnergyNetwork.Place` duplicate/stale sources; `WaypointGraph.Route`/`Nearest` closed/`NaN` handling; `Catalog.LevelTitle` unchecked parse; `Glyphs.Strokes` unchecked `degreesPerSegment <= 0` | `Assets/Avaris/Core/LightTracer.cs:68-79`; `Assets/Avaris/Core/SlidingTiles.cs:15-22`; `Assets/Avaris/Core/RootAndLintel.cs:95-100`; `Assets/Avaris/Core/BalanceScale.cs:23-27`; `Assets/Avaris/Core/EnergyNetwork.cs:22-27`; `Assets/Avaris/Core/WaypointGraph.cs:39-81`; `Assets/Avaris/Core/Catalog.cs:217-221`; `Assets/Avaris/Core/Glyphs.cs:69` | Low |
 | 36 | Minor runtime items: `Pickup.OnTap()` doesn't flush `StoreState()`; `Sounds.Run()` destroys sound objects on scaled time; `Hud` defensive gaps (`Update`, `Caption`, `ShowMarks`, tab-split); `MeshBuilder.Create()` empty `subMeshCount = 0`; `UpdateCheck` buffers full body before checking `LargestFile`; `generate_music.py` lossy Vorbis loop seam | `Assets/Avaris/Runtime/LevelParts.cs:315-323`; `Assets/Avaris/Runtime/Sounds.cs:97`; `Assets/Avaris/Runtime/Hud.cs:212, 252, 291, 424`; `Assets/Avaris/Runtime/MeshBuilder.cs:47`; `Assets/Avaris/Runtime/UpdateCheck.cs:34`; `Tools/generate_music.py:97-98` | Low |
 
 ## Fixed before the first Unity run
 Found by tests, the simulated playthrough and its pictures:
 - 6: hints read and their count survive `RestartLevel`, and both are cleared only for the finished level on `CompleteLevel` so replays start clean.
 - 7: 1-1, 1-4 and 1-5: solved portal-gate stations and their part colliders are retired together through `RetireWith`, so tapping the lit portal works.
+- 8: `UpdateNotice.IsTrusted` restricts GitHub to exact `avaris`/`avaris-updates` repos, validates Apple paths (`/[cc]/app/avaris/id<digits>`), rejects `%` in paths, and returns `Uri.AbsoluteUri`.
 - 9: 2-2: resetting the bridges while they turn reopens the four posts (when *The Deck* is solved) and finishes any remaining wheel turn.
 - 10: the inventory row tightens gaps then icon size (min `44px`) and `PlaceCaption` lifts captions above the stick and inventory row so nothing overlaps at 960, 1280 or 1600 wide.
 - 11: scrolling panel body text is re-measured at the narrower width that clears the scrollbar, using one shared constant (`ScrollBarRoom`).
+- 12: `Sounds.Render` scales peaks above `0.95` down instead of hard-clipping, eliminating clipping in *Thud*.
+- 13: `Sounds.StartWind` sets `source.volume` from `Ambience.Level * Preferences.Ambience` before calling `Play`.
 - 15: temple pylon glyphs now tilt (`5.27°`) to follow the battered masonry face instead of floating in front of it.
+- 17: `Endings.CanCarry` now compares the inscription share using exact whole-number math.
+- 18: `Catalog.NextLevel` returns `null` for unknown level IDs.
+- 19: `RestartLevel` and `Hud.ShowInventory` skip unknown item IDs and leave them in the save.
 - 20: finishing an earlier level again continues to the first open unfinished level (or the next playable one), and the *Go on* button names the level it opens.
+- 21: `Journey.Learn` unlocks `rememberer` at four or more memories (`>= 4`).
 - 23: an overflowing `version` number in a save reads as `Damaged` instead of throwing, so backup recovery and `SaveStore.Latest()` work.
 - 25: `Menus.OnUpdateAnswer()` keeps an existing `update` notice when a late automatic check fails.
 - 26: `Joystick` clears its finger and returns to zero on pointer cancel, application pause, focus loss and disable.
 - 28: `Hud.Open` respects top, right and bottom `Screen.safeArea` insets as well as the left.
 - 29: portals rest on stone threshold sills, `seed_jar`/`measuring_cord`/`tied_twig` sit on terrain height, `heart_rule` sits flush against the chest wall, `Three Vessels` reset mark sits on the plinth front, and the `Stepping Stones` reset mark rests on a non-colliding stone pad.
+- 31: a non-string platform download token in `latest.json` returns a notice with `Download = null` instead of discarding the notice.
+- 32: `PictureStore` ignores foreign filenames when listing, counting and numbering.
+- 35 (hint phrasing): 1-5 *The Counting Hand* final hint formats figure counts as `7, 4 and 8`.
 - 36 (silent tap): `InteractionController.Approach` (and `WalkTo`) reports `NoWay` when a goal is closed or unreachable in explore mode while not already walking.
 - 2-2: arriving on an island left the view on the water, two planks had the colour of the bench, pond water showed outside its rim, and a tablet stood in a walking line.
 - 2-1: walking lines ran through the stones around the court.

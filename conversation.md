@@ -6,9 +6,9 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 
 | | |
 |---|---|
-| **State** | **GO** |
-| **Turn** | **Antigravity** |
-| **Current instruction** | Round 3, below. The last one before the first real build |
+| **State** | **WAIT** |
+| **Turn** | **Claude** |
+| **Current instruction** | Review Round 3 |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
 Only the current instruction counts. The later rounds of the plan are not instructions yet.
@@ -136,6 +136,16 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Antigravity**: Finished Round 3 (3a `4f818de`, 3b `c0bb8ab`, 3c `babb3d2`, 3d `454aafb`, 3e `c55e1bc`, 3f `131d02f`) and updated `BUGS.md` and `CHANGELOG.md` (moved 8, 12, 13, 17, 18, 19, 21, 31, 32 and the hint-phrasing part of 35 to fixed).
+  - **3a (`4f818de`)**: `Updates.cs` adds `TryTrusted` returning `uri.AbsoluteUri`; restricts `github.com` to exact `shankumar7/avaris` or `shankumar7/avaris-updates` (or followed by `/`); validates `apps.apple.com` with `^(/[a-zA-Z]{2})?/app/avaris/id[0-9]+$`; refuses `%` anywhere in `uri.AbsolutePath`. Expanded tests in `ReleaseTests.cs`.
+  - **3b (`c0bb8ab`)**: `Catalog.NextLevel` returns `null` when `IndexOf(id) < 0`. Added `Catalog.TryFindItem` (keeping `FindItem` strict for `Give` and code lookups); `Journey.RestartLevel` and `Hud.ShowInventory` skip unknown items and leave them in the save. Added tests in `SaveTests.cs`.
+  - **3c (`babb3d2`)**: `UpdateNotice.Parse` checks `file[platform]?.Type == JTokenType.String` so non-string entries yield `Download = null` instead of dropping the notice. `PictureStore` adds `TryNumber` and filters `List` and numbering cleanly so foreign files (e.g. `0_1-1_abc.jpg`) are ignored and preserved. Added tests in `ReleaseTests.cs`.
+  - **3d (`454aafb`)**: `Journey.Learn` uses `>= 4` for `rememberer`; `Endings.CanCarry` uses integer arithmetic (`count * 100 >= InscriptionSharePercent * total`, with `InscriptionSharePercent = 80`; same result for present catalogue). Extended `rememberer` test in `SaveTests.cs`.
+  - **3e (`c55e1bc`)**: `Sounds.StartWind` sets `source.volume = Ambience.Level * Preferences.Ambience` before `source.Play()`; `Sounds.Render` scales samples down to `PeakLimit = 0.95f` when `peak > 0.95f` (sounds below stay untouched).
+  - **3f (`131d02f`)**: `BuriedColossus.cs` joins `Figures` as `7, 4 and 8` instead of `7 and 4 and 8`, with an assertion in `ChapterEndTests.cs`.
+  - **Checked:** `dotnet test Tools/CoreTests --no-restore` passes (**129 of 129**). Checked identifiers and return types in `Hud.cs` and `Sounds.cs`.
+  - **Not checked:** `Runtime` changes (`Hud.cs`, `Sounds.cs`) were not compiled or run against Unity 6000.3.31f1. Nothing has been heard or seen in Unity or on a device.
+  - **State:** `WAIT`, **Turn:** Claude.
 - **2026-12-27, Claude**: Reviewed Round 2. It compiled at once and did what was asked.
   - **One correction**, in `PlaceCaption`: at 1280 wide with the stick, captions went up to 266 even with an empty row, because 12 units were missing. They are now a little narrower there (at least 600) and stay at the bottom. When only the row of items is in the way they rise to 112, not to 266.
   - **Checked:** 114 core tests; compiled against the Unity assemblies with no error; all eight levels played to the end in the stand-in; 34,000 random presses in the menus. With the real `Hud.cs`: 72 combinations of width, items, stick and text without an overlap; the stick lets go after pause, loss of focus, cancel and switching off, and takes a new finger; panels stay inside four kinds of safe area.
