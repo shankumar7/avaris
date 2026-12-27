@@ -152,6 +152,31 @@ namespace Avaris.Core.Tests
         }
 
         [Test]
+        public void Hints_survive_a_restart_and_clear_only_when_the_level_is_finished()
+        {
+            var journey = new Journey(store, 0);
+            journey.ReadHint("1-1", GateOfAwakening.Hours, 1);
+            journey.ReadHint("1-1", GateOfAwakening.Hours, 2);
+            journey.ReadHint("1-1", GateOfAwakening.Hours, 3);
+            journey.ReadHint("1-2", WeighingHall.Bolt, 1);
+
+            journey.RestartLevel("1-1");
+            Assert.AreEqual(3, journey.Level("1-1").Hints);
+            Assert.AreEqual(3, journey.Data.Hints[GateOfAwakening.Hours]);
+
+            var first = journey.CompleteLevel("1-1");
+            Assert.AreEqual(3, first.Hints);
+            Assert.IsFalse(journey.Data.Achievements.Contains("unaided"));
+            Assert.IsFalse(journey.Data.Hints.ContainsKey(GateOfAwakening.Hours), "first hint is closed again on replay");
+            Assert.IsFalse(journey.Data.Levels.ContainsKey("1-1"));
+            Assert.AreEqual(1, journey.Data.Hints[WeighingHall.Bolt], "other levels keep their hints");
+
+            var replay = journey.CompleteLevel("1-1");
+            Assert.AreEqual(0, replay.Hints);
+            Assert.IsTrue(journey.Data.Achievements.Contains("unaided"));
+        }
+
+        [Test]
         public void Endings_follow_choice_and_discovery()
         {
             var all = Catalog.Stories;

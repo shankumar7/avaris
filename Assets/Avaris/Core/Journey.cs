@@ -70,10 +70,12 @@ namespace Avaris.Core
         /// <summary>Whether a level can be entered: it exists and the one before it has been finished.</summary>
         public bool CanEnter(string id) => Catalog.Playable.Contains(id) && Data.Unlocked.Contains(id);
 
-        /// <summary>Starts a level over. Items used in it return to their places; discoveries stay known.</summary>
+        /// <summary>Starts a level over. Items used in it return to their places; discoveries and hints read stay.</summary>
         public void RestartLevel(string id)
         {
+            var hints = Data.Levels.TryGetValue(id, out var existing) ? existing.Hints : 0;
             Data.Levels.Remove(id);
+            if (hints > 0) Level(id).Hints = hints;
             Data.Inventory.RemoveWhere(item => Catalog.FindItem(item).Level == id);
         }
 
@@ -102,6 +104,11 @@ namespace Avaris.Core
             if (next != null) Data.Unlocked.Add(next);
             Data.Level = AfterLevel(id);
             RestartLevel(id); // Entering again later starts fresh.
+            Data.Levels.Remove(id);
+            var rules = LevelRules.All.FirstOrDefault(l => l.Id == id);
+            if (rules != null)
+                foreach (var puzzle in rules.CreatePuzzles().All)
+                    Data.Hints.Remove(puzzle.Id);
             return result;
         }
 
