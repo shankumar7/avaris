@@ -351,7 +351,17 @@ namespace Avaris
 
             puzzle.Restored += () =>
             {
-                for (var i = 0; i < 4; i++) bridgeTurn[i] = puzzle.GetList("turns")[i];
+                for (var i = 0; i < 4; i++)
+                {
+                    bridgeTurn[i] = puzzle.GetList("turns")[i];
+                    Graph["post_" + i].Open = Puzzles.IsSolved(Bridge.Deck);
+                }
+                for (var i = 0; i < wheels.Length; i++)
+                {
+                    if (wheelTurn[i] <= 0f) continue;
+                    wheels[i].Rotate(0f, 0f, -90f * wheelTurn[i]);
+                    wheelTurn[i] = 0f;
+                }
                 ShowBridges();
                 Bridge.Connect(Graph, puzzle.GetList("turns"));
             };
