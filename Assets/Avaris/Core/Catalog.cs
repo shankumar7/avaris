@@ -211,6 +211,7 @@ namespace Avaris.Core
         };
 
         public static Item FindItem(string id) => Items.First(i => i.Id == id);
+        public static Item TryFindItem(string id) => Items.FirstOrDefault(i => i.Id == id);
         public static Story FindStory(string id) => Stories.First(s => s.Id == id);
         public static string LevelId(int chapter, int level) => $"{chapter + 1}-{level + 1}";
 
@@ -220,12 +221,12 @@ namespace Avaris.Core
             return Chapters[int.Parse(parts[0]) - 1].Levels[int.Parse(parts[1]) - 1];
         }
 
-        /// <summary>The level after this one, or null after the last.</summary>
+        /// <summary>The level after this one, or null after the last or for an unknown level.</summary>
         public static string NextLevel(string id)
         {
             var ids = Chapters.SelectMany((c, chapter) => c.Levels.Select((_, level) => LevelId(chapter, level))).ToList();
-            var next = ids.IndexOf(id) + 1;
-            return next < ids.Count ? ids[next] : null;
+            var index = ids.IndexOf(id);
+            return index >= 0 && index + 1 < ids.Count ? ids[index + 1] : null;
         }
     }
 

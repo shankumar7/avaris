@@ -76,7 +76,7 @@ namespace Avaris.Core
             var hints = Data.Levels.TryGetValue(id, out var existing) ? existing.Hints : 0;
             Data.Levels.Remove(id);
             if (hints > 0) Level(id).Hints = hints;
-            Data.Inventory.RemoveWhere(item => Catalog.FindItem(item).Level == id);
+            Data.Inventory.RemoveWhere(item => Catalog.TryFindItem(item)?.Level == id);
         }
 
         public void AddTime(string id, double seconds)

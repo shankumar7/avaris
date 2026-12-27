@@ -194,11 +194,25 @@ namespace Avaris.Core.Tests
             Assert.IsTrue(Catalog.Chapters.All(c => c.Levels.Length == 6));
             Assert.AreEqual("2-1", Catalog.NextLevel("1-6"));
             Assert.IsNull(Catalog.NextLevel("5-6"));
+            Assert.IsNull(Catalog.NextLevel("9-9"));
             Assert.AreEqual("The Gate of Awakening", Catalog.LevelTitle("1-1"));
             var signs = Catalog.Chapters.Select(c => c.Glyph).Concat(Catalog.Items.Select(i => i.Glyph)).Concat(Catalog.Achievements.Select(a => a.Glyph));
             Assert.AreEqual(Catalog.Playable.OrderBy(i => i), LevelRules.All.Select(l => l.Id).OrderBy(i => i), "every playable level has rules");
             Assert.AreEqual(Catalog.Stories.Length, Catalog.Stories.Select(s => s.Id).Distinct().Count());
             foreach (var sign in signs) Assert.Contains(sign, Glyphs.All.ToList());
+        }
+
+        [Test]
+        public void Unknown_items_in_a_save_survive_restart_and_completion()
+        {
+            var journey = new Journey(store, 0);
+            journey.Data.Inventory.Add("future_relic");
+            journey.Give("sun_lens");
+            journey.RestartLevel("1-1");
+            Assert.IsTrue(journey.Data.Inventory.Contains("future_relic"));
+            Assert.IsFalse(journey.Data.Inventory.Contains("sun_lens"));
+            journey.CompleteLevel("1-1");
+            Assert.IsTrue(journey.Data.Inventory.Contains("future_relic"));
         }
     }
 }

@@ -265,7 +265,9 @@ namespace Avaris
         public void ShowInventory(IEnumerable<string> items)
         {
             inventoryItems.Clear();
-            if (items != null) inventoryItems.AddRange(items);
+            if (items != null)
+                foreach (var id in items)
+                    if (Catalog.TryFindItem(id) != null) inventoryItems.Add(id);
             LayoutInventory();
             PlaceCaption();
         }
