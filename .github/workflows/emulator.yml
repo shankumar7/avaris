@@ -14,11 +14,18 @@ on:
       launch:
         description: Arguments for the Unity player
         default: ""
+      systems:
+        description: Android versions to try, as a JSON list of API levels
+        default: '["34"]'
 permissions: {}
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.systems) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,10 +41,10 @@ jobs:
         run: |
           jq -r .inputs.steps "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/steps"
           jq -r '.inputs.launch // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/launch"
-          bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out"
+          bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out" "${{ matrix.system }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: result
+          name: result-${{ matrix.system }}
           path: ${{ runner.temp }}/out
           retention-days: 3

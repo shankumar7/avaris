@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Usage: play.sh game.apk steps-file launch-arguments-file output-folder
+# Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level]
 # Steps, separated by semicolons: wait SECONDS | tap X Y | drag X1 Y1 X2 Y2 MILLISECONDS | key CODE | shot NAME | restart
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
 package=com.shankumar7.avaris
-image="system-images;android-30;google_apis;x86_64"   # This one also runs apps made for ARM phones.
+image="system-images;android-${5:-34};google_apis;x86_64"   # These also run apps made for ARM phones.
 sdk=${ANDROID_HOME:-/usr/local/lib/android/sdk}
 export PATH="$sdk/cmdline-tools/latest/bin:$sdk/platform-tools:$sdk/emulator:$PATH"
 export ANDROID_AVD_HOME="$HOME/.android/avd"
