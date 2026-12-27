@@ -74,6 +74,7 @@ namespace Avaris.Core.Tests
             var fits = Enumerable.Range(0, 32).Select(bits => Five.Select(i => bits >> i & 1).ToArray()).Where(c => BuriedColossus.Shown(c) == 19).ToList();
             Assert.AreEqual(19, BuriedColossus.Figures.Sum());
             Assert.AreEqual(new[] { 0, 0, 1, 1, 0 }, fits.Single());
+            StringAssert.StartsWith("There are 7, 4 and 8 figures, 19 in all.", BuriedColossus.Rules.CreatePuzzles()[BuriedColossus.Count].Definition.Hints[2]);
         }
 
         // --- 1-6

@@ -123,7 +123,7 @@ namespace Avaris.Core
                 {
                     "The eastern hand asks for a number. Small figures are carved low on walls around the colossus.",
                     "The thumb counts one, the next finger two, then four, eight and sixteen. Raised fingers are added together. The figures stand in three groups: on the wall by the start, on the broken wall in the east, and on the back of the western hand.",
-                    $"There are {string.Join(" and ", Figures)} figures, {Figures.Sum()} in all. Raise the thumb, the finger beside it and the little finger. Keep the other two closed.",
+                    $"There are {string.Join(", ", Figures.Take(Figures.Length - 1))} and {Figures[Figures.Length - 1]} figures, {Figures.Sum()} in all. Raise the thumb, the finger beside it and the little finger. Keep the other two closed.",
                 },
             },
         });
