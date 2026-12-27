@@ -429,9 +429,12 @@ namespace Avaris
             card.gameObject.AddComponent<Image>().color = Panel;
             var whole = ((RectTransform)transform).rect;
             var inset = safe.anchorMin.x * whole.width;
+            var rightInset = (1f - safe.anchorMax.x) * whole.width;
+            var bottomInset = safe.anchorMin.y * 720f;
+            var topInset = (1f - safe.anchorMax.y) * 720f;
             if (picture != null)
             {
-                var frame = Box("Picture", rect, Vector2.zero, Vector2.one, new Vector2(620f + 24f, 24f), new Vector2(-24f, -24f));
+                var frame = Box("Picture", rect, Vector2.zero, Vector2.one, new Vector2(620f + 24f, 24f + bottomInset), new Vector2(-24f - rightInset, -24f - topInset));
                 var image = Box("Image", frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
                 image.texture = picture;
                 image.raycastTarget = false;
@@ -445,12 +448,12 @@ namespace Avaris
             edge.raycastTarget = false;
 
             var first = title == Catalog.Title; // The name of the game stands larger than the name of a page.
-            var top = first ? -146f : -122f;
+            var top = (first ? -146f : -122f) - topInset;
             var heading = Label(card, title, first ? 72 : 44, Palette.Current.display, TextAnchor.MiddleLeft);
-            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top + 6f), new Vector2(-32f, -34f));
+            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top + 6f), new Vector2(-32f, -34f - topInset));
             Fit(heading);
             // Rows shrink a little rather than leave the screen, but stay a comfortable touch size.
-            var room = 720f + top - 24f - safe.anchorMin.y * 720f;
+            var room = 720f + top - 24f - bottomInset;
             var row = Mathf.Clamp(room / Mathf.Max(options.Length, 1), 46f, 62f);
             if (!string.IsNullOrEmpty(body))
             {
