@@ -51,16 +51,21 @@ stone = 0.42 * beds + 0.42 * blotch + 0.16 * grain - 0.34 * pits
 save("stone_detail.png", detail_grey(stone, 0.22))
 save("stone_normal.png", normal_map(stone, 1.65))
 
-# Sand. Wind ripples that fork and wander, plus grain.
+# Sand. Two overlapping sets of wind ridges fork where their phases drift apart.
+# A steep lee face catches the raking sun. Finer grains mostly affect colour.
 y, x = np.mgrid[0:N, 0:N] / N
-warp = fbm(2.0, 1, 12) - 0.5
-warp2 = fbm(1.8, 1, 16) - 0.5
-phase = 2 * np.pi * (11 * y + 1.1 * warp * 2.2) + 2.6 * np.sin(2 * np.pi * (x + warp2 * 0.8))
-ripple = (0.5 + 0.5 * np.sin(phase + 0.45 * np.sin(phase))) * (0.45 + 0.55 * fbm(1.7, 1, 10))
+warp = fbm(2.1, 1, 9) - 0.5
+warp2 = fbm(1.9, 1, 12) - 0.5
+wind = fbm(1.8, 1, 8)
+phase = 2 * np.pi * (14 * y + 1.35 * warp + 0.28 * np.sin(2 * np.pi * x))
+cross = 2 * np.pi * (16 * y + x + 1.5 * warp2)
+ripple = (0.65 + 0.35 * wind) * np.sin(phase + 0.48 * np.sin(phase))
+ripple += (0.85 - 0.70 * wind) * np.sin(cross)
 sand_fine = fbm(0.35, 30)
 sand_broad = fbm(1.7, 1, 40)
-save("sand_normal.png", normal_map(ripple * 1.0 + 0.1 * fbm(0.4, 30), 3.4))
-save("sand_detail.png", detail_grey(0.20 * sand_fine + 0.45 * sand_broad + 0.35 * ripple, 0.20))
+grit = fbm(0.4, 30)
+save("sand_normal.png", normal_map(ripple + 0.18 * grit, 0.88))
+save("sand_detail.png", detail_grey(0.25 * sand_fine + 0.40 * sand_broad + 0.14 * ripple, 0.24))
 
 # Neutral greyscale cloud noise used by the portal surface and water drift (V4).
 save("noise.png", np.clip(0.55 * fbm(1.5, 1) + 0.45 * fbm(1.2, 3), 0.0, 1.0))

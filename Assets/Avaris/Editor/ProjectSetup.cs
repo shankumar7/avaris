@@ -163,7 +163,7 @@ namespace Avaris.Editor
                 Make(Surface.Gold, "#D79A3A", 0.62f, 0.8f),
                 Make(Surface.Glaze, "#1F8C86", 0.72f, 0f, stoneNormal),
                 Make(Surface.Pale, "#E4C8A3", 0.14f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.1f, 1.1f)),
-                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.0f, 1.0f)),
+                Make(Surface.Sand, "#E6B77D", 0.04f, 0f, sandNormal, 0f, sandDetail),
                 Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
                 Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
