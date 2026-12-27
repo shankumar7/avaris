@@ -93,7 +93,7 @@ which removes saved progress; the [release notes](https://github.com/shankumar7/
 | 4 · Beyond the Clouds | planned |
 | 5 · The Forgotten Core | planned |
 
-The Android app has been tried in an emulator and on few phones. An iPhone version is planned but has not been built yet.
+The Android app has been tried in an emulator and on few phones. A version for the Mac has been built and opened on one. An iPhone version is planned but has not been built yet.
 [TASKS.md](TASKS.md) lists what has been tested and what has not, and [BUGS.md](BUGS.md) the known problems.
 
 ## For developers
