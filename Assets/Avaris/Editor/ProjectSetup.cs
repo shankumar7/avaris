@@ -208,6 +208,7 @@ namespace Avaris.Editor
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
             }
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Icon/icon.png") }, IconKind.Any);
         }
 
         [MenuItem("Avaris/Build Android APK")]

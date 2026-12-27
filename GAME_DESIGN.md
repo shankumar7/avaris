@@ -1,6 +1,7 @@
 # AVARIS: The Forgotten Civilization — Game Design Document
 
-First-person 3D puzzle adventure. Landscape, mobile first, fully offline.
+First-person 3D puzzle adventure. Landscape, mobile first, playable offline from start to end.
+The only thing it ever asks of the network is whether there is a new version; that can be switched off and sends nothing about the player.
 No combat, no timers, no ads, no purchases.
 
 ## 1. Pillars
@@ -47,7 +48,7 @@ Collectibles are never needed for the first two endings or for level progression
 
 ## 3. Structure — 5 chapters × 6 levels
 
-**Status: Chapter 1 is written and its rules are tested; it has not run in the real Unity yet. Chapters 2–5 are designed only at the level of this table.**
+**Status: Chapter 1 and levels 2-1 and 2-2 are written and their rules are tested; nothing has run in the real Unity yet. The rest is designed only at the level of this table.**
 
 | # | Level | New idea |
 |---|---|---|
@@ -57,8 +58,8 @@ Collectibles are never needed for the first two endings or for level progression
 | 1-4 | The Granary of Hours | Falling sand as energy: fill, drain, balance |
 | 1-5 | The Buried Colossus | One figure, puzzles in its hands, eyes and heart |
 | 1-6 | Meridian | A solar clock the size of a level |
-| 2-1 | Root and Lintel | Water channels and sluices |
-| 2-2 | The Turning Bridge | Bridges driven by water wheels |
+| 2-1 | Root and Lintel | Order: what is closed first keeps the rest dry |
+| 2-2 | The Turning Bridge | Bridges that turn in pairs and change where one can walk |
 | 2-3 | Still Water | Shapes complete only in reflection |
 | 2-4 | The Quiet Mill | Interlocking gears and flow |
 | 2-5 | Canopy Choir | Patterns in leaves, birds, sound (all with visual equivalents) |
@@ -179,6 +180,19 @@ reasoning before anything is touched. Shortest solutions in moves are given as a
 
 ○ optional; opens a niche with a memory. Every level also hides one artifact. What has been read is kept under **Notes**.
 
+### Chapter 2, The Silent Forest
+
+| Level | Step | Puzzle | Where the clue is | Shortest |
+|---|---|---|---|---|
+| **2-1 Root and Lintel**, morning | 1 | **Fair Forks**: a seed takes the way a fork points to and tips it over; leave the forks as the marks show | Marks beside the forks; two tablets | 8 seeds |
+| | 2 | **The Sluices**: seven gates on one stream that crosses itself; each must be closed while no water stands behind it | The water itself; tablet | 7 |
+| | 3 | **The Root Court**: sixteen trees, each age once in every row and column; stones at the edge count how many trees they see | Two tablets | — |
+| | ○ | **The Narrow Log**: two families pass each other on seven hollows | Tablet | 15 |
+| **2-2 The Turning Bridge**, afternoon | 1 | **Stepping Stones**: one walk over all twenty-seven, from gold to pale | Tablet; exactly one walk fits | 26 |
+| | 2 | **The Deck**: six planks of five squares cover six by five | Tablet | 6 planks |
+| | 3 | **The Turning Bridge**: four bridges, eight islands; each wheel turns two bridges, and only from its own island | A map on every island that shows the lake as it is; two tablets | 9 turns |
+| | ○ | **The Night Crossing**: four walkers, one lamp, fifteen measures of oil | Tablet | 5 crossings |
+
 Story clue in 1-3: one trail of footprints, and all of it leads *out* of the portal.
 In 1-5 nineteen people said no, and each had the player's voice. In 1-6 the needle does not tell the hour but how much is left, and when
 the light arrives the sun climbs to noon and the shadows of the square draw in.
@@ -203,4 +217,5 @@ The hint panel always refers to the first available unsolved puzzle on the main 
 
 ## 8. Accessibility
 Text size, sensitivity, reduced motion (cuts replace camera moves, no head bob, no portal rush), high-contrast markers, captions for meaningful sounds,
-optional tutorial prompts, invert look. Shape carries all puzzle meaning; colour and sound only repeat it.
+optional tutorial prompts, invert look, optional marks on things that can be touched, a screen that stays awake. Pictures of clues
+replace remembering or writing down. Shape carries all puzzle meaning; colour and sound only repeat it.

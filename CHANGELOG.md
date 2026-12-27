@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased
+## 0.2.0, not released
+### Added
+- Level 2-1, *Root and Lintel*, the start of The Silent Forest: seeds that fall through forks, sluices to close in the right order, a court of trees, a narrow log.
+- Level 2-2, *The Turning Bridge*: one walk over all stones, planks to lay as a deck, a lake whose bridges turn in pairs, a night crossing.
+- Two more pieces of music, forest light, water, and planks that can be dragged freely.
+- **Pictures**: photograph a clue in the level and look at it again later.
+- **Updates**: the game can look for a new version, at most once a day or when asked. It can be switched off and sends nothing about the player.
+- *Journey* page with playing time, findings and best times; what is still missing in each level is shown in the level list.
+- A ring on the ground where a tap leads, optional marks on things that can be touched, and a word when no way leads there.
+- Notes button in the level, a setting that keeps the screen awake, and an app icon.
+
+### Fixed
+- A first journey could not be started on a new installation, because the save folder did not exist yet.
+- Solving a puzzle works even when the device is full; Back no longer leaves the end-of-level page.
+- Long texts scroll. Headings no longer cover options at the largest text size, and captions stay readable on bright sand.
+- Nobody can walk off an edge, into deep water or out of the world.
+- Level shapes are released on leaving. The ground of every level takes a third fewer triangles.
+
+## 0.1.0, not released
 ### Added
 - Level 1-2, *The Weighing Hall*: a sliding bolt, great scales to measure with, a ledger to fill in, four hidden seeds.
 - Level 1-3, *The Street of Shadows*: linked lamps, a disc that turns the real sun over three obelisks, a five-family riddle, a knocking game.

@@ -29,7 +29,8 @@ The world is built from code when a level starts (`LevelScene` and one class per
 | Android build | Menu **Avaris → Build Android APK** → `Builds/Avaris.apk` |
 | Same, from a command line | `Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod Avaris.Editor.ProjectSetup.BuildAndroid` |
 | Regenerate textures | `python3 Tools/generate_textures.py` |
-| Regenerate music | `python3 Tools/generate_music.py` (numpy and ffmpeg; about 30 seconds) |
+| Regenerate the icon | `python3 Tools/generate_icon.py` |
+| Regenerate music | `python3 Tools/generate_music.py` (numpy and ffmpeg; about two minutes) |
 
 After the first import, commit the `.meta` files and the assets that the setup menu creates.
 
@@ -48,6 +49,22 @@ Unity Build Automation builds from the `main` branch. Set these once in the brow
 The pre-export method creates the materials, quality levels and settings, which are not in the repository. The scene, the
 scene list and the input setting are, because Unity reads those before the method runs. **Not tried yet**: names in the
 dashboard may differ slightly, and the first build log may ask for a fix.
+
+## Releasing an update
+The game reads one small public file and compares its version with its own. It never downloads or installs anything by itself:
+**Get it** opens the store or download page.
+
+1. Raise `Catalog.Version` and `bundleVersion` in `ProjectSettings.asset` together (a test compares them). The Android version code follows by itself.
+2. Build with the **same signing key as before**. Android refuses an update that is signed with another key, and the only way
+   around that is to uninstall, which deletes the saves. Debug keys differ between machines, so make a permanent key before the first player installs the game.
+3. Publish the build, then change `latest.json`, in this order, so that nobody is sent to a page that has nothing yet.
+
+`latest.json` belongs in a **public** repository, `shankumar7/avaris-updates`, branch `main`, because this repository is private and a phone
+cannot read it. **That repository does not exist yet.** The address is `UpdateNotice.Address` in `Core/Updates.cs`.
+```json
+{ "version": "0.3.0", "notes": "Two new levels.", "android": "https://…", "ios": "https://…" }
+```
+Only `https` addresses of known store and project pages are opened; `UpdateNotice.IsTrusted` lists them.
 
 ## Controls while developing
 Tap or click to walk, touch and take · drag to look, or to turn a mechanism · **WASD** or the on-screen stick (Settings) to walk freely · **Esc** to pause.

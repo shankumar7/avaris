@@ -6,6 +6,7 @@
 | `Art/Fonts/Jost-Variable.ttf` | Google Fonts, The Jost Project Authors | SIL OFL 1.1 — `Jost-OFL.txt` |
 | `Art/Textures/*.png` | Original, made by `Tools/generate_textures.py` | Project |
 | `Art/Music/*.ogg` | Original, made by `Tools/generate_music.py` from sine waves and noise; no samples | Project |
+| `Art/Icon/icon.png` | Original, made by `Tools/generate_icon.py` | Project |
 | Sound effects (`Runtime/Sounds.cs`) | Original, computed when the game runs | Project |
 | Glyphs (`Core/Glyphs.cs`) | Original | Project |
 | All geometry | Original, generated from code | Project |

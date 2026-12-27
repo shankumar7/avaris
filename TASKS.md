@@ -1,22 +1,27 @@
 # Tasks
 
-Status: all six levels of Chapter 1 are written. **No part has run in the real Unity yet.**
+Status: Chapter 1 and the first two levels of Chapter 2 are written. **No part has run in the real Unity yet.**
 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 69 of 69 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches and the long way of the light each have one answer |
-| Code compiled against the Unity 6000.3 programming interface | No errors. The render pipeline package was represented by stand-ins |
-| Levels 1-1 to 1-6 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
+| Rule tests (`dotnet test Tools/CoreTests`) | 111 of 111 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court and the stepping stones each have one answer |
+| Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
+| Levels 1-1 to 1-6, 2-1 and 2-2 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
 | Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
+| Walking freely on the lake of 2-2, in the stand-in: 300 random pushes, and outward from every island in twelve directions | Nobody gets into deep water |
+| Menus, in the stand-in: every page in order, then 47,000 random presses | No errors, no dead ends |
+| Interface pages drawn from the real interface code at three screen widths | Nothing leaves the screen. Letter shapes and exact spacing may differ in Unity |
 | Music files | Same result on every run, equal loudness (-19 LUFS), no jump at the loop point. **Nobody has listened to them** |
 
 ## Not tested yet — all of it needs the real Unity editor or a phone
 - [ ] A cloud build, or opening the project, **Avaris → Set Up Project** and pressing Play
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
-- [ ] Interface: menus, level select, settings, volume sliders, notes, the look of the stick, hints, captions (compiled only)
+- [ ] Interface: its real look, and how it feels under a finger
+- [ ] Pictures of clues (taking, storing and showing a real one)
+- [ ] The look for updates over a real network, and opening the store page
 - [ ] Sound effects and music in the game (compiled only, never heard)
 - [ ] Real touch input and comfort of the controls
 - [ ] Android and iOS builds, frame rate, memory, battery
@@ -30,13 +35,13 @@ Status: all six levels of Chapter 1 are written. **No part has run in the real U
 
 ## Planned, not built
 - [ ] Ultra quality level (now: Low, Medium, High)
-- [ ] Splash screen and app icon
-- [ ] Marks on the ground that show where a tap will lead
+- [ ] Splash screen; separate layers for the Android icon
 - [ ] Simplified distant shapes; baked light
 - [ ] Particles
 
 ## Later
-- [ ] Chapters 2–5 (designed in GAME_DESIGN.md, not built)
-- [ ] Mechanics for them: pressure plates, moving platforms, water, viewpoint alignment, and others
+- [ ] Levels 2-3 to 2-6 and Chapters 3–5 (designed in GAME_DESIGN.md, not built)
+- [ ] Mechanics for them: pressure plates, moving platforms, reflections, viewpoint alignment, and others
 - [ ] The three endings
+- [ ] The public place for `latest.json`, and a permanent signing key (DEVELOPMENT.md, *Releasing an update*)
 - [ ] Before selling: check that the Unity licence in use permits it. The Student plan is meant for learning
