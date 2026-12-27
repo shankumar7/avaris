@@ -23,6 +23,7 @@
 ### Fixed
 - The first press of the Android back button is no longer ignored.
 - A ring that turns no longer answers in the corners of the square around it.
+- The sun no longer shines through the joints of walls.
 - Sliding along a railing with the stick can no longer push the player over an edge.
 - The guard at edges no longer lets go when the player stands exactly on a gap between two planks.
 

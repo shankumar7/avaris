@@ -170,6 +170,8 @@ namespace Avaris
                 var count = Mathf.Max(1, Mathf.RoundToInt(width / blockLength));
                 var cuts = Enumerable.Range(0, count + 1)
                     .Select(i => i == 0 || i == count ? i : i + R(-0.24f, 0.24f)).Select(i => i / count * width - width * 0.5f).ToArray();
+                // A core behind the joints. Without it the sun shines right through them.
+                Block(bottom + Vector3.up * (height * (course + 0.5f)), new Vector3(width - 0.03f, course == courses - 1 ? height - 0.03f : height, depth * 0.6f), 0f);
                 for (var i = 0; i < count; i++)
                     Block(bottom + new Vector3((cuts[i] + cuts[i + 1]) * 0.5f, height * (course + 0.5f), 0f),
                         new Vector3(cuts[i + 1] - cuts[i] - 0.012f, height - 0.012f, depth + R(-0.05f, 0.05f)), R(0.03f, 0.08f));
