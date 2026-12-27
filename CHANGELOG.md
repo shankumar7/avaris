@@ -4,7 +4,10 @@
 ### Added
 - Level 2-1, *Root and Lintel*, the start of The Silent Forest: seeds that fall through forks, sluices to close in the right order, a court of trees, a narrow log.
 - Level 2-2, *The Turning Bridge*: one walk over all stones, planks to lay as a deck, a lake whose bridges turn in pairs, a night crossing.
-- Two more pieces of music, forest light, water, and planks that can be dragged freely.
+- Level 2-3, *Still Water*: half figures that the water completes, five knots on a mirrored table, someone who walks when you walk, lamps that hang only in the reflection.
+- Level 2-4, *The Quiet Mill*: a stream to share out over ten weirs, a train of wheels to hang, a cart that follows a drum of pegs, a long count.
+- Still water with real reflections, built as mirrored shapes below the surface, so that it stays cheap on a phone.
+- Four more pieces of music, forest light, water, and planks that can be dragged freely.
 - **Pictures**: photograph a clue in the level and look at it again later.
 - **Updates**: the game can look for a new version, at most once a day or when asked. It can be switched off and sends nothing about the player.
 - *Journey* page with playing time, findings and best times; what is still missing in each level is shown in the level list.

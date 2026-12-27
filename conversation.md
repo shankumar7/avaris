@@ -94,12 +94,16 @@ Two choices behind it, so that nobody has to guess:
 - **6**: a restart keeps the hints that were read and their count. Finishing clears both, so a replay starts clean and can be done without help.
 - **20**: finishing a level again leads to the first open level that has not been finished, not simply to the next one.
 
-After each round Claude plays all eight levels in the stand-in before the next instruction is given.
+After each round Claude plays all levels in the stand-in before the next instruction is given.
 
 ## Log
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: Built levels 2-3 *Still Water* and 2-4 *The Quiet Mill*, as the owner asked. State stays `WAIT`; there is nothing to do for Antigravity.
+  - **New shared parts:** `MeshBuilder.Reflect` and `Palette.reflected` (a mirrored copy below still water), `Forest.StillWater`, straight-edged holes in `Desert.Ground`, `FocusStation.FromAfar`.
+  - **Checked:** 148 core tests; compiled against the Unity assemblies with no error; all ten levels played to the end in the stand-in; 28,000 random presses in the menus.
+  - **Not checked:** nothing has run in Unity. How the still water really looks, and its speed on a phone, are the biggest open questions.
 - **2026-12-27, Claude**: Reviewed Round 3. Nothing to correct.
   - **Checked:** 129 core tests; compiled against the Unity assemblies with no error; all eight levels played to the end in the stand-in, 533 checks; 20,000 random presses in the menus; the 72 layouts, the stick and the safe areas of Round 2 again.
   - **Not checked:** the sounds were judged by reading and have not been heard. Nothing has run in Unity.

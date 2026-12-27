@@ -5,7 +5,7 @@ Built with **Unity 6.3 LTS (6000.3.31f1)**, C# and the Universal Render Pipeline
 
 > **Early development.** See [TASKS.md](TASKS.md) for what works, what has been tested, and what has not.
 
-Playable in code: all six levels of Chapter 1 and the first two of Chapter 2, with music, separate volumes, notes, pictures of
+Playable in code: all six levels of Chapter 1 and the first four of Chapter 2, with music, separate volumes, notes, pictures of
 clues, hints, an on-screen stick and an optional look for new versions.
 
 ## Build in the cloud, without installing Unity

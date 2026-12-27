@@ -1,16 +1,17 @@
 # Tasks
 
-Status: Chapter 1 and the first two levels of Chapter 2 are written. **No part has run in the real Unity yet.**
+Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part has run in the real Unity yet.**
 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 111 of 111 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court and the stepping stones each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 148 of 148 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels and the drum each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
-| Levels 1-1 to 1-6, 2-1 and 2-2 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
+| Levels 1-1 to 1-6 and 2-1 to 2-4 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
 | Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
 | Walking freely on the lake of 2-2, in the stand-in: 300 random pushes, and outward from every island in twelve directions | Nobody gets into deep water |
+| The same around the lake of 2-3 (200 pushes) and the race of 2-4 (240) | Nobody gets into the water |
 | Menus, in the stand-in: every page in order, then 47,000 random presses | No errors, no dead ends |
 | Interface pages drawn from the real interface code at three screen widths | Nothing leaves the screen. Letter shapes and exact spacing may differ in Unity |
 | Music files | Same result on every run, equal loudness (-19 LUFS), no jump at the loop point. **Nobody has listened to them** |
@@ -31,6 +32,7 @@ Status: Chapter 1 and the first two levels of Chapter 2 are written. **No part h
 - [ ] V3: contact shadows (no flicker against ground) and grounded pylons/glyphs, portals, tablets, artifacts and reset marks (findings 15, 29)
 - [ ] V4: layered portal motion, rim pulse and swell on lighting; water drift and shoreline edge (check `noise.png` scrolling and shore depth)
 - [ ] V5: desert sand, forest motes/leaves, and beam dust particles (caps: 0 Low, ≤25 Medium, ≤60 High; reduced motion)
+- [ ] Still water in 2-3: the clear sheet over the mirrored shapes, their own `… reflected.mat` materials without shadows, and the frame rate (112,000 triangles; most levels have 82,000)
 - [ ] V6: main menu framing at 4:3, 16:9 and 20:9 and gentle raking light drift
 
 ## Next, once Unity runs
@@ -46,7 +48,7 @@ Status: Chapter 1 and the first two levels of Chapter 2 are written. **No part h
 - [ ] Particles
 
 ## Later
-- [ ] Levels 2-3 to 2-6 and Chapters 3–5 (designed in GAME_DESIGN.md, not built)
+- [ ] Levels 2-5 and 2-6 and Chapters 3–5 (designed in GAME_DESIGN.md, not built)
 - [ ] Mechanics for them: pressure plates, moving platforms, reflections, viewpoint alignment, and others
 - [ ] The three endings
 - [ ] The public place for `latest.json`, and a permanent signing key (DEVELOPMENT.md, *Releasing an update*)

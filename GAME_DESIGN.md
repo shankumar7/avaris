@@ -48,7 +48,7 @@ Collectibles are never needed for the first two endings or for level progression
 
 ## 3. Structure — 5 chapters × 6 levels
 
-**Status: Chapter 1 and levels 2-1 and 2-2 are written and their rules are tested; nothing has run in the real Unity yet. The rest is designed only at the level of this table.**
+**Status: Chapter 1 and levels 2-1 to 2-4 are written and their rules are tested; nothing has run in the real Unity yet. The rest is designed only at the level of this table.**
 
 | # | Level | New idea |
 |---|---|---|
@@ -192,6 +192,14 @@ reasoning before anything is touched. Shortest solutions in moves are given as a
 | | 2 | **The Deck**: six planks of five squares cover six by five | Tablet | 6 planks |
 | | 3 | **The Turning Bridge**: four bridges, eight islands; each wheel turns two bridges, and only from its own island | A map on every island that shows the lake as it is; two tablets | 9 turns |
 | | ○ | **The Night Crossing**: four walkers, one lamp, fifteen measures of oil | Tablet | 5 crossings |
+| **2-3 Still Water**, late afternoon | 1 | **Half Figures**: turn four stones and sink them, until each shows a whole figure together with its reflection | The four figures on the wall behind; tablet; exactly one arrangement fits | 4 stones |
+| | 2 | **Five Knots**: five knots each carry four places round; the lower half of the table has to mirror the upper | Tablet | 7 turns |
+| | 3 | **The Other Walker**: a figure mirrors every step on its own field of stones; meet it at the line. Gaps in its field hold it back | The figure; a map stone; tablet | 18 steps |
+| | ○ | **Four Lamps**: they hang only in the reflection, where the ruined hall is still whole | The water itself; tablet | 4 |
+| **2-4 The Quiet Mill**, around noon | 1 | **Shares of the Stream**: ten weirs send sixteen measures left, right or half each way, into five troughs | Marks on the troughs, lights that count the water; tablet; exactly one setting fits | — |
+| | 2 | **Idle Wheels**: hang at most seven wheels, so that three gold ones turn the way their arrows show and nothing jams | Arrows; tablet; exactly one train fits | 7 wheels |
+| | 3 | **The Drum**: five pegs repeat until the cart is home or walks in a circle | The cart; tablet; exactly one drum fits | 5 pegs |
+| | ○ | **The Long Count**: wheels of five, six and seven teeth on one crank, one of which can be lifted out | Tablet | 10 |
 
 Story clue in 1-3: one trail of footprints, and all of it leads *out* of the portal.
 In 1-5 nineteen people said no, and each had the player's voice. In 1-6 the needle does not tell the hour but how much is left, and when
