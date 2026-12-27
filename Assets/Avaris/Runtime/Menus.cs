@@ -307,14 +307,30 @@ namespace Avaris
         }
     }
 
-    /// <summary>Drifts slowly around the temple behind the main menu.</summary>
+    /// <summary>Drifts slowly around the temple behind the main menu, framed cleanly beside the card across aspect ratios.</summary>
     public sealed class MenuCamera : MonoBehaviour
     {
+        const float ReferenceCardWidth = 620f;
+        const float ReferenceHeight = 720f;
+        const float OrbitRadius = 44f;
+        const float BaseAngleDegrees = -24f;
+        const float SweepDegrees = 16f;
+        const float SweepSpeed = 0.035f;
+        const float LightDriftSpeed = 0.04f;
+        const float LightYawSwing = 12f;
+        const float LightPitchSwing = 4f;
+        static readonly Color WarmSun = new Color(1.0f, 0.87f, 0.68f);
+        static readonly Color LateSun = new Color(1.0f, 0.77f, 0.56f);
+
+        Camera eyes;
         Transform view;
+        Light sun;
+        float baseSunYaw;
+        float baseSunPitch;
 
         void Awake()
         {
-            var eyes = new GameObject("Menu camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            eyes = new GameObject("Menu camera") { tag = "MainCamera" }.AddComponent<Camera>();
             eyes.transform.SetParent(transform, false);
             eyes.farClipPlane = 900f;
             eyes.fieldOfView = 48f;
@@ -322,14 +338,35 @@ namespace Avaris
             eyes.gameObject.AddComponent<AudioListener>();
             Sounds.StartWind(eyes.gameObject);
             view = eyes.transform;
+            sun = RenderSettings.sun;
+            if (sun != null)
+            {
+                baseSunPitch = sun.transform.eulerAngles.x;
+                baseSunYaw = sun.transform.eulerAngles.y;
+            }
         }
 
         void Update()
         {
+            var aspect = Screen.height > 0 ? Mathf.Max(0.8f, Screen.width / (float)Screen.height) : 16f / 9f;
+            var cardRight = Mathf.Clamp(ReferenceCardWidth / (ReferenceHeight * aspect), 0.25f, 0.7f);
+            var openMiddle = (1f + cardRight) * 0.5f;
+            var fov = aspect < 1.5f ? 58f : aspect < 2f ? 48f : 44f;
+            eyes.fieldOfView = fov;
+            var tanHalfHorizontal = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * aspect;
+            var shiftX = -(openMiddle - 0.5f) * 2f * OrbitRadius * tanHalfHorizontal * 0.90f;
+
             var time = Preferences.ReducedMotion ? 0f : Time.time;
-            var angle = (-24f + Mathf.Sin(time * 0.035f) * 16f) * Mathf.Deg2Rad;
-            view.position = new Vector3(Mathf.Sin(angle) * 44f, 5.5f + Mathf.Sin(time * 0.05f), 10f - Mathf.Cos(angle) * 44f);
-            view.LookAt(new Vector3(-7f, 6f, 12f)); // Leaves room for the panel on the left.
+            var angle = (BaseAngleDegrees + Mathf.Sin(time * SweepSpeed) * SweepDegrees) * Mathf.Deg2Rad;
+            view.position = new Vector3(Mathf.Sin(angle) * OrbitRadius, 5.5f + Mathf.Sin(time * 0.05f), 10f - Mathf.Cos(angle) * OrbitRadius);
+            view.LookAt(new Vector3(shiftX, 5.6f, 13f));
+
+            if (sun != null && !Preferences.ReducedMotion)
+            {
+                var wave = Mathf.Sin(time * LightDriftSpeed);
+                sun.transform.rotation = Quaternion.Euler(baseSunPitch + wave * LightPitchSwing, baseSunYaw + wave * LightYawSwing, 0f);
+                sun.color = Color.Lerp(WarmSun, LateSun, wave * 0.5f + 0.5f);
+            }
         }
     }
 }
