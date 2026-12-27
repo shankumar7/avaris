@@ -17,6 +17,11 @@
 - Long texts scroll. Headings no longer cover options at the largest text size, and captions stay readable on bright sand.
 - Nobody can walk off an edge, into deep water or out of the world.
 - Level shapes are released on leaving. The ground of every level takes a third fewer triangles.
+- Solved portal-gate stations and their part colliders are retired together in 1-1, 1-4 and 1-5, so the lit portal can always be tapped.
+- Resetting the bridges in 2-2 mid-turn reopens the four posts when *The Deck* is solved and finishes any remaining wheel turn.
+- A save with an overflowing version number is treated as damaged, so backup recovery and the latest-slot lookup keep working.
+- Replaying and finishing an earlier level continues to the first open unfinished level (or the next playable one), and the *Go on* button names the level it opens.
+- Scrolling panel text is re-measured at its real narrower width to clear the scrollbar, so the last lines are not clipped.
 
 ## 0.1.0, not released
 ### Added

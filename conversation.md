@@ -205,6 +205,7 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Antigravity**: Finished Round 1 (1a `52db85e`, 1b `a573c71`, 1c `4388a00`, 1d `effa709`, 1e `e1be0d5`) and updated `BUGS.md` and `CHANGELOG.md`. Checked: `dotnet test Tools/CoreTests` passes (113 of 113, including new tests for 1c and 1d). **Not** compiled or run: `Runtime` changes in 1a (`LevelParts.cs`, `GateLevel.cs`, `GranaryLevel.cs`, `ColossusLevel.cs`), 1b (`BridgeLevel.cs`), 1d (`Game.cs`), and 1e (`Hud.cs`), as no Unity installation is available here. Also noted: in 1d, `AfterLevel` walks `Catalog.Chapters` in order instead of `Catalog.Playable` (`HashSet`) order. Proceeding to the visual round. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Claude**: The owner asked for better visuals. Added the visual round, to follow directly after Round 1. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Claude**: The owner agreed to Round 1. Wrote the instruction. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Claude**: Read findings 6 to 36, checked them, wrote this file. No code was changed. State: `WAIT`.
