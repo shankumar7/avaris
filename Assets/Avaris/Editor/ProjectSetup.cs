@@ -94,9 +94,12 @@ namespace Avaris.Editor
 
             var stoneNormal = Texture("stone_normal", true);
             var sandNormal = Texture("sand_normal", true);
+            var stoneDetail = Texture("stone_detail");
+            var sandDetail = Texture("sand_detail");
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
-            Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f)
+            Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
+                Texture2D detail = null, Vector2? detailTiling = null)
             {
                 var material = LoadOrCreate($"{Root}/Art/Materials/{surface}.mat", () => new Material(lit));
                 ColorUtility.TryParseHtmlString(color, out var parsed);
@@ -108,6 +111,18 @@ namespace Avaris.Editor
                 {
                     material.SetTexture("_BumpMap", normal);
                     material.EnableKeyword("_NORMALMAP");
+                }
+                if (detail != null)
+                {
+                    material.SetTexture("_DetailAlbedoMap", detail);
+                    material.SetTextureScale("_DetailAlbedoMap", detailTiling ?? Vector2.one);
+                    material.SetFloat("_DetailAlbedoMapScale", 1f);
+                    material.EnableKeyword("_DETAIL_MULX2");
+                }
+                else
+                {
+                    material.SetTexture("_DetailAlbedoMap", null);
+                    material.DisableKeyword("_DETAIL_MULX2");
                 }
                 if (glow > 0f)
                 {
@@ -124,17 +139,17 @@ namespace Avaris.Editor
             // In the order of the Surface enum.
             palette.surfaces = new[]
             {
-                Make(Surface.Stone, "#C8925C", 0.08f, 0f, stoneNormal),
-                Make(Surface.Dark, "#4A382C", 0.25f, 0f, stoneNormal),
+                Make(Surface.Stone, "#C8925C", 0.08f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.2f, 1.2f)),
+                Make(Surface.Dark, "#4A382C", 0.25f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.4f, 1.4f)),
                 Make(Surface.Gold, "#D79A3A", 0.62f, 0.8f),
                 Make(Surface.Glaze, "#1F8C86", 0.72f, 0f, stoneNormal),
-                Make(Surface.Pale, "#E0BE93", 0.1f, 0f, stoneNormal),
-                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal),
+                Make(Surface.Pale, "#E0BE93", 0.1f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.1f, 1.1f)),
+                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.0f, 1.0f)),
                 Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
                 Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
-                Make(Surface.Moss, "#5B7432", 0.06f, 0f, sandNormal),
-                Make(Surface.Bark, "#5E4632", 0.1f, 0f, stoneNormal),
+                Make(Surface.Moss, "#5B7432", 0.06f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.5f, 1.5f)),
+                Make(Surface.Bark, "#5E4632", 0.1f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(2.0f, 0.7f)),
                 Make(Surface.Leaf, "#3F6B34", 0.12f),
                 Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
             };

@@ -36,13 +36,17 @@ def save(name, img):
 
 OUT.mkdir(parents=True, exist_ok=True)
 
-# Sandstone. R fine grain, G soft blotches, B sediment bands with pits cut into them.
+def detail_grey(signal, contrast):
+    """Neutral grey detail map centred at 0.5 for URP/Lit _DetailAlbedoMap."""
+    return np.clip(0.5 + (signal - signal.mean()) * contrast, 0.0, 1.0)
+
+# Sandstone. Fine grain, soft blotches, sediment bands with pits cut into them.
 grain = fbm(0.55, 20)
 blotch = fbm(1.6, 1, 40)
 strata = fbm(1.1, 2, 90, stretch=(5.0, 1.0))
 pits = np.clip((fbm(0.9, 14, 90) - 0.76) * 5, 0, 1)
 bands = np.clip(strata * (1 - 0.7 * pits), 0, 1)
-save("stone_detail.png", np.dstack([grain, blotch, bands]))
+save("stone_detail.png", detail_grey(0.25 * grain + 0.45 * blotch + 0.30 * bands, 0.22))
 save("stone_normal.png", normal_map(0.35 * grain + 0.5 * blotch + 0.9 * strata - 1.1 * pits, 2.6))
 
 # Sand. Wind ripples that fork and wander, plus grain.
@@ -51,9 +55,11 @@ warp = fbm(2.0, 1, 12) - 0.5
 warp2 = fbm(1.8, 1, 16) - 0.5
 phase = 2 * np.pi * (11 * y + 1.1 * warp * 2.2) + 2.6 * np.sin(2 * np.pi * (x + warp2 * 0.8))
 ripple = (0.5 + 0.5 * np.sin(phase + 0.45 * np.sin(phase))) * (0.45 + 0.55 * fbm(1.7, 1, 10))
+sand_fine = fbm(0.35, 30)
+sand_broad = fbm(1.7, 1, 40)
 save("sand_normal.png", normal_map(ripple * 1.0 + 0.1 * fbm(0.4, 30), 3.4))
-save("sand_detail.png", np.dstack([fbm(0.35, 30), fbm(1.7, 1, 40), ripple]))
+save("sand_detail.png", detail_grey(0.20 * sand_fine + 0.45 * sand_broad + 0.35 * ripple, 0.20))
 
-# General purpose noise for clouds, dust, light and the portal.
+# Noise texture used by the portal surface and water drift (V4).
 save("noise.png", np.dstack([fbm(1.5, 1), fbm(1.2, 3), fbm(1.9, 1, 60, stretch=(3.0, 1.0))]))
 print("textures written to", OUT)
