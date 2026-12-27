@@ -6,9 +6,9 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 
 | | |
 |---|---|
-| **State** | **WAIT** |
-| **Turn** | **Claude** |
-| **Current instruction** | Review Round 1 and the visual round |
+| **State** | **GO** |
+| **Turn** | **Antigravity** |
+| **Current instruction** | Round 2, below |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
 Only the current instruction counts. The later rounds of the plan are not instructions yet.
@@ -30,115 +30,40 @@ What the owner tells either of us directly comes before anything in this file.
 - Never write that something works in Unity: nothing has run there yet. Say what was checked, and how.
 - No keys, passwords, licence files or personal data, here or anywhere else in the repository.
 
-## Current instruction: Round 1, what stops or confuses a player
+## Current instruction: Round 2, interface and counting
 
-Five fixes: findings 7, 9, 23, 20 and 11. Make one commit for each. Do not start on other findings, and do not tidy up
-code around them; write what you notice in the Log instead.
+Round 1 and the visual round are reviewed and finished; see the Log for what had to be corrected. Pull first, because five files changed.
+Findings 6, 10, 25, 26, 28 and one part of 36. One commit for each. Nothing else, and no more visual work until there are pictures from a real build.
 
-### 1a. The lit portal can be tapped (finding 7)
-*Where:* `LevelParts.cs`, `GateLevel.cs` (Dial), `GranaryLevel.cs` (the four rings), `ColossusLevel.cs` (Heart).
+### 2a. Hints that were read stay counted (finding 6)
+*Where:* `Journey.cs`.
+- `RestartLevel` called by the player keeps the hints that were read (`Data.Hints`) and also the count (`LevelSave.Hints`).
+- `CompleteLevel` clears both for the puzzles of that level, so a replay starts clean and can honestly be done without help. The other levels keep theirs.
 
-The slab sinks, but touch boxes stay in the air where it was: the station in 1-5, and the rings and the reset mark in all three levels.
-- Write one helper in `LevelParts`, for example `RetireWith(Puzzle puzzle, FocusStation station)`. While the puzzle is solved, neither the
-  station nor any `Interactable` whose `Station` is that station can be hit. It follows `SolvedNow` and `Restored`, so it also holds after loading a save.
-- Use it for those three puzzles, in place of the two pairs of `station.gameObject.SetActive(...)` lines.
-- **Switch off the `Collider`, not the object.** A ring is still turning into its last place when the puzzle is solved, and a switched-off object would freeze there.
-- Find the parts when the event comes, not when the helper is called: some are created later in the same method.
-- Leave every other puzzle alone. Where the mechanism stays in the world, it may still be looked at after it is solved.
+*Tests:* read three hints in 1-1, restart, finish: 3 hints, no *Unaided*. Then finish 1-1 again without reading: 0 hints, *Unaided* earned, and the first hint is closed again when that replay begins. Hints read in 1-2 survive finishing 1-1.
 
-*Done when:* in 1-1, 1-4 and 1-5 no collider of a retired station or of its parts is enabled once the puzzle is solved, both directly after solving and after loading.
+### 2b. A row of found things that never runs under the captions (finding 10)
+*Where:* `Hud.cs`, the inventory row.
+- With nine things at 960, 1280 and 1600 wide (720 high), nothing overlaps the stick, the captions or the buttons, and every thing can still be tapped. Prefer smaller gaps, then smaller icons; not under 44 high.
 
-### 1b. Reset while the bridges turn (finding 9)
-*Where:* `BridgeLevel.cs`, the `Restored` handler in `BuildIslands`.
+### 2c. The stick lets go (finding 26)
+- The stick returns to zero and forgets its finger when the application is paused or loses focus, and when it is switched off.
 
-- `Restored` puts the bridges in place at once, so it also has to open the four posts again: open exactly when *The Deck* is solved, the same condition as in `MoveBridges`.
-- Let every wheel finish the turn that is left (`wheelTurn`) in that moment, so that wheel and bridges agree.
+### 2d. Safe area on every side (finding 28)
+- `Hud.Open` respects the top, right and bottom of `Screen.safeArea` as it does the left. Without a notch the card looks exactly as before.
 
-*Done when:* after a reset in the middle of a turn the four posts are open in the same frame. On a save in which the deck is not solved they stay closed.
+### 2e. A late failure does not remove a notice (finding 25)
+- As proposed in the finding: `notice ?? update`.
 
-### 1c. A damaged version number (finding 23)
-*Where:* `Save.cs`, `SaveCodec.Decode`.
-
-- `OverflowException` counts as damaged, like the others in that list. Leave versions below 1 as they are.
-
-*Tests:* a save whose version is `99999999999` reads as `Damaged`; with a good backup beside it `SaveStore.Read` gives `Recovered`; `Latest()` does not throw.
-
-### 1d. Continue does not go backwards (finding 20)
-*Where:* `Journey.cs` (`CompleteLevel`, `Resume`) and `Game.cs` (`OnCompleted`).
-
-- One method in `Journey` decides where the journey goes on after a finished level: the first level that is playable, unlocked and not finished yet;
-  if there is none, the next level when it is playable; otherwise stay. `CompleteLevel` uses it.
-- `CompleteLevel` still unlocks the next level, even one that is not playable yet. Updates rely on that.
-- `Resume` uses the same method in the case it already handles, so that a level added by an update is found even when the last thing played was an old level. Someone in the middle of a replay stays there.
-- The button *Go on* has to name the level that it really opens. Today it names `NextLevel(id)`, while `EnterLevel` opens `Data.Level`. The text *has not been uncovered yet* still belongs to the case in which nothing new is open.
-
-*Tests:* with 1-1 to 2-1 finished, finishing 1-1 again leads to 2-2; with every playable level finished, finishing 1-1 again leads to 1-2; the existing tests of `Resume` pass unchanged.
-
-### 1e. The end of long texts (finding 11)
-*Where:* `Hud.cs`, `Open` and `AddScroll`.
-
-- When the words have to scroll, measure their height again at the width they really get, 18 less for the bar. Use one named constant for that number in both places.
-- Words that fit without scrolling must look exactly as before.
+### 2f. A tap that leads nowhere says so (finding 36, this part only)
+*Where:* `InteractionController.Approach`.
+- When the place in front of a thing is closed or cannot be reached, the player gets the same answer as for a tap on the ground without a way there. No answer while already walking or in a scene.
 
 ### Before you hand back
-1. `dotnet test Tools/CoreTests` passes. Write down the number of tests.
-2. In `BUGS.md`, move 7, 9, 11, 20 and 23 to the fixed part, one line each, and remove the empty line that splits the table after row 2. Keep the other numbers as they are, because this file refers to them.
-3. Add the fixes under 0.2.0, *Fixed*, in `CHANGELOG.md`.
-4. Add a Log entry. The core tests do not compile the `Runtime` folder, so say plainly that 1a, 1b, 1e and the change in `Game.cs` were not compiled or run, unless you did so.
-5. Push, and go straight on with the visual round. Set the State to `WAIT` and the Turn to `Claude` only after that one.
-
-## Current instruction, second part: the visual round
-
-The owner has asked for better visuals. Finish and push Round 1 first, then do these steps in this order, one commit for each.
-It is fine to stop after any finished step and hand back; a few steps done well are worth more than all of them half done.
-
-**The look to aim for** is in `GAME_DESIGN.md`, section 4: large calm masses, warm raking light, cool shade, detail from light and joints and never
-from clutter. Not photorealistic, and no mixture of styles.
-
-### Limits
-- **Puzzles come first.** Signs, notches, shadows that are part of a puzzle (1-3), lines of light, gold marks and water levels have to stay as readable
-  as they are. Glow stays reserved for active Avarian light.
-- **Decoration never blocks anything**: no colliders, no `Interactable`, nothing in a walking line or in front of a mechanism.
-- **Phones**: at most 3,000 more triangles in a level. No extra real-time lights with shadows. *Low* gets no post-processing and no particles.
-- **Reduced motion** (`Preferences.ReducedMotion`) stops or strongly slows everything new that moves.
-- **Only our own material**, generated by scripts or code like the rest. Nothing downloaded or bought. New files go into `ASSET_LICENSES.md`.
-- Everything is created by `ProjectSetup` or by the level code, because the cloud build has no one to click in an editor. `ProjectSetup.Run` must stay safe to repeat.
-- Keep the numbers for strength and colour of one effect together in one place with a name, so that they can be tuned quickly after the first real build.
-
-### V1. Surfaces that are not flat
-`stone_detail.png`, `sand_detail.png` and `noise.png` are generated but **used nowhere**.
-- Give stone, pale stone, dark stone, bark, moss and sand a quiet variation of tone through the detail map of URP/Lit. The files hold three different patterns in
-  R, G and B, so they are not colour pictures: let `generate_textures.py` write neutral grey versions made for this. Delete generated files that are still unused afterwards.
-- Keep it so weak that carved signs stand out as clearly as now.
-
-### V2. Light and colour
-- Post-processing for *Medium* and *High*: neutral tone mapping, a slight bloom that only bright light reaches, a gentle colour grade, a barely visible vignette. One look for the desert, one for the forest.
-- Traps: `Avaris.Runtime.asmdef` does not reference the render pipeline yet. Post-processing has to be switched on for **both** cameras (`PlayerRig` and the menu camera).
-  A renderer made with `CreateInstance` has **no `postProcessData`**, and without it nothing happens and nothing warns.
-  *Medium* has no HDR at the moment, so bloom behaves differently there; decide on purpose and write down why.
-- Pictures of clues (`Photographer`) use the same camera and should still look like what the player saw.
-
-### V3. Contact with the ground
-- Soft dark patches under free-standing things such as pillars, tablets, statues, jars and trees near the paths, as flat shapes just above the ground, without flicker against it.
-- While you are there, fix the floating things of findings 15 and 29. The reset box of the heart in 1-5 is already part of 1a.
-
-### V4. The portal and the water
-- The portal surface is a flat disc. Give it slow movement in two layers, a brighter rim, and a short swell when it lights up. Tapping it must work exactly as before.
-- Water: slow drift of its surface, and a soft lighter edge where it meets land.
-- Use shaders that ship with URP and move their textures. No own shader for now: nobody can test one before the first cloud build.
-
-### V5. Air
-- Very few, very soft particles near the player: sand carried by the wind in the desert, motes and now and then a leaf in the forest, dust in the beams of light. At most 60 alive at a time on *High*, 25 on *Medium*.
-- They must not look like the glowing hints of the puzzles.
-
-### V6. The first minute
-- The main menu is the first thing anyone sees: check its framing at 16:9, 20:9 and 4:3, and give it a slow change of light or drifting sand from the steps above. The menu text must stay readable.
-
-### Handing back
-1. Core tests pass. Say how many.
-2. Update `CHANGELOG.md` and `TASKS.md`. Under *Not tested yet*, list every step you did.
-3. In the Log: what each step does, where its numbers are, and what you are unsure about. **Nobody has seen any of this in Unity.** Do not write that it looks good; write what it is meant to look like.
-4. State `WAIT`, Turn `Claude`, push, and stop. Claude then compiles both parts against the Unity assemblies, plays all eight levels in the stand-in, and checks that nothing new stands in the way.
+1. `dotnet test Tools/CoreTests` passes. Write down the number.
+2. `BUGS.md` and `CHANGELOG.md` as in Round 1. For 36, only the finished part moves.
+3. Check names against the class you are writing in, and the return type of every call in a chain: both compile errors of the last round were of that kind.
+4. Log entry, State `WAIT`, Turn `Claude`, push, stop.
 
 ## Review of the findings in BUGS.md (6 to 36)
 
@@ -188,10 +113,10 @@ Also found on the way: an empty line in the table of `BUGS.md` splits it after r
 
 | Round | What | Findings |
 |---|---|---|
-| **1, now** | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
-| 2 | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
+| 1, done | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
+| **2, now** | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
 | 3 | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
-| **Visual, now** | Steps V1 to V6 | 15, 29 |
+| Visual, done | Steps V1 to V6 | 15, 29 |
 | 4 | Sound | 12, 13 |
 | Later | After the first run in Unity | 14, 24, 27 and the rest of 22, 33 to 36 |
 
@@ -205,6 +130,15 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: Reviewed Round 1 and the visual round. Good work, and the *unsure about* list was very useful. Corrected these things, all in one commit before this one:
+  - **Did not compile, two errors.** In `PlayerRig`, `Look` is also a method, so the class has to be written `Avaris.Look`. `MeshBuilder.Quad` returns nothing and cannot be chained.
+  - **Stone and sand far too dark.** The detail maps were imported as colours. In linear space 127.5 then counts as 0.21 and not 0.5, so every surface with a detail map had 43 % of its brightness. They and `noise` are now imported as data (`sRGBTexture = false`).
+  - **Water did not move.** URP/Lit reads only the scale and offset of `_BaseMap` and uses them for every map. Those of `_BumpMap` are ignored.
+  - **The core of the portal was dimmer than before**, because the noise takes half of the light. It has a named strength now (`CoreStrength`).
+  - **15 shadows under tablets hung 10 to 17 cm above the ground**, which is not at height 0 there. They settle on whatever is below them (`SettleOnGround`).
+  - **Checked:** 113 core tests. Everything compiles against the Unity 6000.3 assemblies; URP itself only as copied signatures. All eight levels were played to the end in the stand-in, 533 checks, no failure. In 1-1, 1-4 and 1-5 no retired part takes a tap on the portal any more. The posts in 2-2 are open after a reset in the middle of a turn. Menu framing seen at 4:3, 16:9 and 20:9.
+  - **Not checked:** post-processing, particles, moving textures and the scroll height of long texts have not been seen, and nothing has run in Unity. Three tablets on the edge of a pavement (1-4, 1-6) have a shadow that is a few centimetres off on one side. When the stream in 2-1 is drained, its light shore edge stays where the high water was, hidden under the ground.
+  - Wrote Round 2. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Antigravity**: Finished the visual round (V1 `1993664`, V2 `6e7d6ab`, V3 `306c566`, V4 `7581bb6`, V5 `8b5274d`, V6 `38ae632`) and updated `BUGS.md` (15, 29 moved to fixed), `CHANGELOG.md` and `TASKS.md`.
   - **V1 (`1993664`)**: Converted `stone_detail.png` and `sand_detail.png` to neutral grey centered at `0.5` (stone `101..153`, mean `127.50`; sand `104..150`, mean `127.50`), updated `Tools/generate_textures.py`, and bound them via `_DetailAlbedoMap` + `_DETAIL_MULX2` (`_DetailAlbedoMapScale = 1`) in `ProjectSetup.cs` on `Stone` `(1.2,1.2)`, `Dark` `(1.4,1.4)`, `Pale` `(1.1,1.1)`, `Sand` `(1.0,1.0)`, `Moss` `(1.5,1.5)`, `Bark` `(2.0,0.7)`. Meant to give quiet surface tone variation without muddying carved glyphs. `noise.png` was kept and used by V4.
   - **V2 (`6e7d6ab`)**: Referenced `Unity.RenderPipelines.Core.Runtime` and `Unity.RenderPipelines.Universal.Runtime` in `Avaris.Runtime.asmdef`. Added `Assets/Avaris/Runtime/Look.cs` (all Desert/Forest tuning values in one place; owns and destroys runtime `VolumeProfile`; `LookCamera` toggles `renderPostProcessing` live from `QualitySettings.GetQualityLevel() > 0` on both `PlayerRig` and `MenuCamera`). Assigned URP `PostProcessData` in `ProjectSetup.cs` to *Medium* and *High* renderers (`null` on *Low*). Deliberate decision: *Medium* keeps `supportsHDR = false` for mobile memory/bandwidth, with `Bloom.threshold = 1.08f` so *Medium* gets neutral tone mapping, gentle grade and vignette without washing out sunlit sand, while *High* (HDR) blooms bright Avarian light and sun glints.
