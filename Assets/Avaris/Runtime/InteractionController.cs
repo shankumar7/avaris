@@ -317,7 +317,7 @@ namespace Avaris
             return best ?? Graph.Nearest(from.ToCore());
         }
 
-        void WalkTo(Waypoint goal, Vector3? face, Action then = null)
+        public void WalkTo(Waypoint goal, Vector3? face, Action then = null)
         {
             var points = Graph.Route(NearestInSight(), goal).Select(p => p.Position.ToUnity()).ToList();
             if (points.Count == 0)

@@ -10,6 +10,8 @@ namespace Avaris
     public static class Sounds
     {
         const int Rate = 44100;
+        /// <summary>A sound has just been started.</summary>
+        public static event Action<AudioSource> Played;
         static readonly Dictionary<Sound, AudioClip> Clips = new Dictionary<Sound, AudioClip>();
         /// <summary>The five notes of the singing stones, as pitch ratios.</summary>
         static AudioClip wind;
@@ -95,6 +97,7 @@ namespace Avaris
         static void Run(AudioSource source)
         {
             source.Play();
+            Played?.Invoke(source);
             UnityEngine.Object.Destroy(source.gameObject, source.clip.length / source.pitch + 0.1f);
         }
 

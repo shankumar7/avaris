@@ -1,0 +1,65 @@
+# Films shots of the game with a finished Windows build, on a machine without a graphics card.
+# Started by hand only. See Tools/Film/README.md.
+name: Film
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        description: The share id of a Unity Build Automation build of "Avaris Film" (never printed)
+        required: true
+      clips:
+        description: Names of the files in Tools/Film/clips, as a JSON list of groups; each group gets its own machine
+        required: true
+        default: '["gate_far pillar"]'
+      size:
+        default: 1920x1080
+      every:
+        description: Keeps only every so many pictures, for a quick look
+        default: "1"
+      extra:
+        description: More arguments for the player
+        default: ""
+permissions: {}
+jobs:
+  film:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        clips: ${{ fromJSON(inputs.clips) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the build
+        run: |
+          share=$(jq -r .inputs.share "$GITHUB_EVENT_PATH" | tr -d '\r'); echo "::add-mask::$share"
+          address=$(curl -fsS "https://build-automation.services.api.unity.com/v2/shares/$share" | jq -r '[.links.artifacts[] | select(.primary) | .files[0].href][0]' | tr -d '\r')
+          echo "::add-mask::$address"
+          curl -fsSL -o game.zip "$address"
+          mkdir game && cd game && 7z x -y ../game.zip > /dev/null && ls
+          pip install --quiet imageio-ffmpeg
+      - name: Film
+        env:
+          CLIPS: ${{ matrix.clips }}
+          SIZE: ${{ inputs.size }}
+          EVERY: ${{ inputs.every }}
+          EXTRA: ${{ inputs.extra }}
+        run: bash Tools/Film/film.sh
+      - name: Name the result
+        id: name
+        if: always()
+        env:
+          CLIPS: ${{ matrix.clips }}
+        run: echo "name=film-${CLIPS// /-}" | cut -c1-90 >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: result
+          retention-days: 3

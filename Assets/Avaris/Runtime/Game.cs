@@ -33,6 +33,14 @@ namespace Avaris
         void Start()
         {
             Preferences.Apply();
+#if UNITY_STANDALONE || UNITY_EDITOR
+            if (Film.Wanted)
+            {
+                gameObject.AddComponent<Film>();
+                enabled = false;
+                return;
+            }
+#endif
             store = new SaveStore(Path.Combine(Application.persistentDataPath, "saves"));
             pictures = new PictureStore(Path.Combine(Application.persistentDataPath, "pictures"));
             hud = Hud.Create(transform);

@@ -1,0 +1,9 @@
+level 1-1
+length 4
+state hours pillars=0,1,2,3 solved
+state weights heights=3,3,1 solved
+state sun lens=1 heliostat=16 west=4 east=9 lit=1 solved
+state dial rings=5,3,4
+camera 0 -1.6 3.0 9.6  0 3.9 13.9 42
+camera 4 -0.7 3.4 9.4  0 3.9 13.9 42
+at 0.3 turn "Turn ring 3" 3 2
