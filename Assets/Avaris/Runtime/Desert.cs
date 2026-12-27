@@ -104,6 +104,7 @@ namespace Avaris
             probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
             probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
             probe.gameObject.AddComponent<ReflectOnce>();
+            Look.Apply(parent, Look.Desert);
             return sun;
         }
     }

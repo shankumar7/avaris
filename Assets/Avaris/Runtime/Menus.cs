@@ -318,6 +318,7 @@ namespace Avaris
             eyes.transform.SetParent(transform, false);
             eyes.farClipPlane = 900f;
             eyes.fieldOfView = 48f;
+            Look.ConfigureCamera(eyes);
             eyes.gameObject.AddComponent<AudioListener>();
             Sounds.StartWind(eyes.gameObject);
             view = eyes.transform;

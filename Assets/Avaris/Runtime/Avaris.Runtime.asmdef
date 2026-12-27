@@ -1,6 +1,6 @@
 {
     "name": "Avaris.Runtime",
     "rootNamespace": "Avaris",
-    "references": ["Avaris.Core", "Unity.InputSystem", "UnityEngine.UI"],
+    "references": ["Avaris.Core", "Unity.InputSystem", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "autoReferenced": true
 }

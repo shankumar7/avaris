@@ -53,13 +53,23 @@ namespace Avaris.Editor
             var quality = new SerializedObject(SettingsOf("QualitySettings"));
             var levels = quality.FindProperty("m_QualitySettings");
             levels.arraySize = names.Length;
+            var postProcess = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (postProcess == null)
+            {
+                var found = AssetDatabase.FindAssets("t:PostProcessData");
+                if (found.Length > 0) postProcess = AssetDatabase.LoadAssetAtPath<PostProcessData>(AssetDatabase.GUIDToAssetPath(found[0]));
+            }
+            if (postProcess == null) Debug.LogWarning("URP PostProcessData asset was not found; post-processing will stay off.");
             for (var i = 0; i < names.Length; i++)
             {
                 var renderer = LoadOrCreate($"{Settings}/{names[i]} Renderer.asset", ScriptableObject.CreateInstance<UniversalRendererData>);
+                renderer.postProcessData = i > 0 ? postProcess : null;
+                EditorUtility.SetDirty(renderer);
                 var pipeline = LoadOrCreate($"{Settings}/{names[i]} Pipeline.asset", () => UniversalRenderPipelineAsset.Create(renderer));
                 pipeline.renderScale = new[] { 0.7f, 0.85f, 1f }[i];
                 pipeline.msaaSampleCount = new[] { 1, 2, 4 }[i];
                 pipeline.shadowDistance = new[] { 30f, 50f, 75f }[i];
+                // Medium stays LDR to save mobile memory and bandwidth; High uses HDR so emissive light blooms above 1.0.
                 pipeline.supportsHDR = i == 2;
                 EditorUtility.SetDirty(pipeline);
                 var level = levels.GetArrayElementAtIndex(i);
