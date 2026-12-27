@@ -262,7 +262,7 @@ namespace Avaris
 
         void OnUpdateAnswer(bool answered, UpdateNotice notice)
         {
-            update = notice;
+            update = notice ?? update;
             // Only the main menu itself is redrawn; nobody is pulled out of another screen.
             if (notice != null && atMainMenu && level == null && !changing) MainMenu();
         }
