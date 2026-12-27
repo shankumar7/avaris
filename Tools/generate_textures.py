@@ -60,6 +60,6 @@ sand_broad = fbm(1.7, 1, 40)
 save("sand_normal.png", normal_map(ripple * 1.0 + 0.1 * fbm(0.4, 30), 3.4))
 save("sand_detail.png", detail_grey(0.20 * sand_fine + 0.45 * sand_broad + 0.35 * ripple, 0.20))
 
-# Noise texture used by the portal surface and water drift (V4).
-save("noise.png", np.dstack([fbm(1.5, 1), fbm(1.2, 3), fbm(1.9, 1, 60, stretch=(3.0, 1.0))]))
+# Neutral greyscale cloud noise used by the portal surface and water drift (V4).
+save("noise.png", np.clip(0.55 * fbm(1.5, 1) + 0.45 * fbm(1.2, 3), 0.0, 1.0))
 print("textures written to", OUT)

@@ -15,6 +15,8 @@ namespace Avaris
         public Material beam;
         public Material sky;
         public Material shadow;
+        public Material portal;
+        public Texture2D noise;
         /// <summary>In the order of <see cref="Track"/>.</summary>
         public AudioClip[] music = Array.Empty<AudioClip>();
         public Font display;

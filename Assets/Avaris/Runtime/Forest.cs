@@ -137,11 +137,13 @@ namespace Avaris
         }
 
         /// <summary>Still or slow water: a wide, thin sheet that nobody can stand on.</summary>
-        public static Transform Water(Transform parent, Vector3 centre, Vector2 size)
+        public static Transform Water(Transform parent, Vector3 centre, Vector2 size, Func<float, float, float> height = null)
         {
             var sheet = new MeshBuilder().Of(Surface.Water);
             sheet.Quad(new Vector3(-size.x, 0f, -size.y) * 0.5f, new Vector3(-size.x, 0f, size.y) * 0.5f, new Vector3(size.x, 0f, size.y) * 0.5f, new Vector3(size.x, 0f, -size.y) * 0.5f, Vector3.up);
-            return sheet.Create("Water", parent, false, centre).transform;
+            var water = sheet.Create("Water", parent, false, centre);
+            WaterMotion.Attach(water, centre, size, height);
+            return water.transform;
         }
 
         /// <summary>A line of old paving slabs from one place to another, a little uneven.</summary>

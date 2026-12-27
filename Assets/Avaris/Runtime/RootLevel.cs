@@ -42,7 +42,7 @@ namespace Avaris
             Desert.Ground(transform, Surface.Moss, Height);
             Forest.Light(transform, new Vector3(-0.62f, -0.66f, 0.5f), new Color(1f, 0.90f, 0.66f), 1.75f);
             Forest.Build(transform, 2101, IsOpen, Height);
-            stream = Forest.Water(transform, new Vector3(0f, HighWater, StreamZ), new Vector2(130f, 6.4f));
+            stream = Forest.Water(transform, new Vector3(0f, HighWater, StreamZ), new Vector2(130f, 6.4f), Height);
             Player.WaterLine = HighWater - 0.05f;
             BuildRuins();
             BuildForks();

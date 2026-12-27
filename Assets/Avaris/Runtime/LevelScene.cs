@@ -239,6 +239,7 @@ namespace Avaris
                 .Create("Portal ring", Portal, true);
             ContactShadow.Place(Portal, new Vector3(0f, -sillDrop, 0f), 2.3f, 1.1f);
             portalSurface = new MeshBuilder().Of(Surface.Glow).Disc(Vector3.zero, 1.62f).Create("Portal surface", Portal);
+            PortalVisual.Attach(portalSurface);
             var glow = new GameObject("Portal light").AddComponent<Light>();
             glow.transform.SetParent(portalSurface.transform, false);
             glow.transform.localPosition = Vector3.back * 1.2f;
