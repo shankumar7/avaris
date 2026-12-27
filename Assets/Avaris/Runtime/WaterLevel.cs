@@ -32,7 +32,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height, Lake, Pool);
-            Forest.Light(transform, new Vector3(0.66f, -0.42f, 0.5f), new Color(1f, 0.80f, 0.58f), 1.65f);
+            Forest.Light(transform, new Vector3(0.66f, -0.42f, 0.5f), Forest.Lake);
             Forest.Build(transform, 2303, IsOpen, Height, Waterline);
             foreach (var water in new[] { Lake, Pool }) Forest.StillWater(transform, new Vector3(water.center.x, Waterline, water.center.y), new Vector2(water.width + 0.6f, water.height + 0.6f));
             Player.WaterLine = Waterline - 0.05f;

@@ -27,7 +27,7 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 - [ ] Its frame rate on a phone, and other phones
 - [x] Version 0.2.0 (build 3) on the releases page, signed with a debug key
 - [x] A Windows build that films the game, commit `a9dc32c`
-- [ ] A permanent signing key: the version that brings it has to be installed anew
+- [ ] A signing key for a store. For the releases page the key that Unity keeps for the project is enough: it is the same in every build
 - [ ] The back button from its first press (fixed after build 3)
 - [ ] Levels 2-5 and 2-6, the clue strip and walking with two taps in the real Unity
 - [ ] The version for the Mac

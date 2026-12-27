@@ -14,21 +14,17 @@ namespace Avaris
             return -0.09f + (Mathf.PerlinNoise(x * 0.16f + 9f, z * 0.16f + 3f) - 0.5f) * 0.2f + hills;
         }
 
-        /// <summary>Low sun through leaves, and haze that swallows the far trees.</summary>
-        public static Light Light(Transform parent, Vector3 direction, Color colour, float strength)
+        // Sun and strength, ambient sky, vertical faces, ground bounce, then haze and its density.
+        public static readonly Look.Daylight Root     = new Look.Daylight(0xFFE5B0, 1.75f, 0x81ACB4, 0x78978C, 0x53654A, 0xA3C4AF, 0.0165f);
+        public static readonly Look.Daylight Bridge   = new Look.Daylight(0xFFD59A, 1.70f, 0x779EAD, 0x778F88, 0x5D6849, 0xABC2A0, 0.0135f);
+        public static readonly Look.Daylight Lake     = new Look.Daylight(0xFFC88D, 1.60f, 0x7897B1, 0x778D91, 0x556458, 0x96B4B3, 0.0120f);
+        public static readonly Look.Daylight Mill     = new Look.Daylight(0xFFEDC7, 1.70f, 0x87AEBD, 0x849D93, 0x606E4D, 0xB6CEAB, 0.0140f);
+        public static readonly Look.Daylight Choir    = new Look.Daylight(0xFFC47F, 1.72f, 0x828FAB, 0x878B82, 0x656047, 0xCAB686, 0.0150f);
+        public static readonly Look.Daylight Sluice   = new Look.Daylight(0xFFA66E, 1.55f, 0x707FA7, 0x79798B, 0x574E50, 0x998898, 0.0170f);
+
+        public static Light Light(Transform parent, Vector3 direction, Look.Daylight light)
         {
-            var sun = Desert.Light(parent, direction, colour, strength);
-            RenderSettings.ambientSkyColor = new Color(0.40f, 0.50f, 0.44f);
-            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.42f, 0.32f);
-            RenderSettings.ambientGroundColor = new Color(0.20f, 0.22f, 0.14f);
-            RenderSettings.fogColor = new Color(0.60f, 0.70f, 0.56f);
-            RenderSettings.fogDensity = 0.0135f;
-            // The same sky with other colours; the desert keeps its own.
-            var sky = new Material(Palette.Current.sky);
-            sky.SetColor("_SkyTint", new Color(0.42f, 0.52f, 0.44f));
-            sky.SetColor("_GroundColor", new Color(0.56f, 0.66f, 0.52f));
-            RenderSettings.skybox = sky;
-            Look.Apply(parent, Look.Forest);
+            var sun = Look.Apply(parent, Look.Forest, direction, light);
             Air.Attach(parent, Air.Kind.Forest);
             return sun;
         }

@@ -22,7 +22,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Build(transform);
-            sun = Desert.Light(transform, Street.Sunlight(1f).ToUnity(), new Color(1f, 0.72f, 0.47f), 1.9f, 0.7f);
+            sun = Desert.Light(transform, Street.Sunlight(1f).ToUnity(), Desert.Street);
             BuildStreet();
             BuildLamps();
             BuildSundial();

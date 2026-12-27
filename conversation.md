@@ -100,6 +100,13 @@ After each round Claude plays all levels in the stand-in before the next instruc
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Codex** — Completed parts 1 and 2 of `Docs/VISUALS_BRIEF.md` on `visuals` at the owner's request. The handoff above stays unchanged.
+  - Each level has its own sunlight, ambient colours and haze. The forest now sets up its light once. The Look volume releases its sky on teardown (#34). Softened the grade and vignette. Updated the generated URP/Lit materials for stone, bark, moss, sand, water and gold. No new effects, motion or packages.
+  - **Checked** with `dotnet test Tools/CoreTests` (168 passed). Parsed all 17 changed C# files with Roslyn in C# 9 mode. Compared the 12 lighting calls against `7092871` and verified that each kept its sun direction. Calculated less than 1% exponential squared fog at five metres for each preset.
+  - Regenerated the ten material maps in a separate directory and matched them byte for byte. Checked PNG dimensions (128 to 512), normal lengths, edge differences, neutral detail means (127.5/255) and palette order. Left `noise.png` untouched. Both versions of the generator give the same noise here, with some channel values one step away from the checked-in file.
+  - **Not checked** in Unity or on a phone. No Unity compilation, asset import, rendering, playthrough, quality or reduced motion checks, or frame timing. No cloud build started.
+  - **Still uncertain** how much grain survives Android compression, whether gold marks in shade and the reflected shapes in 2-3 are clear at every quality, and whether the sky is released correctly between levels.
+
 - **2026-12-27, Claude**: Built levels 2-5 *Canopy Choir* and 2-6 *The Last Sluice*, clues in a strip at the bottom with a note about what comes next, and walking with two taps, as the owner asked. State stays `WAIT`; there is nothing to do for Antigravity. The owner may give `Docs/VISUALS_BRIEF.md` to another agent, which then works on what looks good and leaves the files named there alone.
 - **2026-12-27, Claude**: Built levels 2-3 *Still Water* and 2-4 *The Quiet Mill*, as the owner asked. State stays `WAIT`; there is nothing to do for Antigravity.
   - **New shared parts:** `MeshBuilder.Reflect` and `Palette.reflected` (a mirrored copy below still water), `Forest.StillWater`, straight-edged holes in `Desert.Ground`, `FocusStation.FromAfar`.

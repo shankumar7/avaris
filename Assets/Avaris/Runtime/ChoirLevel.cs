@@ -25,8 +25,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(0.66f, -0.50f, 0.42f), new Color(1f, 0.80f, 0.56f), 1.8f);
-            RenderSettings.fogColor = new Color(0.70f, 0.66f, 0.50f);
+            Forest.Light(transform, new Vector3(0.66f, -0.50f, 0.42f), Forest.Choir);
             Forest.Build(transform, 2505, IsOpen, Height);
             BuildDecks();
             BuildLeaves();

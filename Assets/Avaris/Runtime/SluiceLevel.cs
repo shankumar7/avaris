@@ -36,11 +36,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(-0.60f, -0.50f, 0.42f), new Color(1f, 0.70f, 0.46f), 1.75f);
-            // The sun is nearly gone, and what is left of the light is blue.
-            RenderSettings.ambientSkyColor = new Color(0.40f, 0.45f, 0.58f);
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.38f, 0.40f);
-            RenderSettings.fogColor = new Color(0.56f, 0.50f, 0.52f);
+            Forest.Light(transform, new Vector3(-0.60f, -0.50f, 0.42f), Forest.Sluice);
             Forest.Build(transform, 2606, IsOpen, Height);
             canal = Forest.Water(transform, new Vector3(0f, HighWater, Sluice.CanalZ), new Vector2(84f, 3.9f), Height);
             Player.WaterLine = HighWater - 0.12f;
@@ -150,7 +146,8 @@ namespace Avaris
             var door = new MeshBuilder();
             for (var i = 0; i < 5; i++) door.Of(i % 2 == 0 ? Surface.Bark : Surface.Dark).Block(new Vector3((i - 2) * 0.66f, 0f, 0f), new Vector3(0.65f, 3.5f, 0.26f), 0.03f);
             foreach (var y in new[] { -1.1f, 1.1f }) door.Of(Surface.Gold).Block(new Vector3(0f, y, -0.15f), new Vector3(3.2f, 0.13f, 0.06f), 0.02f);
-            door.Of(Surface.Gold).Glyph("lamp", new Vector3(0f, 0f, -0.14f), 0.55f);
+            door.Of(Surface.Dark).Block(new Vector3(0f, 0f, -0.14f), new Vector3(1.3f, 1.3f, 0.05f), 0.02f).Block(new Vector3(0f, 0f, 0.05f), new Vector3(3.2f, 3.46f, 0.06f), 0f);
+            door.Of(Surface.Gold).Glyph("lamp", new Vector3(0f, 0f, -0.175f), 0.55f);
             AddDoor(Sluice.Hearths, door.Create("Dam door", transform, true, new Vector3(0f, 1.62f, DamZ)).transform, Vector3.down * 3.5f, 5f, Sluice.InTheWorks);
         }
 

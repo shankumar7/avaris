@@ -47,7 +47,7 @@ Build Automation API (`https://build-automation.services.api.unity.com/v2`): the
 | Machine | Windows Micro (`win11_micro_v1`, `windows11_24h2`) |
 | Unity version | 6000.3.31f1 |
 | Bundle ID | `com.shankumar7.avaris` |
-| Signing | Debug key, for testing on your own phone |
+| Signing | The debug key that Unity Build Automation made for this project and keeps. Every build so far has the same one, so updates install over each other |
 | Advanced settings → Pre-Export Method | `Avaris.Editor.ProjectSetup.Run` |
 | Auto-build | Off, so that the free minutes are spent only on purpose |
 
@@ -77,12 +77,12 @@ The game reads one small public file and compares its version with its own. It n
 
 1. Raise `Catalog.Version` and `bundleVersion` in `ProjectSettings.asset` together (a test compares them). The Android version code follows by itself.
 2. Build with the **same signing key as before**. Android refuses an update that is signed with another key, and the only way
-   around that is to uninstall, which deletes the saves. Debug keys differ between machines, so make a permanent key before the first player installs the game.
+   around that is to uninstall, which deletes the saves. The key is the credential *Auto Generated Debug Keystore* of the Unity project: **never delete it**.
+   Google Play does not accept a debug key, so a version for the store needs its own.
 3. Publish the build, then change `latest.json`, in this order, so that nobody is sent to a page that has nothing yet.
 
 To publish a build on the releases page, write `Releases/VERSION.md` and start **Actions → Release** with the share id of the build, the version
-and the commit it was made from. It checks the version inside the app and attaches the APK. Version 0.2.0 was signed with the debug key of
-Unity's build machine, so the first version with a permanent key has to be installed anew.
+and the commit it was made from. It checks the version inside the app and attaches the APK. It also stops when the key differs from that of the release before.
 
 `latest.json` stands at the top of this repository. The game reads it from the `main` branch, at `UpdateNotice.Address` in `Core/Updates.cs`,
 **which works only while the repository is public**. A change to it on `main` reaches every installed game, so change it last. An entry

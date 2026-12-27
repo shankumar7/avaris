@@ -24,7 +24,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Build(transform);
-            Desert.Light(transform, new Vector3(0.42f, -1f, 0.5f), new Color(1f, 0.92f, 0.78f), 1.9f);
+            Desert.Light(transform, new Vector3(0.42f, -1f, 0.5f), Desert.Hall);
             BuildRooms();
             BuildFrame(Puzzles[Hall.Bolt], Hall.Frame, new Spot(new Vector3(4.6f, 1.95f, -9.3f), Vector3.back), 0.62f, "bolt");
             BuildScales();

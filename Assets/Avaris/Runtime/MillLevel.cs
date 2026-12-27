@@ -34,7 +34,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(-0.52f, -0.70f, 0.46f), new Color(1f, 0.92f, 0.74f), 1.75f);
+            Forest.Light(transform, new Vector3(-0.52f, -0.70f, 0.46f), Forest.Mill);
             Forest.Build(transform, 2404, IsOpen, Height);
             race = Forest.Water(transform, new Vector3(RaceX, HighWater, 21f), new Vector2(3.7f, 73f), Height);
             Player.WaterLine = HighWater - 0.12f; // Also while the race is dry: nobody climbs down into it.
@@ -120,7 +120,9 @@ namespace Avaris
             var door = new MeshBuilder();
             for (var i = 0; i < 5; i++) door.Of(i % 2 == 0 ? Surface.Bark : Surface.Dark).Block(new Vector3((i - 2) * 0.58f, 0f, 0f), new Vector3(0.57f, 3.1f, 0.2f), 0.02f);
             foreach (var y in new[] { -1f, 1f }) door.Of(Surface.Gold).Block(new Vector3(0f, y, -0.12f), new Vector3(2.8f, 0.12f, 0.06f), 0.02f);
-            door.Of(Surface.Gold).Glyph("seed", new Vector3(0f, 0.1f, -0.11f), 0.5f);
+            // The gold sign stands on a dark plate, not half on light planks. A dark back closes the joints.
+            door.Of(Surface.Dark).Block(new Vector3(0f, 0.1f, -0.11f), new Vector3(1.15f, 1.25f, 0.05f), 0.02f).Block(new Vector3(0f, 0f, 0.04f), new Vector3(2.8f, 3.06f, 0.06f), 0f);
+            door.Of(Surface.Gold).Glyph("seed", new Vector3(0f, 0.1f, -0.145f), 0.5f);
             AddDoor(Mill.Weirs, door.Create("Mill door", transform, true, new Vector3(0f, 1.48f, -8.8f)).transform, Vector3.up * 3.2f, 5f, Mill.InTheMill);
             var back = new MeshBuilder();
             for (var i = 0; i < 4; i++) back.Of(i % 2 == 0 ? Surface.Bark : Surface.Dark).Block(new Vector3((i - 1.5f) * 0.66f, 0f, 0f), new Vector3(0.65f, 3.1f, 0.18f), 0.02f);

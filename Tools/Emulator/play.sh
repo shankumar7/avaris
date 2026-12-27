@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Usage: play.sh game.apk steps-file launch-arguments-file output-folder [android-api-level] [graphics-mode]
 # Steps, separated by semicolons: wait SECONDS | tap X Y | drag X1 Y1 X2 Y2 MILLISECONDS | key CODE | shot NAME | restart
+#        update (installs the game over the older version in $BEFORE and starts it)
 #        level ID (stores a journey that stands in that level, starts anew and touches Continue)
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
@@ -27,7 +28,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed   # Its not
 adb shell wm size 720x1520
 adb root; sleep 3; limit=60 adb wait-for-device
 adb logcat -G 16M; adb logcat -c
-limit=240 adb install -r "$apk" || exit 1
+limit=240 adb install -r "${BEFORE:-$apk}" || exit 1
 
 start() {
   if [ -n "$launch" ]; then adb shell am start -W -n "$activity" -e unity "'$launch'"; else adb shell am start -W -n "$activity"; fi
@@ -56,6 +57,10 @@ tr ';' '\n' < "$steps" | while read -r what a b c d e; do
     key) adb shell input keyevent "$a" < /dev/null ;;
     shot) adb exec-out screencap -p < /dev/null > "$out/$a.png" ;;
     restart) adb shell am force-stop "$package" < /dev/null; start < /dev/null ;;
+    update)
+      adb shell am force-stop "$package" < /dev/null
+      limit=240 adb install -r "$apk" < /dev/null && echo "updated to $(adb shell dumpsys package "$package" < /dev/null | grep -m1 -o 'versionName=[0-9.]*')"
+      start < /dev/null ;;
     level) stand_in "$a" < /dev/null ;;
     *) echo "unknown step: $what" ;;
   esac

@@ -12,6 +12,26 @@ namespace Avaris
     /// </summary>
     public static class Look
     {
+        /// <summary>Light before post-processing, including on Low. Colours are RGB hex values.</summary>
+        public readonly struct Daylight
+        {
+            public readonly Color Sun, Sky, Equator, Ground, Haze;
+            public readonly float Strength, Density;
+
+            public Daylight(int sun, float strength, int sky, int equator, int ground, int haze, float density)
+            {
+                Sun = Rgb(sun);
+                Strength = strength;
+                Sky = Rgb(sky);
+                Equator = Rgb(equator);
+                Ground = Rgb(ground);
+                Haze = Rgb(haze);
+                Density = density;
+            }
+
+            static Color Rgb(int rgb) => new Color32((byte)(rgb >> 16), (byte)((rgb >> 8) & 255), (byte)(rgb & 255), 255);
+        }
+
         public readonly struct Settings
         {
             public readonly float PostExposure;
@@ -50,26 +70,48 @@ namespace Avaris
             vignetteIntensity: 0.16f,
             vignetteSmoothness: 0.45f);
 
+        // Close to neutral: the sun and the shade already keep warm and cool apart.
         public static readonly Settings Forest = new Settings(
-            postExposure: 0.08f,
-            contrast: 6f,
-            saturation: 4f,
-            colorFilter: new Color(0.96f, 1.0f, 0.95f),
+            postExposure: 0.10f,
+            contrast: 3f,
+            saturation: 2f,
+            colorFilter: new Color(0.99f, 1f, 0.995f),
             bloomThreshold: 1.08f,
-            bloomIntensity: 0.20f,
+            bloomIntensity: 0.15f,
             bloomScatter: 0.55f,
-            vignetteIntensity: 0.18f,
+            vignetteIntensity: 0.12f,
             vignetteSmoothness: 0.45f);
 
-        /// <summary>Replaces any existing Look volume on this root so Forest can override Desert cleanly.</summary>
-        public static void Apply(Transform parent, Settings settings)
+        /// <summary>One directional light and one reflection capture per level. Puzzles can turn the sun.</summary>
+        public static Light Apply(Transform parent, Settings settings, Vector3 direction, Daylight light)
         {
-            var existing = parent.Find("Look");
-            if (existing != null)
-            {
-                existing.gameObject.SetActive(false);
-                Object.Destroy(existing.gameObject);
-            }
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(parent, false);
+            sun.transform.rotation = Quaternion.LookRotation(direction);
+            sun.type = LightType.Directional;
+            sun.color = light.Sun;
+            sun.intensity = light.Strength;
+            sun.shadows = LightShadows.Soft;
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = light.Sky;
+            RenderSettings.ambientEquatorColor = light.Equator;
+            RenderSettings.ambientGroundColor = light.Ground;
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = light.Haze;
+            RenderSettings.fogDensity = light.Density;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+
+            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
+            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
+            probe.transform.SetParent(parent, false);
+            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
+            probe.size = new Vector3(400f, 120f, 400f);
+            probe.resolution = 128;
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.gameObject.AddComponent<ReflectOnce>();
+
             var holder = new GameObject("Look");
             holder.transform.SetParent(parent, false);
             var volume = holder.AddComponent<Volume>();
@@ -77,6 +119,11 @@ namespace Avaris
             volume.priority = 0f;
             var owned = holder.AddComponent<LookVolume>();
             volume.sharedProfile = owned.Build(settings);
+            // Carry the haze to the horizon. Keep the procedural scattering tint close to neutral.
+            var sky = RenderSettings.skybox;
+            sky.SetColor("_GroundColor", light.Haze);
+            sky.SetColor("_SkyTint", Color.Lerp(Color.gray, light.Sky, 0.32f));
+            return sun;
         }
 
         /// <summary>Enables post-processing on a camera for Medium and High quality, and follows live quality changes.</summary>
@@ -89,13 +136,16 @@ namespace Avaris
         }
     }
 
-    /// <summary>Owns a runtime VolumeProfile and destroys it with its scene.</summary>
+    /// <summary>Owns the level’s colour grade and its copy of the procedural sky.</summary>
     public sealed class LookVolume : MonoBehaviour
     {
         VolumeProfile profile;
+        Material sky;
 
         public VolumeProfile Build(Look.Settings s)
         {
+            sky = Palette.Current.CreateSky();
+            RenderSettings.skybox = sky;
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);
@@ -121,6 +171,9 @@ namespace Avaris
 
         void OnDestroy()
         {
+            // The next level may already have installed its sky.
+            if (RenderSettings.skybox == sky) RenderSettings.skybox = null;
+            if (sky != null) Destroy(sky);
             if (profile == null) return;
             foreach (var component in profile.components)
                 if (component != null) Destroy(component);

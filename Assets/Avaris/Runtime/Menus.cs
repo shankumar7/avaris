@@ -46,7 +46,7 @@ namespace Avaris
             var latest = store.Latest();
             var options = new List<Option>();
             if (latest >= 0) options.Add(new Option($"Continue\t{Catalog.LevelTitle(new Journey(store, latest, LatestData()).Resume())}", () => Load(latest)));
-            options.Add(new Option("New journey", ChooseSlot));
+            options.Add(new Option(Untouched ? "New journey" : "Journeys", Begin));
             options.Add(new Option("Chapters", ShowChapters));
             options.Add(new Option("Collection", ShowCollection));
             options.Add(new Option("Settings", () => ShowSettings(MainMenu)));
@@ -67,24 +67,40 @@ namespace Avaris
 
         // --- Starting
 
-        void ChooseSlot()
+        /// <summary>Nothing is stored on this device, not even something that cannot be read.</summary>
+        bool Untouched => Enumerable.Range(0, SaveStore.Slots).All(slot => store.Read(slot, out _) == LoadStatus.Empty);
+
+        /// <summary>The first journey begins at once. Later there is something to choose.</summary>
+        void Begin()
+        {
+            if (Untouched) BeginNew(0);
+            else ShowJourneys();
+        }
+
+        void ShowJourneys()
         {
             var options = new List<Option>();
             for (var i = 0; i < SaveStore.Slots; i++)
             {
                 var slot = i;
                 var status = store.Read(slot, out var data);
-                var used = status != LoadStatus.Empty;
-                options.Add(new Option($"Slot {slot + 1}\t{Describe(status, data)}", () =>
-                {
-                    if (used)
-                        Show("Replace this journey?", $"Slot {slot + 1} will be erased, with its pictures. This cannot be undone.",
-                            new Option("Erase and begin", () => BeginNew(slot)), Option.Back("Keep it", ChooseSlot));
-                    else BeginNew(slot);
-                }));
+                options.Add(status == LoadStatus.Empty
+                    ? new Option($"Journey {slot + 1}\tbegin a new one", () => BeginNew(slot))
+                    : new Option($"Journey {slot + 1}\t{Describe(status, data)}", () => ShowJourney(slot)));
             }
             options.Add(Option.Back("Back", MainMenu));
-            Show("New journey", null, options.ToArray());
+            Show("Journeys", "This device keeps three, for example one for each player.", options.ToArray());
+        }
+
+        void ShowJourney(int slot)
+        {
+            var status = store.Read(slot, out var data);
+            var options = new List<Option>();
+            if (status == LoadStatus.Ok || status == LoadStatus.Recovered) options.Add(new Option("Continue", () => Load(slot)));
+            options.Add(new Option("Begin again", () => Show("Begin again?", $"Journey {slot + 1} will be erased, with its pictures. This cannot be undone.",
+                new Option("Erase and begin", () => BeginNew(slot)), Option.Back("Keep it", () => ShowJourney(slot)))));
+            options.Add(Option.Back("Back", ShowJourneys));
+            Show($"Journey {slot + 1}", Describe(status, data), options.ToArray());
         }
 
         static string Describe(LoadStatus status, SaveData data)
@@ -119,7 +135,7 @@ namespace Avaris
             var status = store.Read(slot, out var data);
             if (status != LoadStatus.Ok && status != LoadStatus.Recovered)
             {
-                Show("This journey cannot be opened", $"Slot {slot + 1}: {Describe(status, data)}. The file has not been changed.", Option.Back("Back", MainMenu));
+                Show("This journey cannot be opened", $"Journey {slot + 1}: {Describe(status, data)}. The file has not been changed.", Option.Back("Back", MainMenu));
                 return;
             }
             var chosen = new Journey(store, slot, data);
@@ -151,7 +167,7 @@ namespace Avaris
             {
                 var id = Catalog.LevelId(chapter, index);
                 if (!Catalog.Playable.Contains(id)) return new Option($"{index + 1}   {title}\tnot yet uncovered");
-                if (latest < 0) return new Option($"{index + 1}   {title}", id == GateOfAwakening.LevelId ? ChooseSlot : (Action)null);
+                if (latest < 0) return new Option($"{index + 1}   {title}", id == GateOfAwakening.LevelId ? Begin : (Action)null);
                 if (!known.CanEnter(id)) return new Option($"{index + 1}   {title}\tclosed");
                 var (found, total) = known.Discoveries(id);
                 var best = known.Data.Completed.TryGetValue(id, out var result) ? $"   {Duration(result.Quickest)}" : "";

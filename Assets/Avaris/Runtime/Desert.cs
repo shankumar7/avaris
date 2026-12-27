@@ -127,36 +127,18 @@ namespace Avaris
             return kept;
         }
 
-        /// <summary>Sun, sky and haze. Returns the sun, so that a level can move it.</summary>
-        public static Light Light(Transform parent, Vector3 direction, Color colour, float strength, float evening = 0f)
+        // Golden, as the desert has been from the start: warm haze and warm shade.
+        // Sun and strength, ambient sky, vertical faces, ground bounce, then haze and its density.
+        public static readonly Look.Daylight Gate     = new Look.Daylight(0xFFD69E, 1.90f, 0x6B8C9E, 0x8C7861, 0x704C2E, 0xE6BD8A, 0.0042f);
+        public static readonly Look.Daylight Hall     = new Look.Daylight(0xFFEBC7, 1.90f, 0x6B8C9E, 0x8C7861, 0x704C2E, 0xE6BD8A, 0.0042f);
+        public static readonly Look.Daylight Street   = new Look.Daylight(0xFFB878, 1.90f, 0x606A93, 0x836661, 0x5E3E31, 0xD4977A, 0.0042f);
+        public static readonly Look.Daylight Granary  = new Look.Daylight(0xFFA875, 1.60f, 0x5C5C8F, 0x805E61, 0x573833, 0xCC8773, 0.0042f);
+        public static readonly Look.Daylight Colossus = new Look.Daylight(0xFFDEB2, 2.10f, 0x67809A, 0x897161, 0x6A472F, 0xDFAF84, 0.0042f);
+        public static readonly Look.Daylight Meridian = new Look.Daylight(0xFFE0B2, 2.10f, 0x69859C, 0x8A7461, 0x6C492F, 0xE2B586, 0.0042f);
+
+        public static Light Light(Transform parent, Vector3 direction, Look.Daylight light)
         {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.transform.SetParent(parent, false);
-            sun.transform.rotation = Quaternion.LookRotation(direction);
-            sun.type = LightType.Directional;
-            sun.color = colour;
-            sun.intensity = strength;
-            sun.shadows = LightShadows.Soft;
-            RenderSettings.sun = sun;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.55f, 0.62f), new Color(0.36f, 0.36f, 0.56f), evening);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.55f, 0.47f, 0.38f), new Color(0.50f, 0.37f, 0.38f), evening);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.44f, 0.30f, 0.18f), new Color(0.34f, 0.22f, 0.20f), evening);
-            RenderSettings.skybox = Palette.Current.sky;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Color.Lerp(new Color(0.90f, 0.74f, 0.54f), new Color(0.80f, 0.53f, 0.45f), evening);
-            RenderSettings.fogDensity = 0.0042f;
-            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
-            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(parent, false);
-            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
-            probe.size = new Vector3(400f, 120f, 400f);
-            probe.resolution = 128;
-            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
-            probe.gameObject.AddComponent<ReflectOnce>();
-            Look.Apply(parent, Look.Desert);
+            var sun = Look.Apply(parent, Look.Desert, direction, light);
             Air.Attach(parent, Air.Kind.Desert);
             return sun;
         }

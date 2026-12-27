@@ -39,5 +39,11 @@ jobs:
           "$tools/apksigner" verify --print-certs "Avaris-$VERSION.apk" | grep -E "DN|SHA-256" | head -2
           "$tools/aapt2" dump badging "Avaris-$VERSION.apk" | grep -q "name='com.shankumar7.avaris'.*versionName='$VERSION'"
           sha256sum "Avaris-$VERSION.apk"
+          # An update signed with another key could not be installed over the version before.
+          key() { "$tools/apksigner" verify --print-certs "$1" | grep -m1 -oE "SHA-256 digest: [0-9a-f]+"; }
+          before=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName) || exit 0
+          gh release download "$before" --repo "$GITHUB_REPOSITORY" --pattern "*.apk" --output before.apk
+          echo "$before: $(key before.apk)"; echo "$VERSION: $(key "Avaris-$VERSION.apk")"
+          [ "$(key before.apk)" = "$(key "Avaris-$VERSION.apk")" ]
       - name: Publish
         run: gh release create "v$VERSION" "Avaris-$VERSION.apk" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "Avaris $VERSION" --notes-file "Releases/$VERSION.md"

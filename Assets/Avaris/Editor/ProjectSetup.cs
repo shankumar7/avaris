@@ -108,10 +108,16 @@ namespace Avaris.Editor
             var sandNormal = Texture("sand_normal", true);
             var stoneDetail = Texture("stone_detail", data: true);
             var sandDetail = Texture("sand_detail", data: true);
+            var barkNormal = Texture("bark_normal", true);
+            var barkDetail = Texture("bark_detail", data: true);
+            var mossNormal = Texture("moss_normal", true);
+            var mossDetail = Texture("moss_detail", data: true);
+            var waterNormal = Texture("water_normal", true);
+            var goldNormal = Texture("gold_normal", true);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
             Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
-                Texture2D detail = null, Vector2? detailTiling = null)
+                Texture2D detail = null, Vector2? tiling = null)
             {
                 var material = LoadOrCreate($"{Root}/Art/Materials/{surface}.mat", () => new Material(lit));
                 ColorUtility.TryParseHtmlString(color, out var parsed);
@@ -119,6 +125,9 @@ namespace Avaris.Editor
                 material.SetColor("_BaseColor", parsed);
                 material.SetFloat("_Smoothness", smoothness);
                 material.SetFloat("_Metallic", metallic);
+                // URP transforms the normal UVs with _BaseMap, then applies detail scale on top.
+                // Keep the light and dark marks on the same ridges as their normals.
+                material.SetTextureScale("_BaseMap", tiling ?? Vector2.one);
                 if (normal != null)
                 {
                     material.SetTexture("_BumpMap", normal);
@@ -127,7 +136,7 @@ namespace Avaris.Editor
                 if (detail != null)
                 {
                     material.SetTexture("_DetailAlbedoMap", detail);
-                    material.SetTextureScale("_DetailAlbedoMap", detailTiling ?? Vector2.one);
+                    material.SetTextureScale("_DetailAlbedoMap", Vector2.one);
                     material.SetFloat("_DetailAlbedoMapScale", 1f);
                     material.EnableKeyword("_DETAIL_MULX2");
                 }
@@ -151,19 +160,20 @@ namespace Avaris.Editor
             // In the order of the Surface enum.
             palette.surfaces = new[]
             {
-                Make(Surface.Stone, "#C8925C", 0.08f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.2f, 1.2f)),
-                Make(Surface.Dark, "#4A382C", 0.25f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.4f, 1.4f)),
-                Make(Surface.Gold, "#D79A3A", 0.62f, 0.8f),
+                Make(Surface.Stone, "#C8925C", 0.12f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.2f, 1.2f)),
+                Make(Surface.Dark, "#493B36", 0.22f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.4f, 1.4f)),
+                // Keep a diffuse contribution on marks that face away from the sun.
+                Make(Surface.Gold, "#E7AF43", 0.69f, 0.68f, goldNormal, tiling: new Vector2(2f, 2f)),
                 Make(Surface.Glaze, "#1F8C86", 0.72f, 0f, stoneNormal),
-                Make(Surface.Pale, "#E0BE93", 0.1f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.1f, 1.1f)),
-                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.0f, 1.0f)),
+                Make(Surface.Pale, "#E2C39A", 0.12f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.1f, 1.1f)),
+                Make(Surface.Sand, "#E2AC70", 0.04f, 0f, sandNormal, 0f, sandDetail),
                 Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
                 Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
-                Make(Surface.Moss, "#5B7432", 0.06f, 0f, sandNormal, 0f, sandDetail, new Vector2(1.5f, 1.5f)),
-                Make(Surface.Bark, "#5E4632", 0.1f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(2.0f, 0.7f)),
+                Make(Surface.Moss, "#668448", 0.05f, 0f, mossNormal, 0f, mossDetail, new Vector2(1.6f, 1.6f)),
+                Make(Surface.Bark, "#916344", 0.18f, 0f, barkNormal, 0f, barkDetail, new Vector2(1.55f, 1.0f)),
                 Make(Surface.Leaf, "#3F6B34", 0.12f),
-                Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
+                Make(Surface.Water, "#205960", 0.87f, 0f, waterNormal),
             };
             palette.reflected = palette.surfaces.Select((surface, index) =>
             {

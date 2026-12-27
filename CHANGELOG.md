@@ -1,7 +1,10 @@
 # Changelog
 
-## 0.3.0, not released yet
+## 0.3.0, 2026-12-27
 ### Changed
+- Each level of the forest has its own sunlight, shade and distance haze, down to the blue dusk of the Last Sluice, and shade is no longer nearly black. The desert keeps its golden light.
+- The first journey starts at once. *Journeys* shows all three that a device can keep, and each of them can be continued. Before, only the newest one could.
+- Wood is lighter in shade. Bark has a split grain, moss grows in patches, sandstone has shallow layers and sand has wind ridges. Flowing water has finer ripples and gold has a lightly hammered finish.
 - **Clues are in a strip at the bottom**, one of three steps at a time, and the level goes on behind it. *Next* shows a little more, *Answer* everything, *Earlier* goes back.
 - **Walking no longer starts by accident.** The ground, and things more than a few steps away, now want two taps. One tap stops a walk.
 - The corner around the stick belongs to the stick: a thumb that misses the ring moves it there instead of tapping the world.

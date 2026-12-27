@@ -11,6 +11,9 @@ on:
         description: "Steps, separated by semicolons: wait 5; tap 640 360; shot name"
         required: true
         default: wait 25; shot start
+      before:
+        description: "To try an update: the tag of a release that is installed and played first, for example v0.2.0"
+        default: ""
       launch:
         description: Arguments for the Unity player
         default: ""
@@ -45,6 +48,11 @@ jobs:
         run: |
           jq -r .inputs.steps "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/steps"
           jq -r '.inputs.launch // ""' "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/launch"
+          before=$(jq -r '.inputs.before // ""' "$GITHUB_EVENT_PATH")
+          if [ -n "$before" ]; then
+            export BEFORE="$RUNNER_TEMP/before.apk"
+            curl -fsSL -o "$BEFORE" "https://github.com/$GITHUB_REPOSITORY/releases/download/$before/Avaris-${before#v}.apk"
+          fi
           bash Tools/Emulator/play.sh "$RUNNER_TEMP/game.apk" "$RUNNER_TEMP/steps" "$RUNNER_TEMP/launch" "$RUNNER_TEMP/out" "${{ matrix.system }}" "${{ matrix.gpu }}"
       - uses: actions/upload-artifact@v4
         if: always()
