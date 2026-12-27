@@ -34,7 +34,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Build(transform);
-            sun = Desert.Light(transform, Morning, new Color(1f, 0.88f, 0.7f), 2.1f, 0.15f);
+            sun = Desert.Light(transform, Morning, Desert.Meridian);
             BuildSquare();
             BuildNeedle();
             BuildEngine();

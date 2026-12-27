@@ -127,15 +127,17 @@ namespace Avaris
             return kept;
         }
 
-        /// <summary>Sun, sky and haze. Returns the sun, so that a level can move it.</summary>
-        public static Light Light(Transform parent, Vector3 direction, Color colour, float strength, float evening = 0f)
+        // Sun and strength, ambient sky, vertical faces, ground bounce, then haze and its density.
+        public static readonly Look.Daylight Gate     = new Look.Daylight(0xFFD49D, 1.85f, 0x799DBA, 0x81899B, 0x886548, 0xEAC598, 0.0062f);
+        public static readonly Look.Daylight Hall     = new Look.Daylight(0xFFF0D1, 1.75f, 0x88ACC4, 0x959EAC, 0x997D5C, 0xF0DABA, 0.0046f);
+        public static readonly Look.Daylight Street   = new Look.Daylight(0xFFB576, 1.85f, 0x757FAB, 0x8A7E8B, 0x83554B, 0xDE9B80, 0.0072f);
+        public static readonly Look.Daylight Granary  = new Look.Daylight(0xFFA472, 1.45f, 0x6876A7, 0x7C768F, 0x724B49, 0xB98885, 0.0084f);
+        public static readonly Look.Daylight Colossus = new Look.Daylight(0xFFDCAB, 1.95f, 0x809EB2, 0x8E8F95, 0x91694D, 0xE4B280, 0.0068f);
+        public static readonly Look.Daylight Meridian = new Look.Daylight(0xFFE3B9, 1.90f, 0x81A6C6, 0x8795AA, 0x907459, 0xEAD3B5, 0.0052f);
+
+        public static Light Light(Transform parent, Vector3 direction, Look.Daylight light)
         {
-            var sun = Look.Apply(parent, Look.Desert, direction, colour, strength);
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.55f, 0.62f), new Color(0.36f, 0.36f, 0.56f), evening);
-            RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.55f, 0.47f, 0.38f), new Color(0.50f, 0.37f, 0.38f), evening);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.44f, 0.30f, 0.18f), new Color(0.34f, 0.22f, 0.20f), evening);
-            RenderSettings.fogColor = Color.Lerp(new Color(0.90f, 0.74f, 0.54f), new Color(0.80f, 0.53f, 0.45f), evening);
-            RenderSettings.fogDensity = 0.0042f;
+            var sun = Look.Apply(parent, Look.Desert, direction, light);
             Air.Attach(parent, Air.Kind.Desert);
             return sun;
         }

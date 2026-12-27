@@ -34,7 +34,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(-0.52f, -0.70f, 0.46f), new Color(1f, 0.92f, 0.74f), 1.75f);
+            Forest.Light(transform, new Vector3(-0.52f, -0.70f, 0.46f), Forest.Mill);
             Forest.Build(transform, 2404, IsOpen, Height);
             race = Forest.Water(transform, new Vector3(RaceX, HighWater, 21f), new Vector2(3.7f, 73f), Height);
             Player.WaterLine = HighWater - 0.12f; // Also while the race is dry: nobody climbs down into it.

@@ -36,11 +36,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(-0.60f, -0.50f, 0.42f), new Color(1f, 0.70f, 0.46f), 1.75f);
-            // The sun is nearly gone, and what is left of the light is blue.
-            RenderSettings.ambientSkyColor = new Color(0.40f, 0.45f, 0.58f);
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.38f, 0.40f);
-            RenderSettings.fogColor = new Color(0.56f, 0.50f, 0.52f);
+            Forest.Light(transform, new Vector3(-0.60f, -0.50f, 0.42f), Forest.Sluice);
             Forest.Build(transform, 2606, IsOpen, Height);
             canal = Forest.Water(transform, new Vector3(0f, HighWater, Sluice.CanalZ), new Vector2(84f, 3.9f), Height);
             Player.WaterLine = HighWater - 0.12f;

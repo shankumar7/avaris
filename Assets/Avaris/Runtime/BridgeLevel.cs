@@ -37,7 +37,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Ground(transform, Surface.Moss, Height);
-            Forest.Light(transform, new Vector3(0.58f, -0.52f, 0.62f), new Color(1f, 0.86f, 0.62f), 1.7f);
+            Forest.Light(transform, new Vector3(0.58f, -0.52f, 0.62f), Forest.Bridge);
             Forest.Build(transform, 2203, IsOpen, Height);
             Forest.Water(transform, new Vector3(3f, WaterLevel, 14.1f), new Vector2(31f, 33f), Height);
             Forest.Water(transform, PondCentre + Vector3.up * -0.42f, PondSize * 2f, Height);

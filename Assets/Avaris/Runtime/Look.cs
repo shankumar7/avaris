@@ -12,6 +12,26 @@ namespace Avaris
     /// </summary>
     public static class Look
     {
+        /// <summary>Light before post-processing, including on Low. Colours are RGB hex values.</summary>
+        public readonly struct Daylight
+        {
+            public readonly Color Sun, Sky, Equator, Ground, Haze;
+            public readonly float Strength, Density;
+
+            public Daylight(int sun, float strength, int sky, int equator, int ground, int haze, float density)
+            {
+                Sun = Rgb(sun);
+                Strength = strength;
+                Sky = Rgb(sky);
+                Equator = Rgb(equator);
+                Ground = Rgb(ground);
+                Haze = Rgb(haze);
+                Density = density;
+            }
+
+            static Color Rgb(int rgb) => new Color32((byte)(rgb >> 16), (byte)((rgb >> 8) & 255), (byte)(rgb & 255), 255);
+        }
+
         public readonly struct Settings
         {
             public readonly float PostExposure;
@@ -62,18 +82,23 @@ namespace Avaris
             vignetteSmoothness: 0.45f);
 
         /// <summary>One directional light and one reflection capture per level. Puzzles can turn the sun.</summary>
-        public static Light Apply(Transform parent, Settings settings, Vector3 direction, Color colour, float strength)
+        public static Light Apply(Transform parent, Settings settings, Vector3 direction, Daylight light)
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.transform.SetParent(parent, false);
             sun.transform.rotation = Quaternion.LookRotation(direction);
             sun.type = LightType.Directional;
-            sun.color = colour;
-            sun.intensity = strength;
+            sun.color = light.Sun;
+            sun.intensity = light.Strength;
             sun.shadows = LightShadows.Soft;
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = light.Sky;
+            RenderSettings.ambientEquatorColor = light.Equator;
+            RenderSettings.ambientGroundColor = light.Ground;
             RenderSettings.fog = true;
+            RenderSettings.fogColor = light.Haze;
+            RenderSettings.fogDensity = light.Density;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
 
             // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
@@ -93,6 +118,10 @@ namespace Avaris
             volume.priority = 0f;
             var owned = holder.AddComponent<LookVolume>();
             volume.sharedProfile = owned.Build(settings);
+            // Carry the haze to the horizon. Keep the procedural scattering tint close to neutral.
+            var sky = RenderSettings.skybox;
+            sky.SetColor("_GroundColor", light.Haze);
+            sky.SetColor("_SkyTint", Color.Lerp(Color.gray, light.Sky, 0.32f));
             return sun;
         }
 

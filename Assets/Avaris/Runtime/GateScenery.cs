@@ -20,7 +20,7 @@ namespace Avaris
             BuildShrine(root.transform, random);
             BuildRuins(root.transform, random);
             // Low, behind the player's left shoulder.
-            Desert.Light(root.transform, new Vector3(0.56f, -0.5f, 0.66f), new Color(1f, 0.84f, 0.62f), 1.9f);
+            Desert.Light(root.transform, new Vector3(0.56f, -0.5f, 0.66f), Desert.Gate);
             return root;
         }
 

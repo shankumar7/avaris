@@ -24,7 +24,7 @@ namespace Avaris
         protected override void Build()
         {
             Desert.Build(transform);
-            Desert.Light(transform, new Vector3(0.72f, -0.62f, 0.5f), new Color(1f, 0.66f, 0.46f), 1.6f, 1f);
+            Desert.Light(transform, new Vector3(0.72f, -0.62f, 0.5f), Desert.Granary);
             BuildYard();
             BuildVessels();
             BuildChannels();
