@@ -5,7 +5,7 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 148 of 148 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels and the drum each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 150 of 150 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels and the drum each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
 | Levels 1-1 to 1-6 and 2-1 to 2-4 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
@@ -51,5 +51,5 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part 
 - [ ] Levels 2-5 and 2-6 and Chapters 3–5 (designed in GAME_DESIGN.md, not built)
 - [ ] Mechanics for them: pressure plates, moving platforms, reflections, viewpoint alignment, and others
 - [ ] The three endings
-- [ ] The public place for `latest.json`, and a permanent signing key (DEVELOPMENT.md, *Releasing an update*)
+- [ ] A permanent signing key (DEVELOPMENT.md, *Releasing an update*)
 - [ ] Before selling: check that the Unity licence in use permits it. The Student plan is meant for learning

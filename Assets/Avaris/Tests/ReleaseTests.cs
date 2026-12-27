@@ -85,13 +85,28 @@ namespace Avaris.Core.Tests
             Assert.AreEqual("https://github.com/shankumar7/avaris", trimmed.Download);
         }
 
-        [Test]
-        public void The_version_in_the_project_settings_matches()
+        static string InProject(params string[] path)
         {
             var folder = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
             while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "ProjectSettings"))) folder = folder.Parent;
             if (folder == null) Assert.Ignore("Not running inside the project.");
-            StringAssert.Contains($"bundleVersion: {Catalog.Version}", File.ReadAllText(Path.Combine(folder.FullName, "ProjectSettings", "ProjectSettings.asset")));
+            return File.ReadAllText(Path.Combine(path.Prepend(folder.FullName).ToArray()));
+        }
+
+        [Test]
+        public void The_version_in_the_project_settings_matches() =>
+            StringAssert.Contains($"bundleVersion: {Catalog.Version}", InProject("ProjectSettings", "ProjectSettings.asset"));
+
+        [TestCase("android")]
+        [TestCase("ios")]
+        public void The_published_update_file_can_be_read_and_never_runs_ahead(string platform)
+        {
+            var text = InProject("latest.json");
+            var notice = UpdateNotice.Parse(text, platform);
+            Assert.IsNotNull(notice, "every installed game reads this file");
+            Assert.IsFalse(notice.IsNewerThan(Catalog.Version), "it announces only what this project can already build");
+            Assert.AreEqual(text.Contains($"\"{platform}\""), notice.Download != null, "an address in it must be one the game opens");
+            StringAssert.EndsWith("/avaris/main/latest.json", UpdateNotice.Address);
         }
 
         [Test]

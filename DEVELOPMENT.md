@@ -35,20 +35,23 @@ The world is built from code when a level starts (`LevelScene` and one class per
 After the first import, commit the `.meta` files and the assets that the setup menu creates.
 
 ## Cloud builds
-Unity Build Automation builds from the `main` branch. Set these once in the browser, in the build configuration:
+Unity Build Automation builds from the `main` branch. The owner does three things in the browser: make this repository public,
+create the project `Avaris` in the Unity Dashboard, and create a service account with a key. Everything else goes over the
+Build Automation API (`https://build-automation.services.api.unity.com/v2`): the source, the build target, starting builds, logs.
 
 | Setting | Value |
 |---|---|
-| Source | GitHub, `shankumar7/avaris`, branch `main` |
+| Source | Git, `https://github.com/shankumar7/avaris.git`, branch `main`. A public repository needs no token |
 | Platform | Android |
 | Unity version | 6000.3.31f1 |
 | Bundle ID | `com.shankumar7.avaris` |
 | Signing | Debug key, for testing on your own phone |
 | Advanced settings → Pre-Export Method | `Avaris.Editor.ProjectSetup.Run` |
+| Auto-build | Off, so that the free minutes are spent only on purpose |
 
 The pre-export method creates the materials, quality levels and settings, which are not in the repository. The scene, the
-scene list and the input setting are, because Unity reads those before the method runs. **Not tried yet**: names in the
-dashboard may differ slightly, and the first build log may ask for a fix.
+scene list and the input setting are, because Unity reads those before the method runs. **Not tried yet**: the first build
+log may ask for a fix.
 
 ## Releasing an update
 The game reads one small public file and compares its version with its own. It never downloads or installs anything by itself:
@@ -59,10 +62,11 @@ The game reads one small public file and compares its version with its own. It n
    around that is to uninstall, which deletes the saves. Debug keys differ between machines, so make a permanent key before the first player installs the game.
 3. Publish the build, then change `latest.json`, in this order, so that nobody is sent to a page that has nothing yet.
 
-`latest.json` belongs in a **public** repository, `shankumar7/avaris-updates`, branch `main`, because this repository is private and a phone
-cannot read it. **That repository does not exist yet.** The address is `UpdateNotice.Address` in `Core/Updates.cs`.
+`latest.json` stands at the top of this repository. The game reads it from the `main` branch, at `UpdateNotice.Address` in `Core/Updates.cs`,
+**which works only while the repository is public**. A change to it on `main` reaches every installed game, so change it last. An entry
+for a platform is left out until there is something to download.
 ```json
-{ "version": "0.3.0", "notes": "Two new levels.", "android": "https://…", "ios": "https://…" }
+{ "version": "0.3.0", "notes": "Two new levels.", "android": "https://github.com/shankumar7/avaris/releases/latest" }
 ```
 Only `https` addresses of known store and project pages are opened; `UpdateNotice.IsTrusted` lists them.
 

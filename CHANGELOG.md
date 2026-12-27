@@ -9,7 +9,7 @@
 - Still water with real reflections, built as mirrored shapes below the surface, so that it stays cheap on a phone.
 - Four more pieces of music, forest light, water, and planks that can be dragged freely.
 - **Pictures**: photograph a clue in the level and look at it again later.
-- **Updates**: the game can look for a new version, at most once a day or when asked. It can be switched off and sends nothing about the player.
+- **Updates**: the game can look for a new version in `latest.json` of this repository, at most once a day or when asked. It can be switched off and sends nothing about the player.
 - *Journey* page with playing time, findings and best times; what is still missing in each level is shown in the level list.
 - A ring on the ground where a tap leads, optional marks on things that can be touched, and a word when no way leads there.
 - Notes button in the level, a setting that keeps the screen awake, and an app icon.

@@ -9,7 +9,7 @@ namespace Avaris.Core
     public sealed class UpdateNotice
     {
         /// <summary>A small public file. The game only reads it: nothing about the player or the device is sent.</summary>
-        public const string Address = "https://raw.githubusercontent.com/shankumar7/avaris-updates/main/latest.json";
+        public const string Address = "https://raw.githubusercontent.com/shankumar7/avaris/main/latest.json";
 
         const int LongestNotes = 700;
         static readonly Regex ApplePath = new Regex("^(/[a-zA-Z]{2})?/app/avaris/id[0-9]+$", RegexOptions.CultureInvariant);

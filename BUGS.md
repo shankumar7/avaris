@@ -7,7 +7,7 @@ Nothing here has been seen in the real Unity editor yet, so expect this list to 
 |---|---|---|
 | 1 | The first press of Play after **Set Up Project** needs an editor restart, because the input system changes. The Console says so | Low |
 | 2 | `ProjectSettings.asset` was written by hand without an editor. Unity should fill in what is missing; if it does not, delete the file and run **Set Up Project** | Medium |
-| 3 | The look for updates finds nothing until `latest.json` stands at its public address (DEVELOPMENT.md, *Releasing an update*). The game then says that it could not find out | Medium |
+| 3 | The look for updates finds nothing while this repository is private (DEVELOPMENT.md, *Releasing an update*). The game then says that it could not find out | Medium |
 | 4 | The two forest levels hold about 82,000 triangles each, against 43,000 to 67,000 in the desert. Frame rate on phones is unknown | Medium |
 | 5 | Only the general app icon is set. Android launchers that want a separate foreground and background may show it smaller, in a frame | Low |
 
