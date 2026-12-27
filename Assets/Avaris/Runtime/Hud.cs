@@ -390,15 +390,18 @@ namespace Avaris
             {
                 var words = Label(card, body, 22, Palette.Current.body, TextAnchor.UpperLeft);
                 words.color = new Color(Ink.r, Ink.g, Ink.b, 0.86f);
-                var settings = words.GetGenerationSettings(new Vector2(620f - 88f - inset, 0f));
+                var width = 620f - 88f - inset;
+                var settings = words.GetGenerationSettings(new Vector2(width, 0f));
                 var height = words.cachedTextGeneratorForLayout.GetPreferredHeight(body, settings) / words.pixelsPerUnit + 8f;
                 row = Mathf.Clamp((room - height - 18f) / Mathf.Max(options.Length, 1), 46f, 62f);
                 var space = room - row * options.Length - 18f;
                 if (height <= space + 1f) Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
                 else
                 {
-                    // Too long for the card: the words scroll, the choices below them stay.
-                    AddScroll(card, words.rectTransform, height, new Vector2(56f + inset, top - space), new Vector2(-32f, top));
+                    // Too long for the card: the words scroll, and are narrower to leave room for the bar.
+                    var scrollSettings = words.GetGenerationSettings(new Vector2(width - ScrollBarRoom, 0f));
+                    var scrollHeight = words.cachedTextGeneratorForLayout.GetPreferredHeight(body, scrollSettings) / words.pixelsPerUnit + 8f;
+                    AddScroll(card, words.rectTransform, scrollHeight, new Vector2(56f + inset, top - space), new Vector2(-32f, top));
                     height = space;
                 }
                 top -= height + 18f;
@@ -510,6 +513,8 @@ namespace Avaris
             return rect;
         }
 
+        const float ScrollBarRoom = 18f;
+
         static void AddScroll(RectTransform card, RectTransform words, float height, Vector2 low, Vector2 high)
         {
             var window = Box("Scroll", card, new Vector2(0f, 1f), Vector2.one, low, high);
@@ -517,7 +522,7 @@ namespace Avaris
             window.gameObject.AddComponent<RectMask2D>();
             words.SetParent(window, false);
             words.pivot = new Vector2(0.5f, 1f);
-            Place(words, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -height), new Vector2(-18f, 0f));
+            Place(words, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -height), new Vector2(-ScrollBarRoom, 0f));
             var track = Box("Track", window, new Vector2(1f, 0f), Vector2.one, new Vector2(-6f, 0f), Vector2.zero);
             track.gameObject.AddComponent<Image>().color = new Color(Ink.r, Ink.g, Ink.b, 0.12f);
             var handle = Box("Handle", track, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
