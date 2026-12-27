@@ -50,9 +50,25 @@ namespace Avaris
         {
             if (level != null && level.Player != null) level.Player.Stick = hud.Stick;
             pace.Playing = level != null && !changing && !hud.PanelOpen;
-            // Escape is also the Android back button.
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) GoBack();
+            if (backWanted) GoBack();
+            backWanted = false;
         }
+
+        /// <summary>
+        /// Escape is also the Android back button. An action hears it from every device, also from one that Android names only
+        /// with its first key, whose first press asking <c>Keyboard.current</c> each frame would miss.
+        /// </summary>
+        InputAction back;
+        bool backWanted;
+
+        void OnEnable()
+        {
+            back = new InputAction("Back", InputActionType.Button, "<Keyboard>/escape");
+            back.performed += _ => backWanted = true;
+            back.Enable();
+        }
+
+        void OnDisable() => back.Dispose();
 
         void GoBack()
         {

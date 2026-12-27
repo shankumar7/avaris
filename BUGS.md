@@ -1,6 +1,6 @@
 # Known issues
 
-Build 2 opens its menus and all ten levels in an Android 15 emulator without errors in the log. On a real phone only build 1 has been tried, which could not open any level.
+Build 3 opens its menus and all ten levels in an Android 15 emulator without errors in the log. On a real phone only build 1 has been tried, which could not open any level.
 
 ## Open
 | # | Issue | Severity |
@@ -29,6 +29,7 @@ All 129 core tests pass (`dotnet test Tools/CoreTests`). These issues were found
 ## Fixed after the first run on a phone
 - Build 1 showed the menu, but every level stayed a dark, empty screen. `LevelRules.All` and the ten levels needed each other's initial values, which only fails under IL2CPP. The list is now made when first asked for, and `StartupOrderTests` looks for such circles in all rules.
 - Taps on the level itself were read once per picture, so at a low frame rate a quick tap was lost or timed too long. Touches now come from the input system's own record (`EnhancedTouch`) with their real times. Buttons were never affected.
+- The first press of the Android back button after starting the app did nothing (seen in build 3, in the emulator). It is now heard by an input action from every device. Not yet in a build.
 - An error while a level is being built no longer leaves the screen dark: the game returns to the menu and says what happened. This has only been compiled, as nothing fails to open now.
 
 ## Fixed before the first Unity run

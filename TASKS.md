@@ -20,7 +20,9 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs 
 - [x] A cloud build: build 1 on 2026-12-27, commit `f855a94`, made an Android app of 44 MB. No compile errors; **Set Up Project** ran and its materials, settings and all ten pieces of music are in the app
 - [x] Installing that app and starting it on a phone: the menu worked, no level opened. Fixed in build 2 (commit `07dd30d`)
 - [x] Build 2 in an Android 15 emulator: a new journey, *Continue* after closing the app, all ten levels, looking around, the stick
-- [ ] Build 2 on a phone, and its frame rate there
+- [x] Build 3 (commit `e559e82`) in the emulator: the same, and tapping to skip the opening, to walk to a pillar and to turn it, dragging a block, photos, hints, notes, pause, collection and settings, lowering the resolution when slow
+- [ ] Build 3 on a phone, and its frame rate there
+- [ ] The back button from its first press (fixed after build 3)
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
 - [ ] Interface: its real look, and how it feels under a finger

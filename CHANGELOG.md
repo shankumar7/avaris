@@ -24,6 +24,7 @@
 
 ### Fixed
 - No level could be opened on a phone: the screen stayed dark after *New journey* and *Continue*.
+- The first press of the Android back button is no longer ignored.
 - Quick taps in the level are no longer lost when the pictures come slowly, and a tap during a hitch no longer counts as a long press.
 - When a level cannot be opened, the game returns to the menu and says why.
 - A first journey could not be started on a new installation, because the save folder did not exist yet.
