@@ -118,10 +118,22 @@ then open `Assets/Avaris/Main.unity` and press Play.
 **More to read:** [Development](DEVELOPMENT.md) · [Changelog](CHANGELOG.md) · [How the trailer is made](Tools/Film/README.md) ·
 [Design](GAME_DESIGN.md) (**gives away the whole story**)
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome.
+
+- **Found a problem or have an idea?** [Open an issue](https://github.com/shankumar7/avaris/issues). For a problem, say which phone and Android
+  version you have, which level you were in and what happened.
+- **Want to fix or improve something?** Fork the repository, make the change on a branch, run `dotnet test Tools/CoreTests`, and open a pull
+  request that says what changed and how you tried it. For anything large, open an issue first.
+
+You may change your copy in order to contribute. You keep the copyright in your work and allow it to be used in Avaris, also in versions that
+are sold; the exact terms are under *Contributions* in [LICENSE](LICENSE).
+
 ## Licence
 
 Copyright © 2026 [shankumar7](https://github.com/shankumar7). **All rights reserved.** You may read the code, play the released app free of
-charge, and publish videos and screenshots of the game. Anything else needs permission; the full terms are in [LICENSE](LICENSE).
+charge, publish videos and screenshots of the game, and change the code to [contribute](#contributing) to this repository. Anything else needs permission; the full terms are in [LICENSE](LICENSE).
 
 Parts made by others keep their own licences, listed in [ASSET_LICENSES.md](ASSET_LICENSES.md): the fonts Marcellus, Jost and Cinzel
 (SIL Open Font License 1.1) and the Unity packages (Unity Companion License). The music in the trailer, a slowed hardstyle remix of

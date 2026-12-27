@@ -8,11 +8,25 @@ that they can be read and so that finished versions can be downloaded.
 You may
   - read the source code, and fork this repository as GitHub's terms allow;
   - download the released app and play it, free of charge;
-  - publish your own videos, streams and screenshots of the game.
+  - publish your own videos, streams and screenshots of the game;
+  - change a copy or fork of this repository, and build and run it, in order to
+    prepare and offer a contribution to this repository, as described below.
 
-Without written permission from the author you may not
+Apart from that, without written permission from the author you may not
   - copy, change, publish, sell or distribute the game or parts of it;
   - release your own app or game made from this source code or its content.
+
+Contributions
+  - A contribution is anything you offer for inclusion in this repository, for
+    example in a pull request.
+  - You keep the copyright in your contribution. By offering it, you give the
+    author a permanent, worldwide, free of charge and irrevocable permission to
+    use, change, publish, sell and license it as part of Avaris, in any version
+    and under any terms.
+  - Offer only work that you made yourself or have the right to offer, and name
+    the source and licence of anything made by others.
+  - The author decides which contributions are accepted. Contributing gives you
+    no other rights to the game.
 
 Parts made by others keep their own licences, listed in ASSET_LICENSES.md:
 the fonts Marcellus, Jost and Cinzel (SIL Open Font License 1.1) and the Unity
