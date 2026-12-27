@@ -1,0 +1,8 @@
+level 1-1
+length 5
+state hours pillars=0,1,2,3 solved
+state weights heights=2,2,2
+camera 0 -13.0 1.7 1.0  -16.6 1.7 -1.4 48
+camera 5 -13.4 1.8 0.3  -16.8 1.9 -1.6 48
+at 0.3 tap "Pull lever 1"
+at 2.2 tap "Pull lever 2"

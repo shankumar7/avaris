@@ -1,0 +1,10 @@
+level 2-1
+length 6
+state forks forks=1,0,1,0,0,1,1 solved
+state sluices closed=0,3,4,1,6,5,2 solved
+state court ages=3,4,1,2,2,1,4,3,1,2,3,4,4,3,2,4
+camera 0 -4.6 1.6 13  0 0.6 18.6 48
+camera 6 -2.6 2.6 12.4  0 0.7 18.8 48
+at 0.4 tap "Grow 11"
+at 0.9 tap "Grow 6"
+at 1.4 tap "Grow 1"

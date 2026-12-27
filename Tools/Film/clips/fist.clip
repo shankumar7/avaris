@@ -1,0 +1,6 @@
+level 1-5
+length 9
+state fist closed=1,0,0,0,0
+camera 0 -4 1.2 -14  0 8.4 9 44
+camera 9 -1.0 2.2 -10  0 10 9 44
+at 0.2 tap "West touch 1"

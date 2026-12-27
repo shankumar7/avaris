@@ -1,0 +1,6 @@
+level 2-1
+length 9
+state forks forks=0,0,1,1,0,1,1
+camera 0 -1.6 1.4 -15  0 2.1 -5 46
+camera 9 0 1.7 -9.5  0 2.1 2 50
+at 0.1 tap "Mouth 1"

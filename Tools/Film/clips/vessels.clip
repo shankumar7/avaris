@@ -1,0 +1,6 @@
+level 1-4
+length 6
+camera 0 -3.4 1.9 -6  0 2.2 0 48
+camera 6 -1.6 2.2 -6.2  0 2.2 0 48
+at 0.4 tap "Vessel 1"
+at 0.7 tap "Vessel 2"

@@ -1,0 +1,6 @@
+level 2-4
+length 7
+state weirs weirs=1,0,1,1,1,2,1,1,1,1 solved
+state idle_wheels wheels=0,0,0,0,0,0,1,1,0,1,0,0,0,0,1,0,1,0,0,1,1,0 solved
+camera 0 3.6 1.4 -4.4  0 1.2 0.5 48
+camera 7 2.0 2.0 -4.6  0 1.2 0.5 48

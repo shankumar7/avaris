@@ -1,0 +1,8 @@
+level 2-4
+length 12
+state weirs weirs=1,0,1,1,1,2,1,1,1,1 solved
+state idle_wheels wheels=0,0,0,0,0,0,1,1,0,1,0,0,0,0,1,0,1,0,0,1,1,0 solved
+state drum pegs=0,0,1,2,2 home=0
+camera 0 -5 3.6 8  0 0.4 13 50
+camera 12 -2.4 4.6 7.4  0 0.4 13.6 50
+at 0.2 tap "Drum lever"

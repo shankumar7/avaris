@@ -1,0 +1,7 @@
+level 2-3
+length 9
+state halves stones=0,2,0,3,2,2,0,2 solved
+state knots places=2,0,0,1,0,1,1,0,0,2,2,0,2,0,0,1
+camera 0 3.6 3.6 -5.6  0 -0.6 7 54
+camera 9 0.6 4.8 -4.6  0 -0.4 8 54
+at 0.2 tap "Knot 3"

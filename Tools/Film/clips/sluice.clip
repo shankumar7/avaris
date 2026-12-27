@@ -1,0 +1,7 @@
+level 2-1
+length 7
+state forks forks=1,0,1,0,0,1,1 solved
+state sluices closed=0,3,4,1,6,5
+camera 0 5.5 3.0 -1.5  0 0.6 8 52
+camera 7 3.2 3.6 0.2  0 0.6 8 52
+at 0.2 tap "Gate 3"

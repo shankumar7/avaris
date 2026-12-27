@@ -1,0 +1,7 @@
+level 1-4
+length 5
+state hoppers sand=6,6,0 solved
+state channels tiles=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 solved
+camera 0 1.9 1.5 9.6  0.1 2.6 13.4 34
+camera 5 1.0 1.9 9.4  0 2.6 13.4 34
+at 0.2 turn "Turn ring 1" 3 4

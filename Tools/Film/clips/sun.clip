@@ -1,0 +1,8 @@
+level 1-1
+length 9
+state hours pillars=0,1,2,3 solved
+state weights heights=3,3,1 solved
+state sun lens=1 heliostat=16 west=4 east=6
+camera 0 -13 6.0 -9  2 3.0 6 52
+camera 9 -9.5 7.4 -12  1 4.0 7 52
+at 0.6 turn "Turn east" 3 3

@@ -1,0 +1,6 @@
+level 2-4
+length 8
+state weirs weirs=1,0,1,1,1,2,1,1,1,0
+camera 0 -14 1.4 -11.4  -8.5 1.4 -3 50
+camera 8 -12.6 2.6 -10.4  -8.5 1.4 -3 50
+at 0.1 tap "Weir 10"

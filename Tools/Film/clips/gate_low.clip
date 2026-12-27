@@ -1,0 +1,5 @@
+level 1-1
+length 7
+state hours pillars=0,1,2,3 solved
+camera 0 0.6 0.5 -30  0 6.4 14 48
+camera 7 0 1.7 -15  0 5.4 14 48

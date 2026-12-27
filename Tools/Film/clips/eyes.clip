@@ -1,0 +1,8 @@
+level 1-5
+length 7
+state fist closed=0,0,0,0,0 solved
+state gaze eyes=2,8
+camera 0 -7 3 -14  0 11 9 46
+camera 7 -4 4 -11  0 11 9 46
+at 0.4 slide "West handle" 3 0 0 2.5
+at 1.0 slide "East handle" -3 0 0 2.5

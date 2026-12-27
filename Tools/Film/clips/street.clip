@@ -1,0 +1,9 @@
+level 1-3
+length 8
+camera 0 -0.2 1.0 -28.4  0 2.0 0 46
+camera 8 0.4 1.7 -21.5  0 2.0 4 46
+at 0.5 tap "Touch lamp 1"
+at 1.5 tap "Touch lamp 2"
+at 2.5 tap "Touch lamp 3"
+at 3.5 tap "Touch lamp 4"
+at 4.5 tap "Touch lamp 5"

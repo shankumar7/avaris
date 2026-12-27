@@ -1,0 +1,7 @@
+level 2-3
+length 9
+state halves stones=0,2,0,3,2,2,0,2 solved
+state knots places=2,0,0,1,0,2,1,0,0,2,1,0,2,0,0,1 solved
+player 0 0 -2 0
+camera 0 -3.2 1.2 5  0 1 14 50
+camera 9 -1.8 1.5 6  0 1.2 14 50

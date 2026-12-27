@@ -1,0 +1,7 @@
+level 1-4
+length 5
+state hoppers sand=6,6,0 solved
+state channels tiles=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3
+camera 0 -7.6 1.8 -1.2  -12.4 2.2 0.8 48
+camera 5 -8.0 2.2 0.2  -12.4 2.3 0.9 48
+at 0.6 tap "Turn tile 20"

@@ -1,0 +1,5 @@
+level 1-6
+length 6
+state wheels pegs=5,2,6,4 solved
+camera 0 -11.6 1.5 -4.2  -17 2.9 -7.4 50
+camera 6 -10.4 2.3 -5.6  -17 2.9 -7.4 50
