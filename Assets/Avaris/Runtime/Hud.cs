@@ -63,7 +63,7 @@ namespace Avaris
     /// A stick for walking. It appears faintly in the lower left corner and answers to the finger that touched it,
     /// whatever the other fingers do.
     /// </summary>
-    public sealed class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
+    public sealed class Joystick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler, ICancelHandler
     {
         const float Reach = 74f, Rest = 0.14f;
 
@@ -114,11 +114,25 @@ namespace Avaris
 
         public void OnPointerUp(PointerEventData touch)
         {
-            if (finger == touch.pointerId) OnDisable();
+            if (finger == touch.pointerId) Release();
+        }
+
+        public void OnCancel(BaseEventData _) => Release();
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) Release();
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) Release();
         }
 
         /// <summary>Hiding the stick, for example by opening a panel, also lets go of it.</summary>
-        void OnDisable()
+        void OnDisable() => Release();
+
+        void Release()
         {
             finger = null;
             Move(Vector2.zero);
