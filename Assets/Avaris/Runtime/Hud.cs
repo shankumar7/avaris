@@ -155,6 +155,9 @@ namespace Avaris
         CanvasGroup captionGroup;
         RectTransform captionBox, captionPlate;
         Rect shownSafeArea;
+        float shownSafeWidth;
+        float inventoryWidth;
+        readonly List<string> inventoryItems = new List<string>();
         Coroutine captionRoutine;
 
         public static Hud Create(Transform parent)
@@ -209,10 +212,20 @@ namespace Avaris
 
         void Update()
         {
-            if (Screen.safeArea == shownSafeArea || Screen.width == 0) return;
-            shownSafeArea = Screen.safeArea;
-            safe.anchorMin = new Vector2(shownSafeArea.xMin / Screen.width, shownSafeArea.yMin / Screen.height);
-            safe.anchorMax = new Vector2(shownSafeArea.xMax / Screen.width, shownSafeArea.yMax / Screen.height);
+            if (Screen.width == 0) return;
+            var changed = false;
+            if (Screen.safeArea != shownSafeArea)
+            {
+                shownSafeArea = Screen.safeArea;
+                safe.anchorMin = new Vector2(shownSafeArea.xMin / Screen.width, shownSafeArea.yMin / Screen.height);
+                safe.anchorMax = new Vector2(shownSafeArea.xMax / Screen.width, shownSafeArea.yMax / Screen.height);
+                changed = true;
+            }
+            if (Mathf.Abs(safe.rect.width - shownSafeWidth) > 0.5f) changed = true;
+            if (!changed) return;
+            shownSafeWidth = safe.rect.width;
+            LayoutInventory();
+            PlaceCaption();
         }
 
         public void ShowPlayControls(bool playing, bool focused)
@@ -227,21 +240,56 @@ namespace Avaris
             ShowStick();
         }
 
-        void ShowStick() => stick.gameObject.SetActive(walking && Preferences.Joystick);
+        void ShowStick()
+        {
+            stick.gameObject.SetActive(walking && Preferences.Joystick);
+            PlaceCaption();
+        }
 
         void OnDestroy() => Preferences.Changed -= ShowStick;
 
         public void ShowInventory(IEnumerable<string> items)
         {
+            inventoryItems.Clear();
+            if (items != null) inventoryItems.AddRange(items);
+            LayoutInventory();
+            PlaceCaption();
+        }
+
+        void LayoutInventory()
+        {
             foreach (Transform child in inventory) Destroy(child.gameObject);
-            var x = -64f; // From the right corner inward; the left one belongs to the stick.
-            foreach (var id in items)
+            var count = inventoryItems.Count;
+            if (count == 0)
+            {
+                inventoryWidth = 0f;
+                Place(inventory, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-28f, 28f), new Vector2(-28f, 92f));
+                return;
+            }
+            const float rightMargin = 28f, stickReserve = 270f;
+            const float fullSize = 64f, minSize = 44f, fullGap = 8f, minGap = 4f;
+            var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
+            var maxWidth = Mathf.Max(minSize, room - rightMargin - stickReserve);
+            var size = fullSize;
+            var gap = fullGap;
+            if (count * size + (count - 1) * gap > maxWidth)
+                gap = count > 1 ? Mathf.Max(minGap, (maxWidth - count * size) / (count - 1)) : 0f;
+            if (count * size + (count - 1) * gap > maxWidth)
+            {
+                gap = count > 1 ? minGap : 0f;
+                size = Mathf.Max(minSize, (maxWidth - (count - 1) * gap) / count);
+            }
+            inventoryWidth = count * size + (count - 1) * gap;
+            Place(inventory, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-rightMargin - inventoryWidth, 28f), new Vector2(-rightMargin, 28f + size));
+            var margin = Mathf.Round(size * 0.2f);
+            var x = -size;
+            foreach (var id in inventoryItems)
             {
                 var item = Catalog.FindItem(id);
                 var slot = MakeButton(inventory, () => Caption($"{item.Title}. {item.Text}", 5f), new Color(0f, 0f, 0f, 0.35f));
-                Place(slot, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(x, 0f), new Vector2(x + 64f, 64f));
-                AddGlyph(slot, item.Glyph, 13f);
-                x -= 74f;
+                Place(slot, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(x, 0f), new Vector2(x + size, size));
+                AddGlyph(slot, item.Glyph, margin);
+                x -= size + gap;
             }
         }
 
@@ -308,13 +356,17 @@ namespace Avaris
         /// </summary>
         void PlaceCaption()
         {
-            const float width = 740f, corner = 270f;
-            var room = safe.rect.width;
+            const float width = 740f, platePad = 22f, margin = 28f, stickRight = 254f;
+            var room = safe.rect.width > 0f ? safe.rect.width : 1280f;
             var wide = Mathf.Min(width, room - 48f);
-            var low = room - 2f * corner >= width ? 30f : stick.gameObject.activeSelf ? 266f : 112f;
+            var stickOn = stick.gameObject.activeSelf;
+            var leftCorner = (stickOn ? stickRight : margin) + platePad;
+            var rightCorner = (inventory.gameObject.activeSelf && inventoryWidth > 0f ? margin + inventoryWidth : margin) + platePad;
+            var fitsLow = room - 2f * Mathf.Max(leftCorner, rightCorner) >= wide;
+            var low = fitsLow ? 30f : stickOn ? 266f : 112f;
             Place(captionBox, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-wide * 0.5f, low), new Vector2(wide * 0.5f, low + 150f));
             var words = new Vector2(Mathf.Min(caption.preferredWidth, wide), caption.preferredHeight);
-            Place(captionPlate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-words.x * 0.5f - 22f, -12f), new Vector2(words.x * 0.5f + 22f, words.y + 10f));
+            Place(captionPlate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-words.x * 0.5f - platePad, -12f), new Vector2(words.x * 0.5f + platePad, words.y + 10f));
         }
 
         // --- Panels
