@@ -107,7 +107,7 @@ namespace Avaris.Core.Tests
             journey.CompleteLevel("1-1");
             Assert.AreEqual(1f, journey.Completion("1-1"), 1e-5);
             // Discoveries of unfinished levels count half each.
-            Assert.AreEqual((1f + (LevelRules.All.Count() - 1) * 0.5f) / 6f, journey.ChapterCompletion(0), 1e-5);
+            Assert.AreEqual((1f + (LevelRules.All.Count(l => l.Id.StartsWith("1-")) - 1) * 0.5f) / 6f, journey.ChapterCompletion(0), 1e-5);
             Assert.IsTrue(journey.Data.Unlocked.Contains("1-2"));
             Assert.AreEqual("1-2", journey.Data.Level);
             Assert.IsTrue(journey.CanEnter("1-2"));

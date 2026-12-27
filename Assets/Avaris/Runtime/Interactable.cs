@@ -315,6 +315,61 @@ namespace Avaris
         }
     }
 
+    /// <summary>A loose piece on a flat surface. It goes wherever the finger takes it; a tap does something else to it.</summary>
+    public sealed class CarryMechanism : Interactable
+    {
+        /// <summary>A point on the surface, and the way it faces.</summary>
+        public Vector3 SurfacePoint, SurfaceFront;
+        public event Action Lifted;
+        /// <summary>The finger moved it. The argument is where its origin is now, on the surface.</summary>
+        public event Action<Vector3> Moved;
+        public event Action<Vector3> Dropped;
+
+        Vector3 offset, at;
+        bool dragging;
+
+        public override bool CanDrag => true;
+
+        public override void DragBegin(DragInfo drag)
+        {
+            if (Locked || !Find(drag, out var point))
+            {
+                Refuse();
+                return;
+            }
+            dragging = true;
+            // The piece keeps the place under the finger by which it was taken.
+            offset = Flatten(transform.position) - Flatten(drag.Grab);
+            at = Flatten(point) + offset;
+            Lifted?.Invoke();
+        }
+
+        public override void Drag(DragInfo drag)
+        {
+            if (!dragging || !Find(drag, out var point)) return;
+            at = point + offset;
+            Moved?.Invoke(at);
+        }
+
+        public override void DragEnd()
+        {
+            if (!dragging) return;
+            dragging = false;
+            Dropped?.Invoke(at);
+        }
+
+        Vector3 Flatten(Vector3 point) => point - SurfaceFront * Vector3.Dot(point - SurfacePoint, SurfaceFront);
+
+        bool Find(DragInfo drag, out Vector3 point)
+        {
+            var ray = drag.Camera.ScreenPointToRay(new Vector3(drag.Position.x, drag.Position.y, 0f));
+            var toward = Vector3.Dot(ray.direction, SurfaceFront);
+            var distance = toward > -0.05f ? -1f : Vector3.Dot(SurfacePoint - ray.origin, SurfaceFront) / toward;
+            point = ray.origin + ray.direction * distance;
+            return distance > 0f;
+        }
+    }
+
     /// <summary>A lever that is pulled down, by tap or drag, and swings back.</summary>
     public sealed class LeverMechanism : Interactable
     {

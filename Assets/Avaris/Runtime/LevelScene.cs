@@ -44,6 +44,8 @@ namespace Avaris
                 case GranaryOfHours.LevelId: return place.AddComponent<GranaryLevel>();
                 case BuriedColossus.LevelId: return place.AddComponent<ColossusLevel>();
                 case Meridian.LevelId: return place.AddComponent<MeridianLevel>();
+                case RootAndLintel.LevelId: return place.AddComponent<RootLevel>();
+                case TurningBridge.LevelId: return place.AddComponent<BridgeLevel>();
                 default: throw new ArgumentException($"There is no level {id}");
             }
         }
@@ -64,6 +66,11 @@ namespace Avaris
             Sounds.StartWind(Player.Camera.gameObject);
             Build();
             Interaction.Walking += GroundMark.Create(transform).Show;
+            Interaction.NoWay += () =>
+            {
+                Sounds.Play(Sound.Knock, Player.transform.position, 0.4f);
+                Hud.Caption("No way leads there now.", 1.8f);
+            };
             gameObject.AddComponent<TouchMarkers>().Begin(this, Hud);
 
             Puzzles.Restore(Save.Puzzles);

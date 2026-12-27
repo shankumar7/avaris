@@ -127,6 +127,8 @@ namespace Avaris
         public bool Active = true;
         /// <summary>A walk began, to this place.</summary>
         public event Action<Vector3> Walking;
+        /// <summary>Something was tapped that no way leads to at the moment.</summary>
+        public event Action NoWay;
 
         readonly PointerGestures gestures = new PointerGestures();
         Interactable held;
@@ -274,7 +276,11 @@ namespace Avaris
         void WalkTo(Waypoint goal, Vector3? face, Action then = null)
         {
             var points = Graph.Route(NearestInSight(), goal).Select(p => p.Position.ToUnity()).ToList();
-            if (points.Count == 0) return;
+            if (points.Count == 0)
+            {
+                NoWay?.Invoke();
+                return;
+            }
             if (points.Count > 1)
             {
                 // Do not step back to a point the player has already passed on the way.

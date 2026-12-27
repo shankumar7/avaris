@@ -25,40 +25,54 @@ namespace Avaris
             return -0.09f + ripple + wild * (ridge * ridge * 13f - 1.5f) + start;
         }
 
-        public static void Build(Transform parent)
+        public static void Build(Transform parent) => Ground(parent, Surface.Sand, Height);
+
+        /// <summary>Land as far as the haze, with this height at every place.</summary>
+        public static void Ground(Transform parent, Surface surface, System.Func<float, float, float> height)
         {
-            // Rings that widen with distance: detail near the player, few triangles far away.
-            const int Around = 160, Rings = 84;
-            var vertices = new Vector3[Around * Rings + 1];
-            var uvs = new Vector2[vertices.Length];
-            var triangles = new System.Collections.Generic.List<int>();
+            // Rings about a metre apart where people walk, wider and with fewer corners toward the haze.
             var middle = new Vector3(0f, 0f, -8f);
-            vertices[0] = middle + Vector3.up * Height(middle.x, middle.z);
-            for (var r = 0; r < Rings; r++)
+            var vertices = new System.Collections.Generic.List<Vector3> { middle + Vector3.up * height(middle.x, middle.z) };
+            var triangles = new System.Collections.Generic.List<int>();
+            int inner = 0, before = 1;
+            for (var radius = 1.1f; radius < 600f; radius += 1.1f + Mathf.Max(0f, radius - 48f) * 0.15f)
             {
-                var radius = 1.1f * (r + 1) + Mathf.Pow(r / (float)Rings, 4f) * 520f;
-                for (var a = 0; a < Around; a++)
+                var around = radius < 3.5f ? 20 : radius < 7f ? 40 : radius < 14f || radius > 75f ? 80 : 160;
+                var outer = vertices.Count;
+                for (var i = 0; i < around; i++)
                 {
-                    var angle = a * Mathf.PI * 2f / Around;
+                    var angle = i * Mathf.PI * 2f / around;
                     var x = middle.x + Mathf.Sin(angle) * radius;
                     var z = middle.z + Mathf.Cos(angle) * radius;
-                    var index = 1 + r * Around + a;
-                    vertices[index] = new Vector3(x, Height(x, z), z);
-                    var next = 1 + r * Around + (a + 1) % Around;
-                    if (r == 0) triangles.AddRange(new[] { 0, index, next });
-                    else triangles.AddRange(new[] { index - Around, index, next, index - Around, next, next - Around });
+                    vertices.Add(new Vector3(x, height(x, z), z));
                 }
+                // Close the band between two rings, whatever their numbers of corners.
+                for (int i = 0, j = 0; i < before || j < around;)
+                {
+                    if ((j + 1) * before <= (i + 1) * around)
+                    {
+                        triangles.AddRange(new[] { inner + i % before, outer + j, outer + (j + 1) % around });
+                        j++;
+                    }
+                    else
+                    {
+                        if (before > 1) triangles.AddRange(new[] { inner + i, outer + j % around, inner + (i + 1) % before });
+                        i++;
+                    }
+                }
+                (inner, before) = (outer, around);
             }
-            for (var i = 0; i < vertices.Length; i++) uvs[i] = new Vector2(vertices[i].x, vertices[i].z) / 5f;
-            var mesh = new Mesh { name = "Desert", vertices = vertices, uv = uvs };
+            var uvs = new Vector2[vertices.Count];
+            for (var i = 0; i < uvs.Length; i++) uvs[i] = new Vector2(vertices[i].x, vertices[i].z) / 5f;
+            var mesh = new Mesh { name = "Ground", vertices = vertices.ToArray(), uv = uvs };
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateNormals();
             mesh.RecalculateTangents();
-            var desert = new GameObject("Desert");
-            desert.transform.SetParent(parent, false);
-            desert.AddComponent<MeshFilter>().sharedMesh = mesh;
-            desert.AddComponent<MeshRenderer>().sharedMaterial = Palette.Get(Surface.Sand);
-            desert.AddComponent<MeshCollider>().sharedMesh = mesh;
+            var ground = new GameObject("Ground");
+            ground.transform.SetParent(parent, false);
+            ground.AddComponent<MeshFilter>().sharedMesh = mesh;
+            ground.AddComponent<MeshRenderer>().sharedMaterial = Palette.Get(surface);
+            ground.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         /// <summary>Sun, sky and haze. Returns the sun, so that a level can move it.</summary>

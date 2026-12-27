@@ -133,6 +133,10 @@ namespace Avaris.Editor
                 Make(Surface.Glow, "#5CF0DE", 0.5f, 0f, null, 1.6f),
                 Make(Surface.Light, "#FFD489", 0.6f, 0f, null, 1.4f),
                 Make(Surface.Mirror, "#E9DFC8", 0.93f, 1f),
+                Make(Surface.Moss, "#5B7432", 0.06f, 0f, sandNormal),
+                Make(Surface.Bark, "#5E4632", 0.1f, 0f, stoneNormal),
+                Make(Surface.Leaf, "#3F6B34", 0.12f),
+                Make(Surface.Water, "#1B4A4C", 0.94f, 0.1f, sandNormal),
             };
             palette.beam = LoadOrCreate($"{Root}/Art/Materials/Beam.mat", () => new Material(Shader.Find("Sprites/Default")));
             var sky = LoadOrCreate($"{Root}/Art/Materials/Sky.mat", () => new Material(Shader.Find("Skybox/Procedural")));
@@ -144,7 +148,7 @@ namespace Avaris.Editor
             EditorUtility.SetDirty(sky);
             palette.sky = sky;
             // In the order of the Track enum.
-            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian" }.Select(name =>
+            palette.music = new[] { "gate", "hall", "street", "granary", "colossus", "meridian", "root", "bridge" }.Select(name =>
             {
                 var path = $"{Root}/Art/Music/{name}.ogg";
                 var importer = (AudioImporter)AssetImporter.GetAtPath(path);

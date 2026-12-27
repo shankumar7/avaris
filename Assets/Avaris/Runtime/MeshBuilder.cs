@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Avaris
 {
-    public enum Surface { Stone, Dark, Gold, Glaze, Pale, Sand, Glow, Light, Mirror }
+    public enum Surface { Stone, Dark, Gold, Glaze, Pale, Sand, Glow, Light, Mirror, Moss, Bark, Leaf, Water }
 
     /// <summary>
     /// Builds the game's original geometry from code. Faces are flat shaded and textured in metres. Every face is

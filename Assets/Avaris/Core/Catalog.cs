@@ -31,7 +31,7 @@ namespace Avaris.Core
         };
 
         /// <summary>Levels that exist. Everything else is shown as not yet uncovered.</summary>
-        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6" };
+        public static readonly HashSet<string> Playable = new HashSet<string> { "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2" };
 
         public static readonly Item[] Items =
         {
@@ -49,6 +49,10 @@ namespace Avaris.Core
                 Text = "One knot for each morning. Toward the end the knots stand closer together, as if to save cord." },
             new Item { Id = "short_hand", Title = "The Short Hand", Glyph = "dusk", Level = "1-6",
                 Text = "The hand of a small clock. It is worn on the side that would touch if someone kept pushing it back." },
+            new Item { Id = "tied_twig", Title = "The Tied Twig", Glyph = "twin", Level = "2-1",
+                Text = "Two young branches bound together so that they would grow as one. The cord is still there. The tree is not." },
+            new Item { Id = "lamp_oil", Title = "The Sixteenth Measure", Glyph = "lamp", Level = "2-2",
+                Text = "A small flask, full. Someone carried it across and never said that there had been more." },
         };
 
         public static readonly Story[] Stories =
@@ -152,6 +156,40 @@ namespace Avaris.Core
             new Story { Id = "held_noon", Title = "Sixth Memory: Held", Level = "1-6", IsMemory = true,
                 Text = "Someone reaches up and holds the great hand still. For one breath nothing in the square has a shadow.\n"
                     + "\"When it moves again,\" they say, \"it will be because you let it.\"" },
+
+            new Story { Id = "forest_edge", Title = "At the Edge of the Trees", Level = "2-1",
+                Text = "We did not flee. We put out the fires and swept the floors,\nand the last one through each door closed it." },
+            new Story { Id = "seed_rule", Title = "The Fair Forks", Level = "2-1",
+                Text = "Each fork sends one seed to this side and the next to the other.\nNobody here was ever chosen twice running." },
+            new Story { Id = "seed_marks", Title = "When to Stop", Level = "2-1",
+                Text = "When every fork leans toward its gold, stop.\nOne seed more is one too many." },
+            new Story { Id = "sluice_rule", Title = "Closing the Water", Level = "2-1",
+                Text = "We closed the water from the spring down, gate after gate,\nso that nobody had to shut it on a neighbour who was still drinking." },
+            new Story { Id = "court_rule", Title = "The Root Court", Level = "2-1",
+                Text = "A stump keeps its years in rings.\nIn every row and in every line stand one, two, three and four, and none of them twice." },
+            new Story { Id = "court_sight", Title = "The Stones at the Edge", Level = "2-1",
+                Text = "Each stone wears one notch for every stump that it can see.\nThe tall hide the short behind them. It is not unkind. It is only height." },
+            new Story { Id = "log_rule", Title = "Two Families on a Log", Level = "2-1",
+                Text = "Neither would turn back, and the log was narrow.\nThey stepped, and stepped over one another, and in the end all of them arrived." },
+            new Story { Id = "last_gate", Title = "Seventh Memory: The Last Gate", Level = "2-1", IsMemory = true,
+                Text = "You are the last one at the water. You close the lowest gate and keep your hand on it until you cannot hear the stream.\n"
+                    + "Nobody asked you to wait. It is not in the order of work." },
+
+            new Story { Id = "lake_order", Title = "The Order of Work", Level = "2-2",
+                Text = "First the hearths. Then the water. Then the mill, and the songs.\nThe bridges last, because someone has to walk home." },
+            new Story { Id = "pond_rule", Title = "A Children's Game", Level = "2-2",
+                Text = "Begin on the gold one. End on the pale one.\nMiss no stone, and wake no stone twice." },
+            new Story { Id = "deck_rule", Title = "The Carpenter", Level = "2-2",
+                Text = "Six planks, and not one of them straight. That was all the forest would give us.\nIt was enough. It is always exactly enough, if you turn things." },
+            new Story { Id = "bridge_rule", Title = "The Keeper of the Bridges", Level = "2-2",
+                Text = "A wheel turns the posts whose signs it wears, each by a quarter, the way the sun goes.\nI never built a bridge that could not be undone." },
+            new Story { Id = "bridge_wind", Title = "Carved in a Handrail", Level = "2-2",
+                Text = "Whoever is last, leave them turned toward the south.\nThere will be someone. There is always someone." },
+            new Story { Id = "lamp_rule", Title = "Four Walkers", Level = "2-2",
+                Text = "One is quick. One needs two measures of oil to cross, one needs five, and the old one eight.\nThe bridge holds two, nobody walks without the lamp, and the lamp holds fifteen." },
+            new Story { Id = "carried_lamp", Title = "Eighth Memory: The Lamp", Level = "2-2", IsMemory = true,
+                Text = "You carry the lamp back across for the ones who are slow. Each time, fewer are waiting on the other side.\n"
+                    + "The last time you go back for nobody. You simply go back." },
         };
 
         public static readonly Achievement[] Achievements =
@@ -167,6 +205,8 @@ namespace Avaris.Core
             new Achievement { Id = "level_1_4", Title = "Nothing Wasted", Glyph = "seed", Text = "Open the Granary of Hours." },
             new Achievement { Id = "level_1_5", Title = "Heart of Stone", Glyph = "eye", Text = "Pass through the Buried Colossus." },
             new Achievement { Id = "level_1_6", Title = "Noon", Glyph = "zenith", Text = "Finish the Lost Sands." },
+            new Achievement { Id = "level_2_1", Title = "In Good Order", Glyph = "seed", Text = "Pass Root and Lintel." },
+            new Achievement { Id = "level_2_2", Title = "Undone and Done", Glyph = "water", Text = "Cross the turning bridges." },
             new Achievement { Id = "rememberer", Title = "Rememberer", Glyph = "spiral", Text = "Recover four memories." },
         };
 

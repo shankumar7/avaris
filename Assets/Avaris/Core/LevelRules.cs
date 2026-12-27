@@ -15,7 +15,8 @@ namespace Avaris.Core
         /// <summary>Shown when the level is finished.</summary>
         public string Farewell = "";
 
-        public static readonly LevelRules[] All = { GateOfAwakening.Rules, WeighingHall.Rules, StreetOfShadows.Rules, GranaryOfHours.Rules, BuriedColossus.Rules, Meridian.Rules };
+        public static readonly LevelRules[] All = { GateOfAwakening.Rules, WeighingHall.Rules, StreetOfShadows.Rules, GranaryOfHours.Rules, BuriedColossus.Rules, Meridian.Rules,
+            RootAndLintel.Rules, TurningBridge.Rules };
 
         public static LevelRules Find(string id) => All.First(l => l.Id == id);
     }

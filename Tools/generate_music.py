@@ -249,6 +249,55 @@ def meridian():
     p.write()
 
 
+def root():
+    """Shade after the sand: wood answering wood, one voice at a time, and drops that fall in their own time."""
+    p = Piece("root", 72, 96, 21)
+    chords = ((41, (53, 57, 60, 67)), (43, (55, 59, 62, 69)), (38, (53, 57, 62, 64)), (36, (52, 55, 60, 67)), (41, (53, 57, 64, 69)), (43, (55, 59, 62, 67)))
+    for part, (low, notes) in enumerate(chords):
+        start = part * 16
+        p.pad((low, *notes[:3]), start, 16, 0.085, 3.0)
+        for bar in range(4):
+            at = start + bar * 4
+            p.pluck(low if bar % 2 == 0 else low + 7, at, 0.28, -0.15, 3.0, 0.8)
+            # A short call on one side, its answer upside down on the other.
+            for step, voice in enumerate((0, 2, 3) if bar % 2 == 0 else (3, 1, 0)):
+                p.bar(notes[voice] + 12, at + 1 + step * 0.5, 0.13, -0.55 if bar % 2 == 0 else 0.55, 1.4)
+            if bar == 3:
+                p.pluck(notes[2] + 12, at + 3, 0.14, 0.3, 2.2, 0.9)
+        p.drum(start, 0.14, 50)
+        p.drum(start + 8, 0.09, 57, 0.2)
+        for _ in range(5):
+            p.bar(notes[p.random.integers(4)] + 24, start + p.random.random() * 15, 0.035, p.random.uniform(-0.8, 0.8), 1.0)
+    for at, note, length in ((18, 69, 3), (21, 71, 1), (22, 74, 4), (28, 72, 3), (34, 69, 2), (36, 67, 1), (37, 65, 4), (66, 76, 3), (69, 74, 1), (70, 72, 3), (74, 69, 4), (82, 71, 2), (84, 67, 5)):
+        p.breath(note, at, length, 0.095, 0.15)
+    p.write()
+
+
+def bridge():
+    """Rowing time. Two strings go round in opposite directions and meet on the same note once in every turn."""
+    p = Piece("bridge", 92, 144, 22)
+    chords = ((40, (52, 59, 64, 67)), (36, (55, 60, 64, 71)), (43, (55, 59, 62, 69)), (38, (54, 57, 62, 66)), (40, (55, 59, 64, 71)), (45, (52, 57, 60, 67)), (36, (52, 55, 60, 67)), (47, (54, 59, 62, 66)))
+    for part, (low, notes) in enumerate(chords):
+        start = part * 18
+        p.pad((low, *notes[:3]), start, 18, 0.08)
+        for bar in range(6):
+            at = start + bar * 3
+            p.pluck(low + (7 if bar % 2 else 0), at, 0.26, 0.0, 2.6, 0.8)
+            if bar % 2 == 0:
+                p.drum(at, 0.12, 54)
+            p.shaker(at + 1, 0.028, 0.5)
+            p.shaker(at + 2, 0.022, -0.5)
+            for step in range(6):
+                turn = (bar * 6 + step) % 4
+                if step % 2 == 0 or part % 4 > 1:
+                    p.pluck(notes[turn] + 12, at + step / 2, 0.085, -0.5, 1.5, 0.95)
+                if step % 2 == 0:
+                    p.bar(notes[-turn % 4] + 12, at + step / 2, 0.075, 0.5, 1.3)
+    for at, note, length in ((36, 74, 3), (39, 71, 2), (41, 69, 1), (42, 67, 5), (54, 66, 2), (56, 69, 1), (57, 74, 6), (90, 76, 3), (93, 72, 2), (95, 71, 1), (96, 69, 5), (108, 67, 2), (110, 71, 1), (111, 76, 4), (126, 78, 2), (128, 74, 1), (129, 71, 7)):
+        p.breath(note, at, length, 0.10, -0.1)
+    p.write()
+
+
 if __name__ == "__main__":
-    for piece in (gate, hall, street, granary, colossus, meridian):
+    for piece in (gate, hall, street, granary, colossus, meridian, root, bridge):
         piece()

@@ -29,6 +29,8 @@ namespace Avaris
         public event Action FocusChanged;
         /// <summary>The on-screen stick, -1..1 each way.</summary>
         public Vector2 Stick;
+        /// <summary>Nobody walks onto ground lower than this.</summary>
+        public float WaterLine = float.NegativeInfinity;
 
         CharacterController body;
         readonly Queue<Vector3> route = new Queue<Vector3>();
@@ -175,8 +177,8 @@ namespace Avaris
         /// <summary>Nobody walks off an edge by accident: a step without ground slides along it, or is not taken.</summary>
         Vector3 StayOnGround(Vector3 move)
         {
-            bool Ground(Vector3 step) => step == Vector3.zero || Physics.Raycast(transform.position + step.normalized * 0.3f + Vector3.up, Vector3.down, out _, 1.8f, WorldMask, QueryTriggerInteraction.Ignore);
-            if (Ground(move) || !Physics.Raycast(transform.position + Vector3.up, Vector3.down, out _, 1.8f, WorldMask, QueryTriggerInteraction.Ignore)) return move;
+            bool Ground(Vector3 step) => step == Vector3.zero || Physics.Raycast(transform.position + step.normalized * 0.3f + Vector3.up, Vector3.down, out var hit, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) && hit.point.y > WaterLine;
+            if (Ground(move) || !Physics.Raycast(transform.position + Vector3.up, Vector3.down, out var here, 1.8f, WorldMask, QueryTriggerInteraction.Ignore) || here.point.y <= WaterLine) return move;
             Vector3 alongX = new Vector3(move.x, 0f, 0f), alongZ = new Vector3(0f, 0f, move.z);
             if (Mathf.Abs(move.x) > Mathf.Abs(move.z) && Ground(alongX)) return alongX;
             if (Ground(alongZ)) return alongZ;
