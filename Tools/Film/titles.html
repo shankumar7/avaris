@@ -22,8 +22,13 @@ function gold(y,size,ctx=g){const f=ctx.createLinearGradient(0,y-size*.72,0,y+si
   f.addColorStop(0,'#fff6e0');f.addColorStop(.38,'#f3d9a4');f.addColorStop(.62,'#d9a659');f.addColorStop(1,'#f0cf92');return f}
 
 function letter(c,x,y,size,weight,{scale=1,blur=0,alpha=1,fill,shade=.75}={}){
-  if(alpha<=0)return;g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=alpha;g.textAlign='center';g.font=`${weight} ${size}px Cinzel`;
-  if(blur>.3)g.filter=`blur(${blur}px)`;
+  if(alpha<=0)return;
+  if(blur>.3){ // On a small sheet of its own: blurring the whole picture for every letter takes seconds.
+    const side=Math.ceil(size*2.4+blur*6),one=layer(side,side),two=layer(side,side),keep=g;
+    g=one.getContext('2d');letter(c,side/2,side/2+size*.35,size,weight,{fill,shade});
+    const soft=two.getContext('2d');soft.filter=`blur(${blur}px)`;soft.drawImage(one,0,0);
+    g=keep;g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=alpha;g.drawImage(two,-side/2,-side/2-size*.35);g.restore();return}
+  g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=alpha;g.textAlign='center';g.font=`${weight} ${size}px Cinzel`;
   if(shade){g.shadowColor=`rgba(18,9,2,${shade})`;g.shadowBlur=size*.32;g.fillStyle='#1a0f06';g.fillText(c,0,0);g.fillText(c,0,0);g.shadowBlur=0;g.fillStyle='rgba(60,32,10,.9)';g.fillText(c,0,size*.018)}
   g.fillStyle=fill||gold(0,size);g.fillText(c,0,0);g.restore()}
 
@@ -33,20 +38,26 @@ function hair(x0,x1,y,alpha,thick=2){const f=g.createLinearGradient(x0,0,x1,0);f
 function glow(x,y,rx,ry,colour,alpha){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=clamp(alpha);g.translate(x,y);g.scale(rx,ry);
   const f=g.createRadialGradient(0,0,0,0,0,1);f.addColorStop(0,`rgba(${colour},1)`);f.addColorStop(.25,`rgba(${colour},.42)`);f.addColorStop(.6,`rgba(${colour},.09)`);f.addColorStop(1,`rgba(${colour},0)`);g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()}
 
+// Darkens the picture softly behind words, so that they can be read over bright sand.
+function dim(y,rx,ry,alpha){g.save();g.translate(W/2,y);g.scale(rx,ry);const f=g.createRadialGradient(0,0,0,0,0,1);for(let i=0;i<=8;i++)f.addColorStop(i/8,`rgba(14,7,2,${alpha*soft(1-i/8)})`);g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()}
+
 // --- Quiet words: they come out of the haze letter by letter and keep drifting apart.
 function whisper(words,t,length){
-  const size=74,y=806,out=ease((t-length+.7)/.7),gap=mix(19,31,t/length),row=letters(words,`500 ${size}px Cinzel`,gap);
+  const size=74,y=806,out=ease((t-length+.7)/.7),gap=mix(19,31,t/length),row=letters(words,`600 ${size}px Cinzel`,gap);
+  dim(y-20,1250,230,.78*soft(t/.8)*(1-out));
   row.forEach((l,i)=>{const from=Math.abs(i-(row.length-1)/2)/row.length*1.1,into=ease((t-from)/.85);
-    letter(l.c,W/2+l.x,y,size,500,{alpha:into*(1-out),blur:(1-into)*16+out*14,scale:mix(1.25,1,into)})});
+    letter(l.c,W/2+l.x,y,size,600,{fill:'#fff4dc',shade:.75*into,alpha:into*(1-out),blur:(1-into)*16+out*14,scale:mix(1.25,1,into)})});
   const half=420*ease((t-.2)/1.3)*(1-out*.5);hair(W/2-half,W/2+half,y+44,(1-out)*.9);
   glow(W/2+mix(-700,700,t/length),y-24,330,90,'255,196,110',.20*Math.sin(Math.PI*clamp(t/length)))}
 
 // --- Struck words: "EVERY WALL|IS A MECHANISM", one part for every two beats.
-function strike(words,t,length,beat){
+function low(words,t,length,beat){strike(words,t,length,beat,824,112)}
+function strike(words,t,length,beat,middle=H/2,largest=172){
   const parts=words.split('|'),each=length/parts.length,n=Math.min(parts.length-1,Math.floor(t/each+1e-4)),u=t-n*each,part=parts[n];
-  let size=172,gap=20;for(;;){const r=letters(part,`700 ${size}px Cinzel`,gap),wide=r.length?r[r.length-1].x*2+r[r.length-1].w:0;if(wide<1560)break;size-=6;gap=size*.115}
-  const y=H/2+size*.36,hit=ease(u/.17),scale=mix(1.55,1,hit)*(1+.035*u/each),out=n===parts.length-1?ease((u-each+.16)/.16):0;
+  let size=largest,gap=largest*.115;for(;;){const r=letters(part,`700 ${size}px Cinzel`,gap),wide=r.length?r[r.length-1].x*2+r[r.length-1].w:0;if(wide<1560)break;size-=6;gap=size*.115}
+  const y=middle+size*.36,hit=ease(u/.17),scale=mix(1.55,1,hit)*(1+.035*u/each),out=n===parts.length-1?ease((u-each+.16)/.16):0;
   const row=letters(part,`700 ${size}px Cinzel`,gap+10*u/each);
+  dim(middle,1500,size*2.6,.62*clamp(t/.12)*(1-out));
   g.save();g.translate(W/2,y);g.scale(scale,scale);
   for(const l of row)letter(l.c,l.x,0,size,700,{alpha:clamp(u/.05)*(1-out),blur:(1-hit)*12+out*18});
   g.restore();
@@ -79,6 +90,7 @@ function logo(words,t,length,beat){
   const b=t/beat,hold=t-8*beat;g.fillStyle='#050302';g.fillRect(0,0,W,H);
   const small=soft((b-4.35)/.9),cx=W/2,cy=mix(H/2,322,small),R=mix(338,104,small)*(1+.012*t/length),lit=b<4?0:mix(.85,1,.5+.5*Math.sin(t*3)),wake=fall(t-4*beat,.32),hit=fall(hold,.4);
   glow(cx,cy,mix(760,1250,small),mix(620,660,small),'150,82,26',.30*clamp(b/2)+.35*lit*.6+.5*wake);
+  if(t<.7){glow(cx,cy,1250,1100,'96,226,220',1.1*fall(t,.16));glow(cx,cy,620,620,'225,255,250',1.1*fall(t,.12))} // What is left of the portal.
   rays(cx,cy,t,clamp((b-3.9)*2)*.9+wake);dust(t+9,clamp(b/1.5));
   // Every beat turns the dial one notch, as in the game.
   const step=Math.floor(b),into=clamp((b-step)/.42),back=1+2.2*Math.pow(into-1,3)+1.2*Math.pow(into-1,2),turn=(n,by)=>(Math.min(step,4)-4+(step<4?back-1:0))*by*n;
@@ -122,7 +134,7 @@ function maker(words,t,length,beat){
   const into=ease((t-beat*1.4)/.6);g.save();g.textAlign='center';g.letterSpacing='3px';g.globalAlpha=into*(1-out);if(into<1)g.filter=`blur(${(1-into)*8}px)`;g.fillStyle='#f3e4c8';g.font='400 50px Jost';g.fillText(words,W/2,722);
   g.letterSpacing='.4px';g.globalAlpha=.62*into*(1-out);g.font='400 20px Jost';g.fillStyle='#cdbb9d';g.fillText('Avaris is not sponsored by or affiliated with Unity Technologies or its affiliates. Unity is a trademark or registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere.',W/2,1018);g.restore()}
 
-const kinds={whisper,strike,logo,maker};
+const kinds={whisper,strike,low,logo,maker};
 window.draw=(kind,words,t,length,beat)=>{main.reset();g=main;kinds[kind](words,t,length,beat);return canvas.toDataURL(kind==='logo'||kind==='maker'?'image/jpeg':'image/png',.97)};
 window.ready=Promise.all([500,700].map(w=>document.fonts.load(`${w} 40px Cinzel`)).concat(document.fonts.load('400 40px Jost'))).then(()=>true);
 </script>

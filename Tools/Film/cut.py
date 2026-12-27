@@ -35,7 +35,7 @@ def read(path):
             song = [float(w) for w in rest]
         elif kind in ("shot", "splash"):
             name = rest.pop(0) if kind == "shot" else "splash"
-            item = dict(kind=kind, clip=name, beats=float(rest.pop(0)), start=0.0, texts=[], speed=1.0, into=0.0, out=0.0, flash=0.0, shake=0.0, whip=0.0, up=0.0, push=0.0)
+            item = dict(kind=kind, clip=name, beats=float(rest.pop(0)), start=0.0, texts=[], speed=1.0, into=0.0, out=0.0, flash=0.0, shake=0.0, whip=0.0, up=0.0, push=0.0, light=1.0)
             while rest:
                 key = rest.pop(0)
                 if key == "on":
@@ -70,10 +70,10 @@ def draw_titles(items, song, folder):
     look = hashlib.sha1((HERE / "titles.html").read_bytes()).hexdigest()
     jobs = []
     for title in [i for i in items if i["kind"] == "card"] + [t for i in items for t in i["texts"]]:
-        job = dict(kind=title["title"], words=title["words"], frames=title["frames"], rate=RATE, beat=song["beat"])
+        job = dict(kind=title["title"], words=title["words"], frames=round(title["beats"] * song["beat"] * RATE), rate=RATE, beat=song["beat"])
         job["name"] = title["title"] + "-" + hashlib.sha1((look + json.dumps(job, sort_keys=True)).encode()).hexdigest()[:10]
-        title["folder"] = folder / job["name"]
-        if len(list(title["folder"].glob("*.*"))) < title["frames"]:
+        title["folder"], title["pictures"] = folder / job["name"], job["frames"]
+        if len(list(title["folder"].glob("*.*"))) < job["frames"]:
             jobs.append(job)
     if jobs:
         folder.mkdir(parents=True, exist_ok=True)
@@ -81,10 +81,10 @@ def draw_titles(items, song, folder):
         subprocess.run(["node", str(HERE / "titles.js"), str(folder / "jobs.json"), str(folder)], check=True)
 
 
-def decode(path, start, seconds, speed, size):
+def decode(path, start, frames, speed, size):
     """The pictures of a clip one after another. The last one is repeated if the clip is too short."""
     wide, high = size
-    command = ["ffmpeg", "-v", "error", "-ss", f"{start:.4f}", "-i", str(path), "-vf", f"setpts=(PTS-STARTPTS)/{speed},fps={RATE}:round=near,scale={wide}:{high}", "-t", f"{seconds + 1:.3f}",
+    command = ["ffmpeg", "-v", "error", "-ss", f"{start:.4f}", "-i", str(path), "-vf", f"setpts=(PTS-STARTPTS)/{speed},fps={RATE}:round=near,scale={wide}:{high}", "-frames:v", str(frames),
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     with subprocess.Popen(command, stdout=subprocess.PIPE) as process:
         last = None
@@ -111,18 +111,20 @@ class Look:
     def __init__(self):
         x = np.linspace(0, 1, 256)
         curve = x + 0.30 * (x * x * (3 - 2 * x) - x)
-        warm = [curve * (1.02 - 0.09 * x) + 0.010 * (1 - x), curve, curve * (0.985 + 0.045 * x)]
+        warm = [curve * (1.05 - 0.02 * x) + 0.012 * (1 - x), curve * (0.99 - 0.015 * x), curve * (0.985 + 0.045 * x)]
         self.table = np.stack([np.clip(c * 255, 0, 255) for c in warm], -1).astype(np.uint8).reshape(256, 1, 3)
         y, x = np.mgrid[-1:1:PICTURE * 1j, -1:1:WIDE * 1j].astype(np.float32)
         self.corners = np.clip(1.03 - 0.30 * np.clip(x * x * 0.75 + y * y * 0.5 - 0.15, 0, 1) ** 1.3, 0, 1)[..., None]
         random = np.random.default_rng(5)
         self.grain = [cv2.GaussianBlur(random.normal(0, 5.5, (PICTURE, WIDE)).astype(np.float32), (3, 3), 0.7)[..., None] for _ in range(6)]
 
-    def __call__(self, picture, number, glow=1.0):
+    def __call__(self, picture, number, glow=1.0, light=1.0):
+        if light != 1:
+            picture = cv2.LUT(picture, (np.linspace(0, 1, 256) ** (1 / light) * 255).astype(np.uint8))
         picture = cv2.LUT(picture, self.table)
         small = cv2.resize(picture, (WIDE // 4, PICTURE // 4), interpolation=cv2.INTER_AREA).astype(np.float32)
-        bright = small * np.clip((small.max(-1, keepdims=True) - 172) / 70, 0, 1)
-        bright = cv2.GaussianBlur(bright, (0, 0), 5) * 0.32 + cv2.GaussianBlur(bright, (0, 0), 22) * 0.30
+        bright = small * np.clip((small.max(-1, keepdims=True) - 200) / 55, 0, 1)
+        bright = cv2.GaussianBlur(bright, (0, 0), 5) * 0.26 + cv2.GaussianBlur(bright, (0, 0), 22) * 0.22
         bright = cv2.resize(bright, (WIDE, PICTURE)) * glow
         picture = picture.astype(np.float32)
         picture = 255 - (255 - picture) * (255 - np.clip(bright, 0, 255)) / 255
@@ -137,19 +139,23 @@ def zoom(picture, scale, dx=0.0, dy=0.0, up=0.0):
 
 def make(job):
     item, song, films, texts, out, quality = job
+    if out.exists():
+        return out
+    part, final = out.with_suffix(".part.mp4"), out
+    out = part
     cv2.setNumThreads(1)
-    writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{WIDE}x{HIGH}", "-r", str(RATE), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
+    writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{WIDE}x{HIGH}", "-r", str(RATE), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp+bicubic",
                                "-c:v", "libx264", "-preset", "veryfast", "-crf", str(quality), "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", str(out)], stdin=subprocess.PIPE)
     frames, seconds = item["frames"], item["frames"] / RATE
     if item["kind"] == "card":
         for number in range(frames):
-            writer.stdin.write(cv2.imread(str(item["folder"] / f"{number:05}.jpg")).tobytes())
+            writer.stdin.write(cv2.imread(str(item["folder"] / f"{min(number, item['pictures'] - 1):05}.jpg")).tobytes())
     elif item["kind"] == "splash":  # Unity's own picture stays exactly as it is.
-        pictures = decode(films / "splash.mp4", item["start"], seconds, 1.0, (WIDE, HIGH))
+        pictures = decode(films / "splash.mp4", item["start"], frames, 1.0, (WIDE, HIGH))
         for number in range(frames):
             writer.stdin.write(next(pictures).tobytes())
     else:
-        look, pictures = Look(), decode(films / f"{item['clip']}.mp4", item["start"], seconds, item["speed"], (WIDE, HIGH))
+        look, pictures = Look(), decode(films / f"{item['clip']}.mp4", item["start"], frames, item["speed"], (WIDE, HIGH))
         loud = song["drop"] <= item["beat"] < song["silence"]
         random = np.random.default_rng(item["at"])
         for number in range(frames):
@@ -172,7 +178,7 @@ def make(job):
                 base = np.dstack([zoom(picture, scale * split, dx, dy, item["up"])[..., 0], base[..., 1], zoom(picture, scale / split, dx, dy, item["up"])[..., 2]])
             if blur > 1:
                 base = cv2.blur(base, (blur, 1))
-            result = look(base, item["at"] + number, 1 + 0.9 * beat + 1.5 * hit)
+            result = look(base, item["at"] + number, 1 + 0.9 * beat + 1.5 * hit, item["light"])
             flash = item["flash"] * pulse(time, 0.13)
             if flash > 0.004:
                 result = result + np.float32([190, 226, 255]) * flash * 1.05
@@ -186,14 +192,15 @@ def make(job):
             for text in texts:
                 k = item["at"] + number - text["at"]
                 if 0 <= k < text["frames"]:
-                    words = cv2.imread(str(text["folder"] / f"{k:05}.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+                    words = cv2.imread(str(text["folder"] / f"{min(k, text['pictures'] - 1):05}.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
                     cover = words[..., 3:] / 255
                     whole = whole * (1 - cover) + words[..., :3] * cover
             writer.stdin.write(np.clip(whole, 0, 255).astype(np.uint8).tobytes())
     writer.stdin.close()
     if writer.wait():
         raise SystemExit(f"{item['kind']} at {item['at']} was not written")
-    return out
+    part.rename(final)
+    return final
 
 
 # --- Sound
@@ -256,9 +263,17 @@ def main():
     items, song = read(chosen.edit)
     draw_titles(items, song, chosen.titles.resolve())
     texts = [t for i in items for t in i["texts"]]
+    kept = chosen.titles.resolve() / "shots"
+    kept.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=chosen.out.resolve().parent) as folder:
         folder = Path(folder)
-        jobs = [(item, song, chosen.films, texts, folder / f"{n:03}.mp4", 20 if chosen.draft else 6) for n, item in enumerate(items)]
+        jobs = []
+        for item in items:  # A shot is only made again when something about it has changed.
+            over = [t for t in texts if t["at"] < item["at"] + item["frames"] and t["at"] + t["frames"] > item["at"]]
+            quality = 20 if chosen.draft else 6
+            clip = chosen.films / f"{item.get('clip')}.mp4"
+            stamp = [str(item), str(over), str(song), quality, clip.stat().st_mtime if clip.exists() else 0, Path(__file__).read_text().split("# --- Sound")[0].split("def decode")[1]]
+            jobs.append((item, song, chosen.films, over, kept / (hashlib.sha1(json.dumps(stamp).encode()).hexdigest()[:16] + ".mp4"), quality))
         with ProcessPoolExecutor(4) as pool:
             parts = list(pool.map(make, jobs))
         (folder / "list").write_text("".join(f"file '{p}'\n" for p in parts))
