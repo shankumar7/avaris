@@ -29,6 +29,7 @@ namespace Avaris
             sky.SetColor("_GroundColor", new Color(0.56f, 0.66f, 0.52f));
             RenderSettings.skybox = sky;
             Look.Apply(parent, Look.Forest);
+            Air.Attach(parent, Air.Kind.Forest);
             return sun;
         }
 

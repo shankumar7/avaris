@@ -310,6 +310,7 @@ namespace Avaris
                 .transform.localRotation = Quaternion.LookRotation(Meridian.Mirrors[0].ToUnity() - from);
             sourceLight = new MeshBuilder().Of(Surface.Light).Lathe(Vector3.zero, 12, new Vector2(0f, -0.34f), new Vector2(0.24f, -0.24f), new Vector2(0.34f, 0f), new Vector2(0.24f, 0.24f), new Vector2(0f, 0.34f)).Create("Source light", transform, false, from);
             beam = Beam("Long light", 0.08f);
+            Air.AttachBeamDust(beam);
             var near = new[] { "east", "north_east", "north_west", "west", "south_west" };
             for (var i = 0; i < mirrors.Length; i++)
             {

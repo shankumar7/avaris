@@ -277,6 +277,7 @@ namespace Avaris
                 .Create("Crystal", transform, false, Gate.Crystal.ToUnity());
             crystal.AddComponent<Drift>();
             beam = Beam("Sunbeam", 0.08f);
+            Air.AttachBeamDust(beam);
             // It meets the rim beside the writing: in the middle it would cover the glyphs, and it would cross the view of the dial.
             crystalBeam = Beam("Crystal light", 0.26f);
             crystalBeam.endColor = new Color(1f, 0.82f, 0.5f, 0.1f);
