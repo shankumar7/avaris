@@ -31,7 +31,9 @@ namespace Avaris
             music.Play(Track.Gate);
             Screen.sleepTimeout = SleepTimeout.SystemSetting;
             Preferences.Store();
-            MainMenu();
+            if (trouble == null) MainMenu();
+            else Show("This place did not open", trouble, Option.Back("Main menu", MainMenu));
+            trouble = null;
             changing = false;
             if (UpdateCheck.IsDue) StartCoroutine(UpdateCheck.Ask(OnUpdateAnswer));
             yield return hud.Fade(1f, 0f, 1.2f);

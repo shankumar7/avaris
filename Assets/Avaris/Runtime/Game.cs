@@ -25,6 +25,8 @@ namespace Avaris
         GameObject backdrop;
         /// <summary>The screen is dark and the place is being changed. Nothing else may start meanwhile.</summary>
         bool changing;
+        /// <summary>Why a level could not be opened, until the menu has said so.</summary>
+        string trouble;
         Texture2D shownPicture;
 
         void Start()
@@ -64,7 +66,7 @@ namespace Avaris
             if (!paused) return;
             Preferences.Store();
             // Coming back should not mean finding the level running.
-            if (level != null && level.Player.State != PlayerRig.Mode.Cinematic) Pause();
+            if (level != null && !changing && level.Player.State != PlayerRig.Mode.Cinematic) Pause();
         }
 
         // --- Level
@@ -99,15 +101,30 @@ namespace Avaris
             journey.ItemGained += RefreshInventory;
             journey.ItemUsed += RefreshInventory;
             journey.AchievementUnlocked += id => hud.Caption($"Achievement: {Catalog.Achievements.First(a => a.Id == id).Title}");
-            level = LevelScene.Create(Catalog.Playable.Contains(journey.Data.Level) ? journey.Data.Level : GateOfAwakening.LevelId);
-            level.Begin(journey, hud);
-            level.Player.FocusChanged += RefreshControls;
-            level.Completed += OnCompleted;
-            music.Play(level.Music);
-            Screen.sleepTimeout = Preferences.KeepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
-            RefreshControls();
-            RefreshInventory(null);
+            try
+            {
+                level = LevelScene.Create(Catalog.Playable.Contains(journey.Data.Level) ? journey.Data.Level : GateOfAwakening.LevelId);
+                level.Begin(journey, hud);
+                level.Player.FocusChanged += RefreshControls;
+                level.Completed += OnCompleted;
+                music.Play(level.Music);
+                Screen.sleepTimeout = Preferences.KeepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
+                RefreshControls();
+                RefreshInventory(null);
+            }
+            catch (Exception e)
+            {
+                // The screen is dark now. Without this it would stay so for good.
+                Debug.LogException(e);
+                trouble = $"{Catalog.LevelTitle(journey.Data.Level)} could not be opened. Your journey is stored and has not been changed.\n\n{e.GetType().Name}: {e.Message}";
+            }
             changing = false;
+            if (trouble != null)
+            {
+                yield return Clear();
+                yield return OpenMenu();
+                yield break;
+            }
             yield return hud.Fade(1f, 0f, 1f);
         }
 
