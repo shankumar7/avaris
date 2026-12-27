@@ -2,6 +2,8 @@
 
 ## 0.3.0, not released yet
 ### Changed
+- Each level has its own sunlight, shade and distance haze, from the clear noon of the Weighing Hall to the blue dusk of the Last Sluice.
+- Wood is lighter in shade. Bark has a split grain, moss grows in patches, sandstone has shallow layers and sand has wind ridges. Flowing water has finer ripples and gold has a lightly hammered finish.
 - **Clues are in a strip at the bottom**, one of three steps at a time, and the level goes on behind it. *Next* shows a little more, *Answer* everything, *Earlier* goes back.
 - **Walking no longer starts by accident.** The ground, and things more than a few steps away, now want two taps. One tap stops a walk.
 - The corner around the stick belongs to the stick: a thumb that misses the ring moves it there instead of tapping the world.
