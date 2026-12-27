@@ -173,7 +173,7 @@ namespace Avaris
             var read = Catalog.Stories.Where(s => s.Level == level.Id && journey.Knows(s.Id)).Select(s => $"<b>{s.Title}</b>\n{s.Text}").ToList();
             var taken = pictures.List(journey.Slot, level.Id).Count;
             hud.Open("Notes", read.Count == 0 ? "Nothing yet. What you read here is kept for you." : string.Join("\n\n", read),
-                new Option(taken == 0 ? "Pictures   none taken here" : $"Pictures   {taken}", taken == 0 ? (Action)null : () => ShowPicture(taken - 1, back)),
+                new Option(taken == 0 ? "Pictures\tnone taken here" : $"Pictures\t{taken}", taken == 0 ? (Action)null : () => ShowPicture(taken - 1, back)),
                 Option.Back("Close", back));
         }
 
@@ -266,7 +266,7 @@ namespace Avaris
             var options = new List<Option>();
             var more = found < total ? "\n\nSomething here has not been found yet. You can come back through Chapters." : "";
             if (next != null && journey.CanEnter(next))
-                options.Add(new Option($"Go on   {Catalog.LevelTitle(next)}", () => StartCoroutine(EnterLevel(new Journey(store, journey.Slot, journey.Data)))));
+                options.Add(new Option($"Go on\t{Catalog.LevelTitle(next)}", () => StartCoroutine(EnterLevel(new Journey(store, journey.Slot, journey.Data)))));
             else if (next != null) more += $"\n\n{Catalog.LevelTitle(next)} has not been uncovered yet.";
             if (!stored) more += "\n\nThis could not be stored. Is this device full?";
             options.Add(new Option("Main menu", () => StartCoroutine(OpenMenu())));

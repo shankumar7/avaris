@@ -43,7 +43,7 @@ namespace Avaris
         {
             var latest = store.Latest();
             var options = new List<Option>();
-            if (latest >= 0) options.Add(new Option($"Continue   {Catalog.LevelTitle(new Journey(store, latest, LatestData()).Resume())}", () => Load(latest)));
+            if (latest >= 0) options.Add(new Option($"Continue\t{Catalog.LevelTitle(new Journey(store, latest, LatestData()).Resume())}", () => Load(latest)));
             options.Add(new Option("New journey", ChooseSlot));
             options.Add(new Option("Chapters", ShowChapters));
             options.Add(new Option("Collection", ShowCollection));
@@ -73,7 +73,7 @@ namespace Avaris
                 var slot = i;
                 var status = store.Read(slot, out var data);
                 var used = status != LoadStatus.Empty;
-                options.Add(new Option($"Slot {slot + 1}   {Describe(status, data)}", () =>
+                options.Add(new Option($"Slot {slot + 1}\t{Describe(status, data)}", () =>
                 {
                     if (used)
                         Show("Replace this journey?", $"Slot {slot + 1} will be erased, with its pictures. This cannot be undone.",
@@ -136,7 +136,7 @@ namespace Avaris
         {
             var known = new Journey(store, 0, LatestData());
             Show("Chapters", null, Catalog.Chapters.Select((chapter, index) =>
-                    new Option($"{chapter.Title}   {known.ChapterCompletion(index):P0}", () => ShowLevels(index)))
+                    new Option($"{chapter.Title}\t{known.ChapterCompletion(index):P0}", () => ShowLevels(index)))
                 .Append(Option.Back("Back", MainMenu)).ToArray());
         }
 
@@ -148,12 +148,12 @@ namespace Avaris
             Show(Catalog.Chapters[chapter].Title, null, Catalog.Chapters[chapter].Levels.Select((title, index) =>
             {
                 var id = Catalog.LevelId(chapter, index);
-                if (!Catalog.Playable.Contains(id)) return new Option($"{index + 1}   {title}   not yet uncovered");
+                if (!Catalog.Playable.Contains(id)) return new Option($"{index + 1}   {title}\tnot yet uncovered");
                 if (latest < 0) return new Option($"{index + 1}   {title}", id == GateOfAwakening.LevelId ? ChooseSlot : (Action)null);
-                if (!known.CanEnter(id)) return new Option($"{index + 1}   {title}   closed");
+                if (!known.CanEnter(id)) return new Option($"{index + 1}   {title}\tclosed");
                 var (found, total) = known.Discoveries(id);
                 var best = known.Data.Completed.TryGetValue(id, out var result) ? $"   {Duration(result.Quickest)}" : "";
-                return new Option($"{index + 1}   {title}   {found}/{total}{best}", () => Load(latest, id));
+                return new Option($"{index + 1}   {title}\t{found}/{total}{best}", () => Load(latest, id));
             }).Append(Option.Back("Back", ShowChapters)).ToArray());
         }
 
@@ -235,10 +235,10 @@ namespace Avaris
         {
             void Again() => ShowControls(back);
             Show("Controls", null,
-                Row($"On-screen stick   {OnOff(Preferences.Joystick)}", () => Preferences.Joystick = !Preferences.Joystick, Again),
-                Row($"Look speed   {Preferences.Sensitivity:0.0#}", () => Preferences.Sensitivity = Next(Preferences.Sensitivity, 0.5f, 0.75f, 1f, 1.4f, 1.8f), Again),
-                Row($"Invert up and down   {OnOff(Preferences.InvertY)}", () => Preferences.InvertY = !Preferences.InvertY, Again),
-                Row($"Mark what can be touched   {OnOff(Preferences.Markers)}", () => Preferences.Markers = !Preferences.Markers, Again),
+                Row($"On-screen stick\t{OnOff(Preferences.Joystick)}", () => Preferences.Joystick = !Preferences.Joystick, Again),
+                Row($"Look speed\t{Preferences.Sensitivity:0.0#}", () => Preferences.Sensitivity = Next(Preferences.Sensitivity, 0.5f, 0.75f, 1f, 1.4f, 1.8f), Again),
+                Row($"Invert up and down\t{OnOff(Preferences.InvertY)}", () => Preferences.InvertY = !Preferences.InvertY, Again),
+                Row($"Mark what can be touched\t{OnOff(Preferences.Markers)}", () => Preferences.Markers = !Preferences.Markers, Again),
                 Option.Back("Back", back));
         }
 
@@ -246,11 +246,11 @@ namespace Avaris
         {
             void Again() => ShowDisplay(back);
             Show("Display and reading", null,
-                Row($"Graphics   {new[] { "low, 30 fps", "medium", "high" }[Mathf.Clamp(Preferences.Quality, 0, 2)]}", () => Preferences.Quality = (Preferences.Quality + 1) % 3, Again),
-                Row($"Text size   {Preferences.TextScale:P0}", () => Preferences.TextScale = Next(Preferences.TextScale, 1f, 1.15f, 1.3f), Again),
-                Row($"Reduced motion   {OnOff(Preferences.ReducedMotion)}", () => Preferences.ReducedMotion = !Preferences.ReducedMotion, Again),
-                Row($"Sound captions   {OnOff(Preferences.Captions)}", () => Preferences.Captions = !Preferences.Captions, Again),
-                Row($"Keep screen on while playing   {OnOff(Preferences.KeepAwake)}", () =>
+                Row($"Graphics\t{new[] { "low, 30 fps", "medium", "high" }[Mathf.Clamp(Preferences.Quality, 0, 2)]}", () => Preferences.Quality = (Preferences.Quality + 1) % 3, Again),
+                Row($"Text size\t{Preferences.TextScale:P0}", () => Preferences.TextScale = Next(Preferences.TextScale, 1f, 1.15f, 1.3f), Again),
+                Row($"Reduced motion\t{OnOff(Preferences.ReducedMotion)}", () => Preferences.ReducedMotion = !Preferences.ReducedMotion, Again),
+                Row($"Sound captions\t{OnOff(Preferences.Captions)}", () => Preferences.Captions = !Preferences.Captions, Again),
+                Row($"Keep screen on while playing\t{OnOff(Preferences.KeepAwake)}", () =>
                 {
                     Preferences.KeepAwake = !Preferences.KeepAwake;
                     if (level != null) Screen.sleepTimeout = Preferences.KeepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
@@ -271,7 +271,7 @@ namespace Avaris
         {
             void Again() => ShowUpdates(back);
             Show("Updates", $"This is version {Catalog.Version}.\n\nThe game reads one small public file to learn about a new version. It sends nothing about you, and it plays without a connection.",
-                Row($"Look once a day   {OnOff(Preferences.CheckUpdates)}", () => Preferences.CheckUpdates = !Preferences.CheckUpdates, Again),
+                Row($"Look once a day\t{OnOff(Preferences.CheckUpdates)}", () => Preferences.CheckUpdates = !Preferences.CheckUpdates, Again),
                 new Option("Look now", () =>
                 {
                     var mine = watched = new object();

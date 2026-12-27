@@ -153,6 +153,7 @@ namespace Avaris
         GameObject backButton, hintButton, pauseButton, notesButton, pictureButton, panel, shade;
         Text caption;
         CanvasGroup captionGroup;
+        RectTransform captionBox, captionPlate;
         Rect shownSafeArea;
         Coroutine captionRoutine;
 
@@ -193,8 +194,13 @@ namespace Avaris
             Preferences.Changed += ShowStick;
 
             var box = Box("Caption", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-370f, 30f), new Vector2(370f, 180f));
+            captionBox = box;
             captionGroup = box.gameObject.AddComponent<CanvasGroup>();
             captionGroup.blocksRaycasts = false;
+            captionPlate = Box("Plate", box, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero);
+            var plate = captionPlate.gameObject.AddComponent<Image>();
+            plate.color = new Color(Panel.r, Panel.g, Panel.b, 0.58f); // Words have to be readable on bright sand.
+            plate.raycastTarget = false;
             caption = Label(box, "", 25, Palette.Current.body, TextAnchor.LowerCenter);
             caption.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.85f);
             captionGroup.alpha = 0f;
@@ -290,15 +296,32 @@ namespace Avaris
         {
             caption.fontSize = Mathf.RoundToInt(25 * Preferences.TextScale);
             caption.text = text;
+            PlaceCaption();
             for (; captionGroup.alpha < 1f; captionGroup.alpha += Time.unscaledDeltaTime * 3f) yield return null;
             yield return new WaitForSecondsRealtime(seconds);
             for (; captionGroup.alpha > 0f; captionGroup.alpha -= Time.unscaledDeltaTime * 1.5f) yield return null;
+        }
+
+        /// <summary>
+        /// At the bottom between the stick and the artifacts, or above them on a screen too narrow for that,
+        /// with a plate behind that is no larger than the words.
+        /// </summary>
+        void PlaceCaption()
+        {
+            const float width = 740f, corner = 270f;
+            var room = safe.rect.width;
+            var wide = Mathf.Min(width, room - 48f);
+            var low = room - 2f * corner >= width ? 30f : stick.gameObject.activeSelf ? 266f : 112f;
+            Place(captionBox, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-wide * 0.5f, low), new Vector2(wide * 0.5f, low + 150f));
+            var words = new Vector2(Mathf.Min(caption.preferredWidth, wide), caption.preferredHeight);
+            Place(captionPlate, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(-words.x * 0.5f - 22f, -12f), new Vector2(words.x * 0.5f + 22f, words.y + 10f));
         }
 
         // --- Panels
 
         public struct Option
         {
+            /// <summary>What it says. Anything after a tab is its present value, shown quietly at the right.</summary>
             public string Label;
             public Action Action;
             /// <summary>Set for a slider from 0 to 1 instead of a button.</summary>
@@ -351,9 +374,15 @@ namespace Avaris
                 fitter.aspectRatio = picture.width / (float)picture.height;
             }
 
-            var heading = Label(card, title, 44, Palette.Current.display, TextAnchor.UpperLeft);
-            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, -112f), new Vector2(-32f, -48f));
-            var top = -122f;
+            var edge = Box("Edge", card, new Vector2(1f, 0f), Vector2.one, new Vector2(-2f, 0f), Vector2.zero).gameObject.AddComponent<Image>();
+            edge.color = new Color(0.84f, 0.62f, 0.27f, 0.55f);
+            edge.raycastTarget = false;
+
+            var first = title == Catalog.Title; // The name of the game stands larger than the name of a page.
+            var top = first ? -146f : -122f;
+            var heading = Label(card, title, first ? 72 : 44, Palette.Current.display, TextAnchor.MiddleLeft);
+            Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top + 6f), new Vector2(-32f, -34f));
+            Fit(heading);
             // Rows shrink a little rather than leave the screen, but stay a comfortable touch size.
             var room = 720f + top - 24f - safe.anchorMin.y * 720f;
             var row = Mathf.Clamp(room / Mathf.Max(options.Length, 1), 46f, 62f);
@@ -365,7 +394,7 @@ namespace Avaris
                 var height = words.cachedTextGeneratorForLayout.GetPreferredHeight(body, settings) / words.pixelsPerUnit + 8f;
                 row = Mathf.Clamp((room - height - 18f) / Mathf.Max(options.Length, 1), 46f, 62f);
                 var space = room - row * options.Length - 18f;
-                if (height <= space) Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
+                if (height <= space + 1f) Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
                 else
                 {
                     // Too long for the card: the words scroll, the choices below them stay.
@@ -385,13 +414,20 @@ namespace Avaris
                 }
                 var button = MakeButton(card, option.Action, new Color(1f, 1f, 1f, 0.045f));
                 Place(button, new Vector2(0f, 1f), Vector2.one, new Vector2(40f + inset, top - row + 6f), new Vector2(-32f, top));
-                var label = Label(button, option.Label, 24, Palette.Current.body, TextAnchor.MiddleLeft);
-                Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-12f, 0f));
-                // Long labels in large text get smaller instead of spilling into the next row.
-                label.resizeTextForBestFit = true;
-                label.resizeTextMinSize = 14;
-                label.resizeTextMaxSize = label.fontSize;
-                label.verticalOverflow = VerticalWrapMode.Truncate;
+                var parts = option.Label.Split('\t');
+                var label = Label(button, parts[0], 24, Palette.Current.body, TextAnchor.MiddleLeft);
+                var split = 1f;
+                if (parts.Length > 1)
+                {
+                    var value = Label(button, parts[1], 21, Palette.Current.body, TextAnchor.MiddleRight);
+                    // Each side gets the room its words need.
+                    split = Mathf.Clamp(label.preferredWidth / (label.preferredWidth + value.preferredWidth), 0.25f, 0.75f);
+                    Place(value.rectTransform, new Vector2(split, 0f), Vector2.one, new Vector2(8f, 0f), new Vector2(-16f, 0f));
+                    value.color = option.Action == null ? new Color(Ink.r, Ink.g, Ink.b, 0.38f) : new Color(0.93f, 0.75f, 0.42f);
+                    Fit(value);
+                }
+                Place(label.rectTransform, Vector2.zero, new Vector2(split, 1f), new Vector2(16f, 0f), new Vector2(split < 1f ? 0f : -12f, 0f));
+                Fit(label);
                 if (option.Action == null) label.color = new Color(Ink.r, Ink.g, Ink.b, 0.38f);
                 top -= row;
             }
@@ -453,6 +489,15 @@ namespace Avaris
             label.lineSpacing = 1.1f;
             label.raycastTarget = false;
             return label;
+        }
+
+        /// <summary>Long words in large text get smaller instead of spilling over their neighbours.</summary>
+        static void Fit(Text label)
+        {
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 14;
+            label.resizeTextMaxSize = label.fontSize;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         static RectTransform MakeButton(Transform parent, Action action, Color background)
