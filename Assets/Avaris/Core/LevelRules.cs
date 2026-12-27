@@ -15,8 +15,15 @@ namespace Avaris.Core
         /// <summary>Shown when the level is finished.</summary>
         public string Farewell = "";
 
-        public static readonly LevelRules[] All = { GateOfAwakening.Rules, WeighingHall.Rules, StreetOfShadows.Rules, GranaryOfHours.Rules, BuriedColossus.Rules, Meridian.Rules,
-            RootAndLintel.Rules, TurningBridge.Rules, StillWater.Rules, QuietMill.Rules };
+        static LevelRules[] all;
+
+        /// <summary>
+        /// Made when first asked for, and never as an initial value of this class. The levels create objects of this class
+        /// while they are being set up themselves: on a phone that would run the initial values first, and find the level
+        /// that is still being set up empty.
+        /// </summary>
+        public static LevelRules[] All => all ??= new[] { GateOfAwakening.Rules, WeighingHall.Rules, StreetOfShadows.Rules, GranaryOfHours.Rules, BuriedColossus.Rules,
+            Meridian.Rules, RootAndLintel.Rules, TurningBridge.Rules, StillWater.Rules, QuietMill.Rules };
 
         public static LevelRules Find(string id) => All.First(l => l.Id == id);
     }
