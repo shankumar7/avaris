@@ -32,11 +32,10 @@ shot obelisk 2 on 3.4 1 speed 2 flash 0.3
 text strike "EVERY SHADOW|IS A CLUE" 0 4
 shot street 2 on 3.5 0 speed 1.62
 shot channels 2 on 0.6 1 whip -1
-shot hall_scales 1 on 0.55 0 speed 1.4
+shot hall_scales 2 on 0.55 0 speed 1.4
 shot sun 3 on 4.5 1 speed 1.6 flash 0.4
 shot writing 1 on 1.9 0
 shot rings 1 on 4.2 0 whip 1
-shot vessels 1 on 0.6 0 speed 1.5
 shot eyes 2 from 0.6 speed 2 flash 0.4 up 40
 shot gate_opens 4 on 2.1 0 speed 2.3
 shot portal 2 from 2.1 speed 1.6
