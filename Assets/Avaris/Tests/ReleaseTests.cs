@@ -1,0 +1,139 @@
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+
+namespace Avaris.Core.Tests
+{
+    /// <summary>Updates, pictures and going on after an update.</summary>
+    public class ReleaseTests
+    {
+        const string Page = "https://github.com/shankumar7/avaris-updates/releases/latest";
+        string directory;
+
+        [SetUp]
+        public void SetUp() => directory = Path.Combine(Path.GetTempPath(), "avaris-test-" + Guid.NewGuid().ToString("N"));
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+
+        [TestCase("0.2.1", "0.2.0", true)]
+        [TestCase("0.10.0", "0.9.9", true)]
+        [TestCase("0.2", "0.2.0", false)]
+        [TestCase("0.2.0", "0.2", false)]
+        [TestCase("0.1.9", "0.2.0", false)]
+        public void Versions_compare_as_numbers(string offered, string mine, bool newer) =>
+            Assert.AreEqual(newer, UpdateNotice.Parse($"{{\"version\":\"{offered}\"}}", "android").IsNewerThan(mine));
+
+        [Test]
+        public void An_update_file_gives_notes_and_the_address_for_this_device()
+        {
+            var text = $"{{\"version\":\"1.0.0\",\"notes\":\"<b>Water</b> \",\"android\":\"{Page}\"}}";
+            var notice = UpdateNotice.Parse(text, "android");
+            Assert.AreEqual(Page, notice.Download);
+            Assert.AreEqual("bWater/b", notice.Notes, "nothing in the file can format the panel");
+            Assert.IsNull(UpdateNotice.Parse(text, "ios").Download);
+            Assert.Less(UpdateNotice.Parse($"{{\"version\":\"1.0\",\"notes\":\"{new string('a', 9000)}\"}}", "ios").Notes.Length, 800);
+        }
+
+        [TestCase("")]
+        [TestCase("<html>")]
+        [TestCase("[]")]
+        [TestCase("{}")]
+        [TestCase("{\"version\":\"soon\"}")]
+        [TestCase("{\"version\":{\"a\":1}}")]
+        [TestCase("{\"version\":\"1.0\",\"notes\":[1]}")]
+        public void Anything_else_is_no_update(string text) => Assert.IsNull(UpdateNotice.Parse(text, "android"));
+
+        [TestCase(Page, true)]
+        [TestCase("https://play.google.com/store/apps/details?id=com.shankumar7.avaris", true)]
+        [TestCase("https://play.google.com/store/apps/details?id=com.someone.else", false)]
+        [TestCase("http://github.com/shankumar7/avaris", false)]
+        [TestCase("https://github.com/someone/avaris", false)]
+        [TestCase("https://github.com/shankumar7/avaris/../../someone/avaris", false)]
+        [TestCase("https://github.com.example.com/shankumar7/avaris", false)]
+        [TestCase("https://github.com@example.com/shankumar7/avaris", false)]
+        [TestCase("file:///sdcard/avaris.apk", false)]
+        [TestCase(null, false)]
+        public void Only_the_games_own_pages_are_opened(string address, bool trusted) => Assert.AreEqual(trusted, UpdateNotice.IsTrusted(address));
+
+        [Test]
+        public void The_version_in_the_project_settings_matches()
+        {
+            var folder = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+            while (folder != null && !Directory.Exists(Path.Combine(folder.FullName, "ProjectSettings"))) folder = folder.Parent;
+            if (folder == null) Assert.Ignore("Not running inside the project.");
+            StringAssert.Contains($"bundleVersion: {Catalog.Version}", File.ReadAllText(Path.Combine(folder.FullName, "ProjectSettings", "ProjectSettings.asset")));
+        }
+
+        [Test]
+        public void Pictures_are_kept_per_slot_and_level_up_to_a_limit()
+        {
+            var store = new PictureStore(directory);
+            Assert.IsEmpty(store.List(0, "1-1"));
+            for (var i = 0; i < PictureStore.PerLevel; i++) Assert.IsTrue(store.Add(0, "1-1", new[] { (byte)i }));
+            Assert.IsFalse(store.Add(0, "1-1", new byte[1]));
+            Assert.IsTrue(store.Add(0, "1-2", new byte[1]) && store.Add(1, "1-1", new byte[1]));
+            store.Remove(store.List(0, "1-1")[2]);
+            Assert.IsTrue(store.Add(0, "1-1", new byte[] { 99 }));
+            Assert.AreEqual(99, store.Read(store.List(0, "1-1").Last())[0], "the newest is last, also after removing one");
+            store.Erase(0);
+            Assert.IsEmpty(store.List(0, "1-1").Concat(store.List(0, "1-2")));
+            Assert.AreEqual(1, store.List(1, "1-1").Count);
+            Assert.IsNull(store.Read(Path.Combine(directory, "gone.jpg")));
+        }
+
+        [Test]
+        public void A_slot_can_be_erased_before_anything_was_ever_saved() => Assert.DoesNotThrow(() => new SaveStore(directory).Erase(0));
+
+        [Test]
+        public void A_device_that_cannot_store_does_not_stop_the_game()
+        {
+            File.WriteAllText(directory, "a file where the folder should be");
+            try
+            {
+                Assert.IsFalse(new Journey(new SaveStore(directory), 0).Save());
+                Assert.IsFalse(new PictureStore(directory).Add(0, "1-1", new byte[1]));
+            }
+            finally
+            {
+                File.Delete(directory);
+            }
+        }
+
+        [Test]
+        public void Continue_goes_on_to_a_level_that_an_update_added()
+        {
+            var journey = new Journey(new SaveStore(directory), 0);
+            Assert.AreEqual("1-1", journey.Resume());
+            // As saved by a version in which 1-2 did not exist yet.
+            journey.CompleteLevel("1-1");
+            journey.Data.Level = "1-1";
+            Assert.AreEqual("1-2", journey.Resume());
+            // Someone in the middle of playing a finished level again stays there.
+            journey.Data.Level = "1-1";
+            journey.Level("1-1");
+            Assert.AreEqual("1-1", journey.Resume());
+        }
+
+        [Test]
+        public void The_best_time_and_help_are_kept_when_a_level_is_played_again()
+        {
+            var journey = new Journey(new SaveStore(directory), 0);
+            void Play(double seconds, int hints)
+            {
+                journey.AddTime("1-1", seconds);
+                for (var i = 0; i < hints; i++) journey.Level("1-1").Hints++;
+                journey.CompleteLevel("1-1");
+            }
+            Play(100, 0);
+            Play(300, 2);
+            var result = journey.Data.Completed["1-1"];
+            Assert.AreEqual((300d, 100d, 2, 0, 2), (result.Seconds, result.Quickest, result.Hints, result.LeastHelp, result.Times));
+            Assert.AreEqual((70d, 1), (new LevelResult { Seconds = 70, Hints = 1 }.Quickest, new LevelResult { Hints = 1 }.LeastHelp), "saves from before");
+        }
+    }
+}

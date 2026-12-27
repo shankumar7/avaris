@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 
 namespace Avaris.Core
@@ -19,10 +20,33 @@ namespace Avaris.Core
             Data = data ?? new SaveData();
         }
 
-        public void Save()
+        /// <returns>False when the device would not store it, for example because it is full. Play goes on.</returns>
+        public bool Save()
         {
             Data.UpdatedUtc = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            store.Write(Slot, Data);
+            try
+            {
+                store.Write(Slot, Data);
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Where "Continue" leads. Someone who had finished the last level when an update brings the next one goes on there.
+        /// </summary>
+        public string Resume()
+        {
+            var next = Catalog.NextLevel(Data.Level);
+            if (Data.Completed.ContainsKey(Data.Level) && !Data.Levels.ContainsKey(Data.Level) && next != null && Catalog.Playable.Contains(next))
+            {
+                Data.Unlocked.Add(next);
+                Data.Level = next;
+            }
+            return Data.Level;
         }
 
         // --- Level in progress
@@ -53,7 +77,12 @@ namespace Avaris.Core
         {
             var level = Level(id);
             Data.Completed.TryGetValue(id, out var before);
-            var result = new LevelResult { Seconds = level.Seconds, Hints = level.Hints, Times = (before?.Times ?? 0) + 1 };
+            var result = new LevelResult
+            {
+                Seconds = level.Seconds, Hints = level.Hints, Times = (before?.Times ?? 0) + 1,
+                BestSeconds = before == null ? level.Seconds : Math.Min(before.Quickest, level.Seconds),
+                FewestHints = before == null ? level.Hints : Math.Min(before.LeastHelp, level.Hints),
+            };
             Data.Completed[id] = result;
             if (id == "1-1" && result.Hints == 0) Unlock("unaided");
             if (id == "1-1" && Completion(id) >= 1f) Unlock("thorough");
@@ -117,12 +146,17 @@ namespace Avaris.Core
         /// <summary>0..1. Finishing the level is half; its discoveries are the other half.</summary>
         public float Completion(string id)
         {
+            var (found, total) = Discoveries(id);
+            if (total == 0) return Data.Completed.ContainsKey(id) ? 1f : 0f;
+            return (Data.Completed.ContainsKey(id) ? 0.5f : 0f) + 0.5f * found / total;
+        }
+
+        /// <summary>Artifacts and writings of a level: how many were found, and how many there are.</summary>
+        public (int found, int total) Discoveries(string id)
+        {
             var items = Catalog.Items.Where(i => i.Level == id).ToList();
             var stories = Catalog.Stories.Where(s => s.Level == id).ToList();
-            var total = items.Count + stories.Count;
-            if (total == 0) return Data.Completed.ContainsKey(id) ? 1f : 0f;
-            var found = items.Count(i => Data.Artifacts.Contains(i.Id)) + stories.Count(s => Knows(s.Id));
-            return (Data.Completed.ContainsKey(id) ? 0.5f : 0f) + 0.5f * found / total;
+            return (items.Count(i => Data.Artifacts.Contains(i.Id)) + stories.Count(s => Knows(s.Id)), items.Count + stories.Count);
         }
 
         public float ChapterCompletion(int chapter) =>

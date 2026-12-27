@@ -23,12 +23,21 @@ namespace Avaris
         /// <summary>0 low, 1 medium, 2 high. Changes render scale, shadows and frame rate.</summary>
         public static int Quality { get => (int)Get("quality", 1f); set => Set("quality", value); }
 
+        /// <summary>Puts a small mark on everything that answers to a touch from here.</summary>
+        public static bool Markers { get => Get("markers", 0f) > 0f; set => Set("markers", value ? 1f : 0f); }
+        /// <summary>Keeps the screen lit in a level, where thinking looks like doing nothing.</summary>
+        public static bool KeepAwake { get => Get("keep_awake", 1f) > 0f; set => Set("keep_awake", value ? 1f : 0f); }
+        /// <summary>Asks for the newest version once a day, when there is a connection.</summary>
+        public static bool CheckUpdates { get => Get("check_updates", 1f) > 0f; set => Set("check_updates", value ? 1f : 0f); }
+
+        /// <summary>Writes to the device. Not done on every change: a moving slider changes sixty times a second.</summary>
+        public static void Store() => PlayerPrefs.Save();
+
         static float Get(string key, float fallback) => PlayerPrefs.GetFloat("avaris." + key, fallback);
 
         static void Set(string key, float value)
         {
             PlayerPrefs.SetFloat("avaris." + key, value);
-            PlayerPrefs.Save();
             Apply();
             Changed?.Invoke();
         }
@@ -36,7 +45,9 @@ namespace Avaris
         public static void Apply()
         {
             AudioListener.volume = Volume;
-            QualitySettings.SetQualityLevel(Mathf.Clamp(Quality, 0, QualitySettings.names.Length - 1), true);
+            // Switching reloads render targets and textures, so only when it really changes.
+            var level = Mathf.Clamp(Quality, 0, QualitySettings.names.Length - 1);
+            if (QualitySettings.GetQualityLevel() != level) QualitySettings.SetQualityLevel(level, true);
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = Quality == 0 ? 30 : 60;
         }

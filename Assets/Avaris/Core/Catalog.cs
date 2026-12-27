@@ -12,6 +12,8 @@ namespace Avaris.Core
     public static class Catalog
     {
         public const string Title = "AVARIS";
+        /// <summary>Raise this for every release: updates and the store compare it.</summary>
+        public const string Version = "0.2.0";
         public const string Subtitle = "The Forgotten Civilization";
 
         public static readonly Chapter[] Chapters =

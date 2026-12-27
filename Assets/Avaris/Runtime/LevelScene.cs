@@ -30,7 +30,7 @@ namespace Avaris
         protected LevelSave Save => Journey.Level(Id);
 
         readonly Dictionary<string, List<Door>> doors = new Dictionary<string, List<Door>>();
-        bool finished;
+        bool finished, unstored;
         float autosave;
 
         public static LevelScene Create(string id)
@@ -63,6 +63,8 @@ namespace Avaris
             Interaction.Graph = Graph;
             Sounds.StartWind(Player.Camera.gameObject);
             Build();
+            Interaction.Walking += GroundMark.Create(transform).Show;
+            gameObject.AddComponent<TouchMarkers>().Begin(this, Hud);
 
             Puzzles.Restore(Save.Puzzles);
             foreach (var pair in doors)
@@ -105,19 +107,35 @@ namespace Avaris
             if (finished) return;
             Save.Puzzles = Puzzles.Capture();
             Save.Player = Player.Capture();
-            Journey.Save();
+            var stored = Journey.Save();
+            if (!stored && !unstored) Hud.Caption("Your progress could not be stored. Is this device full? You can play on.", 6f);
+            unstored = !stored;
         }
+
+        /// <summary>The level is about to be thrown away and must not write to the save any more.</summary>
+        public void Retire() => finished = true;
 
         void Update()
         {
             if (finished || Player == null) return;
             if (Time.timeScale <= 0f) return; // Paused.
             Animate();
-            Journey.AddTime(Id, Time.unscaledDeltaTime);
-            autosave += Time.unscaledDeltaTime;
+            // The first frame after the app was in the background can claim to have lasted hours.
+            var seconds = Mathf.Min(Time.unscaledDeltaTime, 0.5f);
+            Journey.AddTime(Id, seconds);
+            autosave += seconds;
+            CatchFall();
             if (autosave < 20f || Player.State == PlayerRig.Mode.Cinematic) return;
             autosave = 0f;
             StoreState();
+        }
+
+        /// <summary>Should anyone ever get below the world, they are put back beside where they fell.</summary>
+        void CatchFall()
+        {
+            var at = Player.transform.position;
+            if (at.y > Graph.All.Min(p => p.Position.Y) - 5f) return;
+            Player.Teleport(Graph.Nearest(at.ToCore()).Position.ToUnity(), Player.Yaw);
         }
 
         void OnApplicationPause(bool paused)

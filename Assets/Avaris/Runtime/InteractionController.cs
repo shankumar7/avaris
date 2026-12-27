@@ -125,6 +125,8 @@ namespace Avaris
         public PlayerRig Player;
         public WaypointGraph Graph;
         public bool Active = true;
+        /// <summary>A walk began, to this place.</summary>
+        public event Action<Vector3> Walking;
 
         readonly PointerGestures gestures = new PointerGestures();
         Interactable held;
@@ -282,6 +284,7 @@ namespace Avaris
                 if (progress > 0f && (along - leg * progress).magnitude < 0.8f) points.RemoveAt(0);
             }
             Player.Walk(points, face, then);
+            Walking?.Invoke(goal.Position.ToUnity());
         }
     }
 }

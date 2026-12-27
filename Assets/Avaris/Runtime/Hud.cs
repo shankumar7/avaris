@@ -138,16 +138,19 @@ namespace Avaris
         static readonly Color Ink = new Color(0.97f, 0.92f, 0.82f);
         static readonly Color Panel = new Color(0.055f, 0.05f, 0.063f, 0.82f);
 
-        public event Action BackPressed, HintPressed, PausePressed;
+        public event Action BackPressed, HintPressed, PausePressed, NotesPressed, PicturePressed;
         public bool PanelOpen => panel != null;
 
         /// <summary>The on-screen stick, -1..1 each way. Zero while it is hidden.</summary>
         public Vector2 Stick => stick.isActiveAndEnabled ? stick.Value : Vector2.zero;
 
-        RectTransform safe, inventory;
+        RectTransform safe, inventory, marks;
+        readonly List<GlyphGraphic> markPool = new List<GlyphGraphic>();
+        Canvas canvas;
+        Action back;
         Joystick stick;
         bool walking;
-        GameObject backButton, hintButton, pauseButton, panel, shade;
+        GameObject backButton, hintButton, pauseButton, notesButton, pictureButton, panel, shade;
         Text caption;
         CanvasGroup captionGroup;
         Rect shownSafeArea;
@@ -171,15 +174,19 @@ namespace Avaris
                 events.gameObject.AddComponent<InputSystemUIInputModule>();
             }
             var hud = root.AddComponent<Hud>();
+            hud.canvas = canvas;
             hud.Build();
             return hud;
         }
 
         void Build()
         {
+            marks = Box("Marks", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             safe = Box("Safe area", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             pauseButton = IconButton("pause", new Vector2(1f, 1f), new Vector2(-52f, -52f), () => PausePressed?.Invoke());
             hintButton = IconButton("hint", new Vector2(1f, 1f), new Vector2(-132f, -52f), () => HintPressed?.Invoke());
+            notesButton = IconButton("notes", new Vector2(1f, 1f), new Vector2(-212f, -52f), () => NotesPressed?.Invoke());
+            pictureButton = IconButton("picture", new Vector2(1f, 1f), new Vector2(-292f, -52f), () => PicturePressed?.Invoke());
             backButton = IconButton("back", new Vector2(0f, 1f), new Vector2(52f, -52f), () => BackPressed?.Invoke());
             inventory = Box("Inventory", safe, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-428f, 28f), new Vector2(-28f, 92f));
             stick = Joystick.Create(safe);
@@ -206,6 +213,8 @@ namespace Avaris
         {
             pauseButton.SetActive(playing);
             hintButton.SetActive(playing);
+            notesButton.SetActive(playing);
+            pictureButton.SetActive(playing);
             backButton.SetActive(focused);
             inventory.gameObject.SetActive(playing);
             walking = playing && !focused;
@@ -248,6 +257,35 @@ namespace Avaris
             if (save.Flags.Add("lesson_" + id)) Caption(text, 6f);
         }
 
+        public void ClearCaption()
+        {
+            if (captionRoutine != null) StopCoroutine(captionRoutine);
+            captionGroup.alpha = 0f;
+        }
+
+        /// <summary>Hides everything while a picture is taken, and flashes softly afterwards.</summary>
+        public void Flash() => StartCoroutine(Fade(Preferences.ReducedMotion ? 0.25f : 0.6f, 0f, 0.35f));
+
+        /// <summary>Marks at these places on the screen, in pixels.</summary>
+        public void ShowMarks(IReadOnlyList<Vector2> points)
+        {
+            while (markPool.Count < points.Count)
+            {
+                var mark = Box("Mark", marks, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero).gameObject.AddComponent<GlyphGraphic>();
+                mark.Glyph = "mark";
+                mark.color = new Color(1f, 0.86f, 0.45f);
+                mark.raycastTarget = false;
+                mark.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
+                mark.rectTransform.sizeDelta = Vector2.one * 26f;
+                markPool.Add(mark);
+            }
+            for (var i = 0; i < markPool.Count; i++)
+            {
+                markPool[i].gameObject.SetActive(i < points.Count);
+                if (i < points.Count) markPool[i].rectTransform.anchoredPosition = points[i] / canvas.scaleFactor;
+            }
+        }
+
         IEnumerator ShowCaption(string text, float seconds)
         {
             caption.fontSize = Mathf.RoundToInt(25 * Preferences.TextScale);
@@ -266,6 +304,8 @@ namespace Avaris
             /// <summary>Set for a slider from 0 to 1 instead of a button.</summary>
             public Action<float> Slide;
             public float Value;
+            /// <summary>Also chosen by the Android back button and Escape.</summary>
+            public bool IsBack;
 
             public Option(string label, Action action = null)
             {
@@ -273,36 +313,67 @@ namespace Avaris
                 Action = action;
                 Slide = null;
                 Value = 0f;
+                IsBack = false;
             }
+
+            public static Option Back(string label, Action action) => new Option(label, action) { IsBack = true };
 
             public static Option Slider(string label, float value, Action<float> slide) => new Option(label) { Slide = slide, Value = value };
         }
 
+        /// <summary>Does what the panel's way back does. A panel without one stays: a choice has to be made.</summary>
+        public void GoBack() => back?.Invoke();
+
         /// <summary>Replaces whatever panel is open. Options without an action are shown as unavailable.</summary>
-        public void Open(string title, string body, params Option[] options)
+        public void Open(string title, string body, params Option[] options) => Open(null, title, body, options);
+
+        /// <summary>The same with a picture beside the text.</summary>
+        public void Open(Texture picture, string title, string body, params Option[] options)
         {
             Close();
+            foreach (var option in options)
+                if (option.IsBack) back = option.Action;
             var rect = Box("Panel", transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             panel = rect.gameObject;
             panel.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.28f); // Also stops touches reaching the world.
             var card = Box("Card", rect, new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(620f, 0f));
             card.gameObject.AddComponent<Image>().color = Panel;
-            var inset = safe.anchorMin.x * 1280f;
+            var whole = ((RectTransform)transform).rect;
+            var inset = safe.anchorMin.x * whole.width;
+            if (picture != null)
+            {
+                var frame = Box("Picture", rect, Vector2.zero, Vector2.one, new Vector2(620f + 24f, 24f), new Vector2(-24f, -24f));
+                var image = Box("Image", frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero).gameObject.AddComponent<RawImage>();
+                image.texture = picture;
+                image.raycastTarget = false;
+                var fitter = image.gameObject.AddComponent<AspectRatioFitter>();
+                fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fitter.aspectRatio = picture.width / (float)picture.height;
+            }
 
             var heading = Label(card, title, 44, Palette.Current.display, TextAnchor.UpperLeft);
             Place(heading.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, -112f), new Vector2(-32f, -48f));
             var top = -122f;
+            // Rows shrink a little rather than leave the screen, but stay a comfortable touch size.
+            var room = 720f + top - 24f - safe.anchorMin.y * 720f;
+            var row = Mathf.Clamp(room / Mathf.Max(options.Length, 1), 46f, 62f);
             if (!string.IsNullOrEmpty(body))
             {
                 var words = Label(card, body, 22, Palette.Current.body, TextAnchor.UpperLeft);
                 words.color = new Color(Ink.r, Ink.g, Ink.b, 0.86f);
                 var settings = words.GetGenerationSettings(new Vector2(620f - 88f - inset, 0f));
                 var height = words.cachedTextGeneratorForLayout.GetPreferredHeight(body, settings) / words.pixelsPerUnit + 8f;
-                Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
+                row = Mathf.Clamp((room - height - 18f) / Mathf.Max(options.Length, 1), 46f, 62f);
+                var space = room - row * options.Length - 18f;
+                if (height <= space) Place(words.rectTransform, new Vector2(0f, 1f), Vector2.one, new Vector2(56f + inset, top - height), new Vector2(-32f, top));
+                else
+                {
+                    // Too long for the card: the words scroll, the choices below them stay.
+                    AddScroll(card, words.rectTransform, height, new Vector2(56f + inset, top - space), new Vector2(-32f, top));
+                    height = space;
+                }
                 top -= height + 18f;
             }
-            // Rows shrink a little rather than leave the screen, but stay a comfortable touch size.
-            var row = Mathf.Clamp((720f + top - 28f) / Mathf.Max(options.Length, 1), 46f, 62f);
             foreach (var option in options)
             {
                 if (option.Slide != null)
@@ -316,6 +387,11 @@ namespace Avaris
                 Place(button, new Vector2(0f, 1f), Vector2.one, new Vector2(40f + inset, top - row + 6f), new Vector2(-32f, top));
                 var label = Label(button, option.Label, 24, Palette.Current.body, TextAnchor.MiddleLeft);
                 Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(16f, 0f), new Vector2(-12f, 0f));
+                // Long labels in large text get smaller instead of spilling into the next row.
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 14;
+                label.resizeTextMaxSize = label.fontSize;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
                 if (option.Action == null) label.color = new Color(Ink.r, Ink.g, Ink.b, 0.38f);
                 top -= row;
             }
@@ -325,6 +401,7 @@ namespace Avaris
         {
             if (panel != null) Destroy(panel);
             panel = null;
+            back = null;
         }
 
         public IEnumerator Fade(float from, float to, float seconds)
@@ -386,6 +463,31 @@ namespace Avaris
             button.interactable = action != null;
             if (action != null) button.onClick.AddListener(() => action());
             return rect;
+        }
+
+        static void AddScroll(RectTransform card, RectTransform words, float height, Vector2 low, Vector2 high)
+        {
+            var window = Box("Scroll", card, new Vector2(0f, 1f), Vector2.one, low, high);
+            window.gameObject.AddComponent<Image>().color = Color.clear; // Takes the finger between the lines.
+            window.gameObject.AddComponent<RectMask2D>();
+            words.SetParent(window, false);
+            words.pivot = new Vector2(0.5f, 1f);
+            Place(words, new Vector2(0f, 1f), Vector2.one, new Vector2(0f, -height), new Vector2(-18f, 0f));
+            var track = Box("Track", window, new Vector2(1f, 0f), Vector2.one, new Vector2(-6f, 0f), Vector2.zero);
+            track.gameObject.AddComponent<Image>().color = new Color(Ink.r, Ink.g, Ink.b, 0.12f);
+            var handle = Box("Handle", track, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            handle.gameObject.AddComponent<Image>().color = new Color(0.84f, 0.62f, 0.27f);
+            var bar = track.gameObject.AddComponent<Scrollbar>();
+            bar.handleRect = handle;
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            var scroll = window.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = window;
+            scroll.content = words;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 30f;
+            scroll.verticalScrollbar = bar;
+            scroll.verticalNormalizedPosition = 1f;
         }
 
         static void AddSlider(RectTransform line, Option option)

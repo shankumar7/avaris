@@ -26,7 +26,18 @@ namespace Avaris.Core
         public int Hints;
     }
 
-    public sealed class LevelResult { public double Seconds; public int Hints; public int Times; }
+    /// <summary>The last time a level was finished, and the best of all times. Older saves have no best yet.</summary>
+    public sealed class LevelResult
+    {
+        public double Seconds;
+        public int Hints;
+        public int Times;
+        public double BestSeconds;
+        public int FewestHints = -1;
+
+        public double Quickest => BestSeconds > 0 ? BestSeconds : Seconds;
+        public int LeastHelp => FewestHints >= 0 ? FewestHints : Hints;
+    }
 
     /// <summary>One save slot. Fields added later simply keep their default in older saves.</summary>
     public sealed class SaveData
@@ -117,8 +128,17 @@ namespace Avaris.Core
             File.WriteAllText(temporary, SaveCodec.Encode(data));
             // Only a file that still decodes may replace the backup.
             if (ReadFile(target, out _) == LoadStatus.Ok) File.Copy(target, BackupOf(slot), true);
-            if (File.Exists(target)) File.Replace(temporary, target, null);
-            else File.Move(temporary, target);
+            try
+            {
+                if (File.Exists(target)) File.Replace(temporary, target, null);
+                else File.Move(temporary, target);
+            }
+            catch (Exception e) when (e is IOException || e is PlatformNotSupportedException || e is UnauthorizedAccessException)
+            {
+                // Some file systems cannot swap files. Copying is not atomic, but the backup is already in place.
+                File.Copy(temporary, target, true);
+                File.Delete(temporary);
+            }
         }
 
         /// <summary>Falls back to the backup when the main file is unusable, and reports Recovered.</summary>
@@ -132,8 +152,9 @@ namespace Avaris.Core
 
         public void Erase(int slot)
         {
-            File.Delete(PathOf(slot));
-            File.Delete(BackupOf(slot));
+            // On the first start there is not even a folder, and deleting from a missing folder is an error.
+            foreach (var path in new[] { PathOf(slot), BackupOf(slot) })
+                if (File.Exists(path)) File.Delete(path);
         }
 
         /// <summary>The slot written most recently, or -1.</summary>
@@ -153,7 +174,14 @@ namespace Avaris.Core
         static LoadStatus ReadFile(string path, out SaveData data)
         {
             data = null;
-            return File.Exists(path) ? SaveCodec.Decode(File.ReadAllText(path), out data) : LoadStatus.Empty;
+            try
+            {
+                return File.Exists(path) ? SaveCodec.Decode(File.ReadAllText(path), out data) : LoadStatus.Empty;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                return LoadStatus.Damaged;
+            }
         }
     }
 }

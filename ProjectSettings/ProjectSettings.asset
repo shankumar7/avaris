@@ -7,7 +7,7 @@ PlayerSettings:
   companyName: Avaris
   productName: Avaris
   m_ActiveColorSpace: 1
-  bundleVersion: 0.1.0
+  bundleVersion: 0.2.0
   applicationIdentifier:
     Android: com.shankumar7.avaris
     iPhone: com.shankumar7.avaris

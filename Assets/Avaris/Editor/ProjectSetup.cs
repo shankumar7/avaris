@@ -66,6 +66,7 @@ namespace Avaris.Editor
                 level.FindPropertyRelative("name").stringValue = names[i];
                 level.FindPropertyRelative("customRenderPipeline").objectReferenceValue = pipeline;
                 level.FindPropertyRelative("vSyncCount").intValue = 0;
+                if (level.FindPropertyRelative("realtimeReflectionProbes") is SerializedProperty probes) probes.boolValue = true;
                 if (i == 1) GraphicsSettings.defaultRenderPipeline = pipeline;
             }
             quality.FindProperty("m_CurrentQuality").intValue = 1;
@@ -187,7 +188,10 @@ namespace Avaris.Editor
             }
             PlayerSettings.companyName = "Avaris";
             PlayerSettings.productName = Core.Catalog.Title;
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = Core.Catalog.Version;
+            // Android installs an update over the old version only when this number has grown.
+            var version = new System.Version(Core.Catalog.Version);
+            PlayerSettings.Android.bundleVersionCode = version.Major * 10000 + version.Minor * 100 + version.Build;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToPortrait = false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;

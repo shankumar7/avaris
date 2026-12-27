@@ -33,7 +33,9 @@ namespace Avaris
             var clip = clips[(int)track];
             if (sources[current].clip == clip) return;
             current = 1 - current;
+            if (sources[current].clip == clip) return; // Still fading out: let it come back where it is.
             sources[current].clip = clip;
+            fade[current] = 0f;
             sources[current].Play();
         }
 

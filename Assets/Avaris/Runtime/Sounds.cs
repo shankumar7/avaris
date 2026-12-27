@@ -12,6 +12,7 @@ namespace Avaris
         const int Rate = 44100;
         static readonly Dictionary<Sound, AudioClip> Clips = new Dictionary<Sound, AudioClip>();
         /// <summary>The five notes of the singing stones, as pitch ratios.</summary>
+        static AudioClip wind;
         static readonly float[] Scale = { 1f, 9f / 8f, 5f / 4f, 3f / 2f, 5f / 3f };
 
         public static void Play(Sound sound, Vector3 at, float volume = 1f)
@@ -33,6 +34,16 @@ namespace Avaris
         /// <summary>Wind that never quite repeats: two slow swells over filtered noise.</summary>
         public static void StartWind(GameObject owner)
         {
+            if (wind == null) wind = MakeWind();
+            var source = owner.AddComponent<AudioSource>();
+            source.clip = wind;
+            source.loop = true;
+            source.Play();
+            owner.AddComponent<Ambience>();
+        }
+
+        static AudioClip MakeWind()
+        {
             const float Seconds = 16f;
             var noise = new System.Random(3);
             float low = 0f, lower = 0f;
@@ -50,11 +61,7 @@ namespace Avaris
             var looped = new float[samples.Length - Fade];
             for (var i = 0; i < looped.Length; i++)
                 looped[i] = i < Fade ? Mathf.Lerp(samples[looped.Length + i], samples[i], (float)i / Fade) : samples[i];
-            var source = owner.AddComponent<AudioSource>();
-            source.clip = ToClip("Wind", looped);
-            source.loop = true;
-            source.Play();
-            owner.AddComponent<Ambience>();
+            return ToClip("Wind", looped);
         }
 
         /// <summary>Follows the ambience setting while it is being changed.</summary>

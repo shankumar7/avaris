@@ -2,6 +2,12 @@ using UnityEngine;
 
 namespace Avaris
 {
+    /// <summary>Takes the picture for reflections once everything around it has been built.</summary>
+    public sealed class ReflectOnce : MonoBehaviour
+    {
+        void Start() => GetComponent<ReflectionProbe>().RenderProbe();
+    }
+
     /// <summary>The ground, the horizon and the light that every level of the first chapter stands in.</summary>
     public static class Desert
     {
@@ -82,7 +88,8 @@ namespace Avaris
             probe.size = new Vector3(400f, 120f, 400f);
             probe.resolution = 128;
             probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.OnAwake;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.gameObject.AddComponent<ReflectOnce>();
             return sun;
         }
     }
