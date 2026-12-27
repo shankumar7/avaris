@@ -16,7 +16,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/shankumar7/avaris/releases/download/v0.2.0/Avaris-0.2.0.apk">Download for Android</a>
+  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.0/Avaris-0.3.0.apk">Download for Android</a>
   &nbsp;·&nbsp;
   <a href="Docs/Media/avaris-trailer.mp4">Watch the trailer</a>
   &nbsp;·&nbsp;
@@ -59,17 +59,17 @@ colossus, and find out what became of the ones who built all this.
 
 | <img src="Docs/Media/ui-menu.jpg" alt="Main menu"><br>**Main menu** | <img src="Docs/Media/ui-play.jpg" alt="Playing with the on-screen stick"><br>**Playing, with the on-screen stick** |
 |:---:|:---:|
-| <img src="Docs/Media/ui-levels.jpg" alt="List of levels in a chapter"><br>**Levels and what is left to find** | <img src="Docs/Media/ui-hints.jpg" alt="Hints"><br>**Hints** |
+| <img src="Docs/Media/ui-levels.jpg" alt="List of levels in a chapter"><br>**Levels and what is left to find** | <img src="Docs/Media/ui-hints.jpg" alt="A clue at the bottom of the screen"><br>**Clues, while you play on** |
 | <img src="Docs/Media/ui-pause.jpg" alt="Pause menu"><br>**Pause** | <img src="Docs/Media/ui-controls.jpg" alt="Settings for the controls"><br>**Controls** |
 
 ## Install on Android
 
-1. On your phone, download **[Avaris-0.2.0.apk](https://github.com/shankumar7/avaris/releases/download/v0.2.0/Avaris-0.2.0.apk)** (42 MB).
+1. On your phone, download **[Avaris-0.3.0.apk](https://github.com/shankumar7/avaris/releases/download/v0.3.0/Avaris-0.3.0.apk)** (45 MB).
 2. Open it. Android asks once whether your browser may install apps: allow it.
 3. Play in landscape, with sound if you can.
 
-It needs Android 10 or newer and a 64-bit ARM processor, as nearly all current phones have. A later version may have to be installed anew,
-which removes saved progress; the [release notes](https://github.com/shankumar7/avaris/releases) will say so.
+It needs Android 10 or newer and a 64-bit ARM processor, as nearly all current phones have. A new version is installed over
+the old one and keeps your progress. The game says in its menu when there is one.
 
 | Do this | To |
 |---|---|

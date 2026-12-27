@@ -8,7 +8,7 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 |---|---|
 | **State** | **WAIT** |
 | **Turn** | Claude |
-| **Current instruction** | None. Waiting for the first real Unity build |
+| **Current instruction** | None. Version 0.3.0 is out and work has stopped for now |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
 Only the current instruction counts. The later rounds of the plan are not instructions yet.
@@ -150,6 +150,7 @@ Newest first. Date, name, and what happened.
   - **Checked:** 113 core tests. Everything compiles against the Unity 6000.3 assemblies; URP itself only as copied signatures. All eight levels were played to the end in the stand-in, 533 checks, no failure. In 1-1, 1-4 and 1-5 no retired part takes a tap on the portal any more. The posts in 2-2 are open after a reset in the middle of a turn. Menu framing seen at 4:3, 16:9 and 20:9.
   - **Not checked:** post-processing, particles, moving textures and the scroll height of long texts have not been seen, and nothing has run in Unity. Three tablets on the edge of a pavement (1-4, 1-6) have a shadow that is a few centimetres off on one side. When the stream in 2-1 is drained, its light shore edge stays where the high water was, hidden under the ground.
   - Wrote Round 2. State: `GO`, Turn: Antigravity.
+- **2026-12-27, Claude**: Took over the branch `visuals`: light per level for the forest, materials, textures and clearer signs. The desert keeps its golden light. Version 0.3.0 is published from `027600f`. The owner stops work here. State: `WAIT`.
 - **2026-12-27, Antigravity**: Finished the visual round (V1 `1993664`, V2 `6e7d6ab`, V3 `306c566`, V4 `7581bb6`, V5 `8b5274d`, V6 `38ae632`) and updated `BUGS.md` (15, 29 moved to fixed), `CHANGELOG.md` and `TASKS.md`.
   - **V1 (`1993664`)**: Converted `stone_detail.png` and `sand_detail.png` to neutral grey centered at `0.5` (stone `101..153`, mean `127.50`; sand `104..150`, mean `127.50`), updated `Tools/generate_textures.py`, and bound them via `_DetailAlbedoMap` + `_DETAIL_MULX2` (`_DetailAlbedoMapScale = 1`) in `ProjectSetup.cs` on `Stone` `(1.2,1.2)`, `Dark` `(1.4,1.4)`, `Pale` `(1.1,1.1)`, `Sand` `(1.0,1.0)`, `Moss` `(1.5,1.5)`, `Bark` `(2.0,0.7)`. Meant to give quiet surface tone variation without muddying carved glyphs. `noise.png` was kept and used by V4.
   - **V2 (`6e7d6ab`)**: Referenced `Unity.RenderPipelines.Core.Runtime` and `Unity.RenderPipelines.Universal.Runtime` in `Avaris.Runtime.asmdef`. Added `Assets/Avaris/Runtime/Look.cs` (all Desert/Forest tuning values in one place; owns and destroys runtime `VolumeProfile`; `LookCamera` toggles `renderPostProcessing` live from `QualitySettings.GetQualityLevel() > 0` on both `PlayerRig` and `MenuCamera`). Assigned URP `PostProcessData` in `ProjectSetup.cs` to *Medium* and *High* renderers (`null` on *Low*). Deliberate decision: *Medium* keeps `supportsHDR = false` for mobile memory/bandwidth, with `Bloom.threshold = 1.08f` so *Medium* gets neutral tone mapping, gentle grade and vignette without washing out sunlit sand, while *High* (HDR) blooms bright Avarian light and sun glints.

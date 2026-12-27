@@ -29,8 +29,10 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 - [x] A Windows build that films the game, commit `a9dc32c`
 - [ ] A signing key for a store. For the releases page the key that Unity keeps for the project is enough: it is the same in every build
 - [ ] The back button from its first press (fixed after build 3)
-- [ ] Levels 2-5 and 2-6, the clue strip and walking with two taps in the real Unity
-- [ ] The version for the Mac
+- [x] Version 0.3.0 (Android build 5, commit `027600f`) in the emulator: all twelve levels open, and the clue strip
+- [x] The update from 0.2.0 to 0.3.0 in the emulator: same key, installs over it, and the journey is kept
+- [x] The version for the Mac (build 3, same commit) on a Mac at GitHub: four levels and the clue strip. Build 1, of an earlier commit, opened all twelve. It is not notarised, so macOS warns
+- [ ] Walking with two taps, and playing 2-5 and 2-6 to the end, in the real Unity
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
 - [ ] Interface: its real look, and how it feels under a finger
@@ -61,7 +63,7 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 - [ ] Particles
 
 ## Later
-- [ ] Levels 2-5 and 2-6 and Chapters 3–5 (designed in GAME_DESIGN.md, not built)
+- [ ] Chapters 3–5 (designed in GAME_DESIGN.md, not built)
 - [ ] Mechanics for them: pressure plates, moving platforms, reflections, viewpoint alignment, and others
 - [ ] The three endings
 - [ ] A permanent signing key (DEVELOPMENT.md, *Releasing an update*)
