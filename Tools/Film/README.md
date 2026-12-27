@@ -29,3 +29,11 @@ One text file per shot in `clips/`. `#` starts a comment, names with spaces stan
 1. Build the target "Avaris Film" (Windows) in Unity Build Automation.
 2. Start the workflow *Film* with the share id of that build and the names of the clips.
 3. Its results hold one film per clip, a list of the sounds that were heard and when, and the sounds themselves.
+
+## The trailer
+
+`trailer.txt` is the edit: which clip, from where, for how long, and the words over it. `cut.py` turns it into a film:
+
+    python3 Tools/Film/cut.py FILMS trailer.mp4 --music SONG
+
+FILMS is a folder with everything the workflow left behind. Films and songs are not kept in the repository.

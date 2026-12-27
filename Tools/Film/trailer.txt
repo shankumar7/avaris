@@ -1,0 +1,46 @@
+# The edit of the trailer, read by cut.py.
+# shot  CLIP FROM SECONDS [fade-in SECONDS] [fade-out SECONDS] [speed FACTOR] [up PIXELS]
+# black SECONDS
+# text  "WORDS" AFTER SECONDS      over the pictures, counted from the start of the line before it
+# card  KIND SECONDS               title | unity | maker, on black
+
+black 1.0
+shot gate_far 0.6 5.4 fade-in 1.6
+text "A city the desert kept" 1.6 3.0
+shot head 0.4 3.6
+shot gate_low 0.8 4.0
+text "Its people are gone" 0.6 2.8
+shot pillar 0.5 2.8
+shot weights 0.2 2.4
+shot colossus 1.5 3.8
+text "Its machines are not" 0.5 2.7
+shot vessels 0.4 2.2
+shot obelisk 0.9 2.8
+shot channels 0.4 1.8
+shot rings 1.0 1.6
+shot gears 1.0 1.6
+shot hall_scales 0.4 2.0
+shot street 1.4 3.6
+text "Every shadow is a clue" 0.4 2.6
+shot sun 0.8 3.6
+shot writing 0.5 1.8
+shot fist 0.2 4.4
+shot eyes 0.6 2.4
+shot gate_opens 1.6 5.6
+shot portal 1.6 3.2 fade-out 0.5
+shot forest 1.0 4.6 fade-in 0.8
+text "Beyond the gate, another world" 1.0 3.0
+shot roots 1.4 3.6
+shot lake 1.5 2.8
+shot bridges 0.4 2.8
+shot sluice 0.6 2.8
+shot wheel 2.6 2.4
+shot stone_mill 1.0 1.8
+shot stones_rise 1.2 3.0
+shot twin 1.0 3.6
+text "Something remembers you" 0.4 2.8
+shot noon 0.6 6.0 speed 1.5
+shot meridian 2.0 4.6 fade-out 1.4
+card title 5.0
+card unity 2.6
+card maker 4.0
