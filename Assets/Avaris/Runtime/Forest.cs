@@ -17,18 +17,16 @@ namespace Avaris
         /// <summary>Low sun through leaves, and haze that swallows the far trees.</summary>
         public static Light Light(Transform parent, Vector3 direction, Color colour, float strength)
         {
-            var sun = Desert.Light(parent, direction, colour, strength);
+            var sun = Look.Apply(parent, Look.Forest, direction, colour, strength);
             RenderSettings.ambientSkyColor = new Color(0.40f, 0.50f, 0.44f);
             RenderSettings.ambientEquatorColor = new Color(0.36f, 0.42f, 0.32f);
             RenderSettings.ambientGroundColor = new Color(0.20f, 0.22f, 0.14f);
             RenderSettings.fogColor = new Color(0.60f, 0.70f, 0.56f);
             RenderSettings.fogDensity = 0.0135f;
             // The same sky with other colours; the desert keeps its own.
-            var sky = new Material(Palette.Current.sky);
+            var sky = RenderSettings.skybox;
             sky.SetColor("_SkyTint", new Color(0.42f, 0.52f, 0.44f));
             sky.SetColor("_GroundColor", new Color(0.56f, 0.66f, 0.52f));
-            RenderSettings.skybox = sky;
-            Look.Apply(parent, Look.Forest);
             Air.Attach(parent, Air.Kind.Forest);
             return sun;
         }

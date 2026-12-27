@@ -130,33 +130,12 @@ namespace Avaris
         /// <summary>Sun, sky and haze. Returns the sun, so that a level can move it.</summary>
         public static Light Light(Transform parent, Vector3 direction, Color colour, float strength, float evening = 0f)
         {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.transform.SetParent(parent, false);
-            sun.transform.rotation = Quaternion.LookRotation(direction);
-            sun.type = LightType.Directional;
-            sun.color = colour;
-            sun.intensity = strength;
-            sun.shadows = LightShadows.Soft;
-            RenderSettings.sun = sun;
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            var sun = Look.Apply(parent, Look.Desert, direction, colour, strength);
             RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.42f, 0.55f, 0.62f), new Color(0.36f, 0.36f, 0.56f), evening);
             RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.55f, 0.47f, 0.38f), new Color(0.50f, 0.37f, 0.38f), evening);
             RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.44f, 0.30f, 0.18f), new Color(0.34f, 0.22f, 0.20f), evening);
-            RenderSettings.skybox = Palette.Current.sky;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = Color.Lerp(new Color(0.90f, 0.74f, 0.54f), new Color(0.80f, 0.53f, 0.45f), evening);
             RenderSettings.fogDensity = 0.0042f;
-            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
-            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(parent, false);
-            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
-            probe.size = new Vector3(400f, 120f, 400f);
-            probe.resolution = 128;
-            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
-            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
-            probe.gameObject.AddComponent<ReflectOnce>();
-            Look.Apply(parent, Look.Desert);
             Air.Attach(parent, Air.Kind.Desert);
             return sun;
         }

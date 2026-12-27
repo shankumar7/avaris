@@ -61,15 +61,31 @@ namespace Avaris
             vignetteIntensity: 0.18f,
             vignetteSmoothness: 0.45f);
 
-        /// <summary>Replaces any existing Look volume on this root so Forest can override Desert cleanly.</summary>
-        public static void Apply(Transform parent, Settings settings)
+        /// <summary>One directional light and one reflection capture per level. Puzzles can turn the sun.</summary>
+        public static Light Apply(Transform parent, Settings settings, Vector3 direction, Color colour, float strength)
         {
-            var existing = parent.Find("Look");
-            if (existing != null)
-            {
-                existing.gameObject.SetActive(false);
-                Object.Destroy(existing.gameObject);
-            }
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.transform.SetParent(parent, false);
+            sun.transform.rotation = Quaternion.LookRotation(direction);
+            sun.type = LightType.Directional;
+            sun.color = colour;
+            sun.intensity = strength;
+            sun.shadows = LightShadows.Soft;
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+
+            // One picture of the surroundings, taken once, for the gold and the mirrors to reflect.
+            var probe = new GameObject("Reflections").AddComponent<ReflectionProbe>();
+            probe.transform.SetParent(parent, false);
+            probe.transform.localPosition = new Vector3(0f, 3f, 0f);
+            probe.size = new Vector3(400f, 120f, 400f);
+            probe.resolution = 128;
+            probe.mode = UnityEngine.Rendering.ReflectionProbeMode.Realtime;
+            probe.refreshMode = UnityEngine.Rendering.ReflectionProbeRefreshMode.ViaScripting;
+            probe.gameObject.AddComponent<ReflectOnce>();
+
             var holder = new GameObject("Look");
             holder.transform.SetParent(parent, false);
             var volume = holder.AddComponent<Volume>();
@@ -77,6 +93,7 @@ namespace Avaris
             volume.priority = 0f;
             var owned = holder.AddComponent<LookVolume>();
             volume.sharedProfile = owned.Build(settings);
+            return sun;
         }
 
         /// <summary>Enables post-processing on a camera for Medium and High quality, and follows live quality changes.</summary>
@@ -89,13 +106,16 @@ namespace Avaris
         }
     }
 
-    /// <summary>Owns a runtime VolumeProfile and destroys it with its scene.</summary>
+    /// <summary>Owns the level’s colour grade and its copy of the procedural sky.</summary>
     public sealed class LookVolume : MonoBehaviour
     {
         VolumeProfile profile;
+        Material sky;
 
         public VolumeProfile Build(Look.Settings s)
         {
+            sky = Palette.Current.CreateSky();
+            RenderSettings.skybox = sky;
             profile = ScriptableObject.CreateInstance<VolumeProfile>();
             var tone = profile.Add<Tonemapping>(true);
             tone.mode.Override(TonemappingMode.Neutral);
@@ -121,6 +141,9 @@ namespace Avaris
 
         void OnDestroy()
         {
+            // The next level may already have installed its sky.
+            if (RenderSettings.skybox == sky) RenderSettings.skybox = null;
+            if (sky != null) Destroy(sky);
             if (profile == null) return;
             foreach (var component in profile.components)
                 if (component != null) Destroy(component);

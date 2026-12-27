@@ -37,6 +37,9 @@ namespace Avaris
             }
         }
 
+        /// <summary>Each level tints its own sky without changing the shared template.</summary>
+        public Material CreateSky() => new Material(sky);
+
         public static Material Get(Surface surface) => Current.surfaces[(int)surface];
         public static Material GetReflected(Surface surface) => Current.reflected[(int)surface];
     }
