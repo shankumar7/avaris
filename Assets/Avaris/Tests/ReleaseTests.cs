@@ -49,6 +49,18 @@ namespace Avaris.Core.Tests
         public void Anything_else_is_no_update(string text) => Assert.IsNull(UpdateNotice.Parse(text, "android"));
 
         [TestCase(Page, true)]
+        [TestCase("https://github.com/shankumar7/avaris", true)]
+        [TestCase("https://github.com/shankumar7/avaris/releases/latest", true)]
+        [TestCase("https://github.com/shankumar7/avaris-updates", true)]
+        [TestCase("https://github.com/shankumar7/avaris-other/releases/latest", false)]
+        [TestCase("https://github.com/shankumar7/avaris/%2f/evil", false)]
+        [TestCase("https://github.com/shankumar7/avaris/releases%20latest", false)]
+        [TestCase("https://apps.apple.com/app/avaris/id123456789", true)]
+        [TestCase("https://apps.apple.com/us/app/avaris/id123456789", true)]
+        [TestCase("https://apps.apple.com/us/app/avaris/id123456789/extra", false)]
+        [TestCase("https://apps.apple.com/us/app/avaris/idabc", false)]
+        [TestCase("https://apps.apple.com/usa/app/avaris/id123456789", false)]
+        [TestCase("https://apps.apple.com/us/app/other/id1/app/avaris/id2", false)]
         [TestCase("https://play.google.com/store/apps/details?id=com.shankumar7.avaris", true)]
         [TestCase("https://play.google.com/store/apps/details?id=com.someone.else", false)]
         [TestCase("http://github.com/shankumar7/avaris", false)]
@@ -59,6 +71,15 @@ namespace Avaris.Core.Tests
         [TestCase("file:///sdcard/avaris.apk", false)]
         [TestCase(null, false)]
         public void Only_the_games_own_pages_are_opened(string address, bool trusted) => Assert.AreEqual(trusted, UpdateNotice.IsTrusted(address));
+
+        [Test]
+        public void Update_download_is_the_checked_absolute_uri()
+        {
+            var notice = UpdateNotice.Parse("{\"version\":\"1.0.0\",\"ios\":\"  https://apps.apple.com/US/app/avaris/id123456  \"}", "ios");
+            Assert.AreEqual("https://apps.apple.com/US/app/avaris/id123456", notice.Download);
+            var trimmed = UpdateNotice.Parse("{\"version\":\"1.0.0\",\"android\":\" https://github.com/shankumar7/avaris \"}", "android");
+            Assert.AreEqual("https://github.com/shankumar7/avaris", trimmed.Download);
+        }
 
         [Test]
         public void The_version_in_the_project_settings_matches()

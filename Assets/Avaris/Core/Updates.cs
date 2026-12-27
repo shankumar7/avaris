@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -11,6 +12,7 @@ namespace Avaris.Core
         public const string Address = "https://raw.githubusercontent.com/shankumar7/avaris-updates/main/latest.json";
 
         const int LongestNotes = 700;
+        static readonly Regex ApplePath = new Regex("^(/[a-zA-Z]{2})?/app/avaris/id[0-9]+$", RegexOptions.CultureInvariant);
 
         public Version Version;
         public string Notes = "";
@@ -28,7 +30,7 @@ namespace Avaris.Core
                 var notes = ((string)file["notes"] ?? "").Replace("<", "").Replace(">", "").Trim();
                 if (notes.Length > LongestNotes) notes = notes.Substring(0, LongestNotes) + "…";
                 var download = (string)file[platform];
-                return new UpdateNotice { Version = version, Notes = notes, Download = IsTrusted(download) ? download : null };
+                return new UpdateNotice { Version = version, Notes = notes, Download = TryTrusted(download, out var trusted) ? trusted : null };
             }
             catch (Exception e) when (e is JsonException || e is ArgumentException || e is FormatException || e is InvalidCastException)
             {
@@ -51,16 +53,34 @@ namespace Avaris.Core
         /// Only the game's own pages and the two app stores. If someone changed the file, it still could not send
         /// players anywhere else.
         /// </summary>
-        public static bool IsTrusted(string address)
+        public static bool IsTrusted(string address) => TryTrusted(address, out _);
+
+        static bool TryTrusted(string address, out string trusted)
         {
+            trusted = null;
             if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || uri.UserInfo.Length > 0) return false;
+            var path = uri.AbsolutePath;
+            if (path.Contains("%")) return false;
+            bool ok;
             switch (uri.Host)
             {
-                case "github.com": return uri.AbsolutePath.StartsWith("/shankumar7/avaris", StringComparison.Ordinal);
-                case "play.google.com": return uri.AbsolutePath == "/store/apps/details" && uri.Query == "?id=com.shankumar7.avaris";
-                case "apps.apple.com": return uri.AbsolutePath.Contains("/app/avaris/");
-                default: return false;
+                case "github.com":
+                    ok = path == "/shankumar7/avaris" || path.StartsWith("/shankumar7/avaris/", StringComparison.Ordinal)
+                        || path == "/shankumar7/avaris-updates" || path.StartsWith("/shankumar7/avaris-updates/", StringComparison.Ordinal);
+                    break;
+                case "play.google.com":
+                    ok = path == "/store/apps/details" && uri.Query == "?id=com.shankumar7.avaris";
+                    break;
+                case "apps.apple.com":
+                    ok = ApplePath.IsMatch(path);
+                    break;
+                default:
+                    ok = false;
+                    break;
             }
+            if (!ok) return false;
+            trusted = uri.AbsoluteUri;
+            return true;
         }
     }
 }
