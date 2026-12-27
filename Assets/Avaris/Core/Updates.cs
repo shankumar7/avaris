@@ -29,7 +29,7 @@ namespace Avaris.Core
                 if (!TryVersion((string)file["version"], out var version)) return null;
                 var notes = ((string)file["notes"] ?? "").Replace("<", "").Replace(">", "").Trim();
                 if (notes.Length > LongestNotes) notes = notes.Substring(0, LongestNotes) + "…";
-                var download = (string)file[platform];
+                var download = file[platform]?.Type == JTokenType.String ? (string)file[platform] : null;
                 return new UpdateNotice { Version = version, Notes = notes, Download = TryTrusted(download, out var trusted) ? trusted : null };
             }
             catch (Exception e) when (e is JsonException || e is ArgumentException || e is FormatException || e is InvalidCastException)

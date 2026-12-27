@@ -37,6 +37,10 @@ namespace Avaris.Core.Tests
             Assert.AreEqual("bWater/b", notice.Notes, "nothing in the file can format the panel");
             Assert.IsNull(UpdateNotice.Parse(text, "ios").Download);
             Assert.Less(UpdateNotice.Parse($"{{\"version\":\"1.0\",\"notes\":\"{new string('a', 9000)}\"}}", "ios").Notes.Length, 800);
+            var badAddress = UpdateNotice.Parse("{\"version\":\"1.0.0\",\"notes\":\"Fixes\",\"android\":{\"bad\":true}}", "android");
+            Assert.IsNotNull(badAddress);
+            Assert.AreEqual("Fixes", badAddress.Notes);
+            Assert.IsNull(badAddress.Download);
         }
 
         [TestCase("")]
@@ -105,6 +109,20 @@ namespace Avaris.Core.Tests
             Assert.IsEmpty(store.List(0, "1-1").Concat(store.List(0, "1-2")));
             Assert.AreEqual(1, store.List(1, "1-1").Count);
             Assert.IsNull(store.Read(Path.Combine(directory, "gone.jpg")));
+        }
+
+        [Test]
+        public void Foreign_picture_files_are_ignored_and_kept()
+        {
+            Directory.CreateDirectory(directory);
+            var foreign = Path.Combine(directory, "0_1-1_abc.jpg");
+            File.WriteAllBytes(foreign, new byte[] { 7 });
+            var store = new PictureStore(directory);
+            Assert.IsEmpty(store.List(0, "1-1"));
+            for (var i = 0; i < PictureStore.PerLevel; i++) Assert.IsTrue(store.Add(0, "1-1", new[] { (byte)i }));
+            Assert.AreEqual(PictureStore.PerLevel, store.List(0, "1-1").Count);
+            Assert.IsTrue(File.Exists(foreign));
+            CollectionAssert.AreEqual(new byte[] { 7 }, File.ReadAllBytes(foreign));
         }
 
         [Test]

@@ -17,19 +17,31 @@ namespace Avaris.Core
         public PictureStore(string directory) => this.directory = directory;
 
         /// <summary>Oldest first.</summary>
-        public List<string> List(int slot, string level) => Files($"{slot}_{level}_*.jpg").OrderBy(f => f, StringComparer.Ordinal).ToList();
+        public List<string> List(int slot, string level) => Files($"{slot}_{level}_*.jpg")
+            .Where(f => TryNumber(f, slot, level, out _))
+            .OrderBy(f => f, StringComparer.Ordinal).ToList();
 
         /// <returns>False when the level already has as many as it may, or the device refuses.</returns>
         public bool Add(int slot, string level, byte[] picture)
         {
             var known = List(slot, level);
             if (known.Count >= PerLevel) return false;
-            var number = known.Count == 0 ? 0 : int.Parse(Path.GetFileNameWithoutExtension(known[known.Count - 1]).Split('_')[2]) + 1;
+            var number = known.Count == 0 ? 0 : known.Max(f => TryNumber(f, slot, level, out var n) ? n : -1) + 1;
             return Try(() =>
             {
                 Directory.CreateDirectory(directory);
                 File.WriteAllBytes(Path.Combine(directory, $"{slot}_{level}_{number:D6}.jpg"), picture);
             });
+        }
+
+        static bool TryNumber(string path, int slot, string level, out int number)
+        {
+            number = 0;
+            var prefix = $"{slot}_{level}_";
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (!name.StartsWith(prefix, StringComparison.Ordinal)) return false;
+            var digits = name.Substring(prefix.Length);
+            return digits.Length > 0 && digits.All(char.IsDigit) && int.TryParse(digits, out number) && number >= 0;
         }
 
         public byte[] Read(string path)
