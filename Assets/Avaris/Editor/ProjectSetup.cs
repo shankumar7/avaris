@@ -113,6 +113,7 @@ namespace Avaris.Editor
             var mossNormal = Texture("moss_normal", true);
             var mossDetail = Texture("moss_detail", data: true);
             var waterNormal = Texture("water_normal", true);
+            var goldNormal = Texture("gold_normal", true);
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
             Material Make(Surface surface, string color, float smoothness, float metallic = 0f, Texture2D normal = null, float glow = 0f,
@@ -161,7 +162,8 @@ namespace Avaris.Editor
             {
                 Make(Surface.Stone, "#C99261", 0.16f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.2f, 1.2f)),
                 Make(Surface.Dark, "#493B36", 0.22f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.4f, 1.4f)),
-                Make(Surface.Gold, "#D79A3A", 0.62f, 0.8f),
+                // Keep a diffuse contribution on marks that face away from the sun.
+                Make(Surface.Gold, "#E7AF43", 0.69f, 0.68f, goldNormal, tiling: new Vector2(2f, 2f)),
                 Make(Surface.Glaze, "#1F8C86", 0.72f, 0f, stoneNormal),
                 Make(Surface.Pale, "#E4C8A3", 0.14f, 0f, stoneNormal, 0f, stoneDetail, new Vector2(1.1f, 1.1f)),
                 Make(Surface.Sand, "#E6B77D", 0.04f, 0f, sandNormal, 0f, sandDetail),

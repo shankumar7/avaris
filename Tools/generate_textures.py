@@ -102,4 +102,10 @@ rng = np.random.default_rng(37)
 swell = fbm(1.5, 3, 14, stretch=(2, 1), size=256)
 wavelets = fbm(1.2, 12, 38, stretch=(1, 2), size=256)
 save("water_normal.png", normal_map(swell + 0.25 * wavelets, 0.95))
+
+# Light hammer marks bend the reflection on gold without darkening small glyphs.
+rng = np.random.default_rng(43)
+dents = fbm(0.8, 6, 15, size=128)
+gold = 1 - np.square(np.clip(1.25 * dents - 0.16, 0, 1))
+save("gold_normal.png", normal_map(gold, 0.29))
 print("textures written to", OUT)
