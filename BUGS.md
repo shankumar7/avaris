@@ -1,6 +1,6 @@
 # Known issues
 
-The Android app builds in the real Unity without errors, but nobody has started it yet, so expect this list to grow after the first run on a phone.
+Build 2 opens its menus and all ten levels in an Android 15 emulator without errors in the log. On a real phone only build 1 has been tried, which could not open any level.
 
 ## Open
 | # | Issue | Severity |
@@ -25,6 +25,10 @@ All 129 core tests pass (`dotnet test Tools/CoreTests`). These issues were found
 | 34 | Cloned forest skybox `Material` stays referenced by `RenderSettings.skybox` until a later transition replaces it and runs `Resources.UnloadUnusedAssets()` | `Assets/Avaris/Runtime/Forest.cs:27-30` | Low |
 | 35 | Latent core edge cases: `LightTracer` `NaN` on vertical rays / collinear `NormalBetween`; `SlidingTiles.Slide` missing bounds check; `RootAndLintel.CourtAgrees` missing `1..4` range check; `BalanceScale.IsLevel` ignores invalid placements; `EnergyNetwork.Place` duplicate/stale sources; `WaypointGraph.Route`/`Nearest` closed/`NaN` handling; `Catalog.LevelTitle` unchecked parse; `Glyphs.Strokes` unchecked `degreesPerSegment <= 0` | `Assets/Avaris/Core/LightTracer.cs:68-79`; `Assets/Avaris/Core/SlidingTiles.cs:15-22`; `Assets/Avaris/Core/RootAndLintel.cs:95-100`; `Assets/Avaris/Core/BalanceScale.cs:23-27`; `Assets/Avaris/Core/EnergyNetwork.cs:22-27`; `Assets/Avaris/Core/WaypointGraph.cs:39-81`; `Assets/Avaris/Core/Catalog.cs:217-221`; `Assets/Avaris/Core/Glyphs.cs:69` | Low |
 | 36 | Minor runtime items: `Pickup.OnTap()` doesn't flush `StoreState()`; `Sounds.Run()` destroys sound objects on scaled time; `Hud` defensive gaps (`Update`, `Caption`, `ShowMarks`, tab-split); `MeshBuilder.Create()` empty `subMeshCount = 0`; `UpdateCheck` buffers full body before checking `LargestFile`; `generate_music.py` lossy Vorbis loop seam | `Assets/Avaris/Runtime/LevelParts.cs:315-323`; `Assets/Avaris/Runtime/Sounds.cs:97`; `Assets/Avaris/Runtime/Hud.cs:212, 252, 291, 424`; `Assets/Avaris/Runtime/MeshBuilder.cs:47`; `Assets/Avaris/Runtime/UpdateCheck.cs:34`; `Tools/generate_music.py:97-98` | Low |
+
+## Fixed after the first run on a phone
+- Build 1 showed the menu, but every level stayed a dark, empty screen. `LevelRules.All` and the ten levels needed each other's initial values, which only fails under IL2CPP. The list is now made when first asked for, and `StartupOrderTests` looks for such circles in all rules.
+- An error while a level is being built no longer leaves the screen dark: the game returns to the menu and says what happened. This has only been compiled, as nothing fails to open now.
 
 ## Fixed before the first Unity run
 Found by tests, the simulated playthrough and its pictures:

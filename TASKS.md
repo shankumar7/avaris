@@ -1,11 +1,11 @@
 # Tasks
 
-Status: Chapter 1 and the first four levels of Chapter 2 are written. **It builds in the real Unity as an Android app; nobody has started that app yet.**
+Status: Chapter 1 and the first four levels of Chapter 2 are written. **It runs as an Android app in an emulator; on a phone only the menu of build 1 has been seen.**
 
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 150 of 150 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels and the drum each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 152 of 152 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels and the drum each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
 | Levels 1-1 to 1-6 and 2-1 to 2-4 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
@@ -18,7 +18,9 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **It build
 
 ## Not tested yet — all of it needs a phone or the real Unity editor
 - [x] A cloud build: build 1 on 2026-12-27, commit `f855a94`, made an Android app of 44 MB. No compile errors; **Set Up Project** ran and its materials, settings and all ten pieces of music are in the app
-- [ ] Installing that app and starting it on a phone
+- [x] Installing that app and starting it on a phone: the menu worked, no level opened. Fixed in build 2 (commit `07dd30d`)
+- [x] Build 2 in an Android 15 emulator: a new journey, *Continue* after closing the app, all ten levels, looking around, the stick
+- [ ] Build 2 on a phone, and its frame rate there
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
 - [ ] Interface: its real look, and how it feels under a finger

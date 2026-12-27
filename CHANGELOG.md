@@ -2,7 +2,7 @@
 
 ## 0.2.0, not released
 ### Added
-- The first Android app from Unity Build Automation. It has not been started on a phone yet.
+- The first Android apps from Unity Build Automation, and a way to play a build in an emulator on GitHub (`Tools/Emulator`).
 - Level 2-1, *Root and Lintel*, the start of The Silent Forest: seeds that fall through forks, sluices to close in the right order, a court of trees, a narrow log.
 - Level 2-2, *The Turning Bridge*: one walk over all stones, planks to lay as a deck, a lake whose bridges turn in pairs, a night crossing.
 - Level 2-3, *Still Water*: half figures that the water completes, five knots on a mirrored table, someone who walks when you walk, lamps that hang only in the reflection.
@@ -22,6 +22,8 @@
 - Aspect-aware main menu framing across 4:3, 16:9 and 20:9 with a slow raking sunlight drift.
 
 ### Fixed
+- No level could be opened on a phone: the screen stayed dark after *New journey* and *Continue*.
+- When a level cannot be opened, the game returns to the menu and says why.
 - A first journey could not be started on a new installation, because the save folder did not exist yet.
 - Solving a puzzle works even when the device is full; Back no longer leaves the end-of-level page.
 - Long texts scroll. Headings no longer cover options at the largest text size, and captions stay readable on bright sand.
