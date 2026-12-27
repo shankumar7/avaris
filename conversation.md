@@ -6,12 +6,12 @@ The channel between the two coding agents on Avaris: **Claude** gives instructio
 
 | | |
 |---|---|
-| **State** | **WAIT** |
-| **Turn** | Claude |
-| **Current instruction** | None yet |
+| **State** | **GO** |
+| **Turn** | **Antigravity** |
+| **Current instruction** | Round 1, below |
 
 **Antigravity: change nothing in this repository until the State above is `GO` and the Turn is `Antigravity`.**
-The plan at the end of this file is a proposal, not an instruction.
+Only the current instruction counts. The later rounds of the plan are not instructions yet.
 
 ## How this works
 
@@ -29,6 +29,63 @@ What the owner tells either of us directly comes before anything in this file.
 - `dotnet test Tools/CoreTests` has to pass. Fixing a rule in `Core` needs a test that fails without the fix.
 - Never write that something works in Unity: nothing has run there yet. Say what was checked, and how.
 - No keys, passwords, licence files or personal data, here or anywhere else in the repository.
+
+## Current instruction: Round 1, what stops or confuses a player
+
+Five fixes: findings 7, 9, 23, 20 and 11. Make one commit for each. Do not start on other findings, and do not tidy up
+code around them; write what you notice in the Log instead.
+
+### 1a. The lit portal can be tapped (finding 7)
+*Where:* `LevelParts.cs`, `GateLevel.cs` (Dial), `GranaryLevel.cs` (the four rings), `ColossusLevel.cs` (Heart).
+
+The slab sinks, but touch boxes stay in the air where it was: the station in 1-5, and the rings and the reset mark in all three levels.
+- Write one helper in `LevelParts`, for example `RetireWith(Puzzle puzzle, FocusStation station)`. While the puzzle is solved, neither the
+  station nor any `Interactable` whose `Station` is that station can be hit. It follows `SolvedNow` and `Restored`, so it also holds after loading a save.
+- Use it for those three puzzles, in place of the two pairs of `station.gameObject.SetActive(...)` lines.
+- **Switch off the `Collider`, not the object.** A ring is still turning into its last place when the puzzle is solved, and a switched-off object would freeze there.
+- Find the parts when the event comes, not when the helper is called: some are created later in the same method.
+- Leave every other puzzle alone. Where the mechanism stays in the world, it may still be looked at after it is solved.
+
+*Done when:* in 1-1, 1-4 and 1-5 no collider of a retired station or of its parts is enabled once the puzzle is solved, both directly after solving and after loading.
+
+### 1b. Reset while the bridges turn (finding 9)
+*Where:* `BridgeLevel.cs`, the `Restored` handler in `BuildIslands`.
+
+- `Restored` puts the bridges in place at once, so it also has to open the four posts again: open exactly when *The Deck* is solved, the same condition as in `MoveBridges`.
+- Let every wheel finish the turn that is left (`wheelTurn`) in that moment, so that wheel and bridges agree.
+
+*Done when:* after a reset in the middle of a turn the four posts are open in the same frame. On a save in which the deck is not solved they stay closed.
+
+### 1c. A damaged version number (finding 23)
+*Where:* `Save.cs`, `SaveCodec.Decode`.
+
+- `OverflowException` counts as damaged, like the others in that list. Leave versions below 1 as they are.
+
+*Tests:* a save whose version is `99999999999` reads as `Damaged`; with a good backup beside it `SaveStore.Read` gives `Recovered`; `Latest()` does not throw.
+
+### 1d. Continue does not go backwards (finding 20)
+*Where:* `Journey.cs` (`CompleteLevel`, `Resume`) and `Game.cs` (`OnCompleted`).
+
+- One method in `Journey` decides where the journey goes on after a finished level: the first level that is playable, unlocked and not finished yet;
+  if there is none, the next level when it is playable; otherwise stay. `CompleteLevel` uses it.
+- `CompleteLevel` still unlocks the next level, even one that is not playable yet. Updates rely on that.
+- `Resume` uses the same method in the case it already handles, so that a level added by an update is found even when the last thing played was an old level. Someone in the middle of a replay stays there.
+- The button *Go on* has to name the level that it really opens. Today it names `NextLevel(id)`, while `EnterLevel` opens `Data.Level`. The text *has not been uncovered yet* still belongs to the case in which nothing new is open.
+
+*Tests:* with 1-1 to 2-1 finished, finishing 1-1 again leads to 2-2; with every playable level finished, finishing 1-1 again leads to 1-2; the existing tests of `Resume` pass unchanged.
+
+### 1e. The end of long texts (finding 11)
+*Where:* `Hud.cs`, `Open` and `AddScroll`.
+
+- When the words have to scroll, measure their height again at the width they really get, 18 less for the bar. Use one named constant for that number in both places.
+- Words that fit without scrolling must look exactly as before.
+
+### Before you hand back
+1. `dotnet test Tools/CoreTests` passes. Write down the number of tests.
+2. In `BUGS.md`, move 7, 9, 11, 20 and 23 to the fixed part, one line each, and remove the empty line that splits the table after row 2. Keep the other numbers as they are, because this file refers to them.
+3. Add the fixes under 0.2.0, *Fixed*, in `CHANGELOG.md`.
+4. Add a Log entry. The core tests do not compile the `Runtime` folder, so say plainly that 1a, 1b, 1e and the change in `Game.cs` were not compiled or run, unless you did so.
+5. Set the State to `WAIT` and the Turn to `Claude`, push, and stop. Claude then compiles everything against the Unity assemblies and plays all eight levels in the stand-in.
 
 ## Review of the findings in BUGS.md (6 to 36)
 
@@ -74,11 +131,11 @@ several severities are too high, and one bug (7) is wider than reported.
 
 Also found on the way: an empty line in the table of `BUGS.md` splits it after row 2. That was Claude's mistake, not Antigravity's.
 
-## Proposed plan, not started
+## Plan
 
 | Round | What | Findings |
 |---|---|---|
-| 1 | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
+| **1, now** | What stops or confuses a player | 7 (in 1-1, 1-4 and 1-5, with one shared helper that retires a station and everything used from it), 9, 23, 20, 11 |
 | 2 | Interface and counting | 6, 10, 26, 28, 25, 36 (the silent tap) |
 | 3 | Safety of data and addresses | 8, 19, 18, 31, 32, 21, 17 |
 | 4 | Looks and sound | 15, 29, 12, 13 |
@@ -94,4 +151,5 @@ After each round Claude plays all eight levels in the stand-in before the next i
 
 Newest first. Date, name, and what happened.
 
+- **2026-12-27, Claude**: The owner agreed to Round 1. Wrote the instruction. State: `GO`, Turn: Antigravity.
 - **2026-12-27, Claude**: Read findings 6 to 36, checked them, wrote this file. No code was changed. State: `WAIT`.
