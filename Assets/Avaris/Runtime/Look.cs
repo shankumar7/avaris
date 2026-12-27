@@ -59,26 +59,27 @@ namespace Avaris
             }
         }
 
+        // Keep the grade close to neutral. The sun and ambient colours already separate warm and cool surfaces.
         public static readonly Settings Desert = new Settings(
-            postExposure: 0.05f,
-            contrast: 7f,
-            saturation: 6f,
-            colorFilter: new Color(1.0f, 0.985f, 0.955f),
+            postExposure: 0f,
+            contrast: 4f,
+            saturation: 3f,
+            colorFilter: new Color(1f, 0.99f, 0.985f),
             bloomThreshold: 1.08f,
-            bloomIntensity: 0.22f,
+            bloomIntensity: 0.16f,
             bloomScatter: 0.55f,
-            vignetteIntensity: 0.16f,
+            vignetteIntensity: 0.11f,
             vignetteSmoothness: 0.45f);
 
         public static readonly Settings Forest = new Settings(
-            postExposure: 0.08f,
-            contrast: 6f,
-            saturation: 4f,
-            colorFilter: new Color(0.96f, 1.0f, 0.95f),
+            postExposure: 0.10f,
+            contrast: 3f,
+            saturation: 2f,
+            colorFilter: new Color(0.99f, 1f, 0.995f),
             bloomThreshold: 1.08f,
-            bloomIntensity: 0.20f,
+            bloomIntensity: 0.15f,
             bloomScatter: 0.55f,
-            vignetteIntensity: 0.18f,
+            vignetteIntensity: 0.12f,
             vignetteSmoothness: 0.45f);
 
         /// <summary>One directional light and one reflection capture per level. Puzzles can turn the sun.</summary>
