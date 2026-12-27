@@ -48,7 +48,7 @@ Collectibles are never needed for the first two endings or for level progression
 
 ## 3. Structure — 5 chapters × 6 levels
 
-**Status: Chapter 1 and levels 2-1 to 2-4 are written and their rules are tested; nothing has run in the real Unity yet. The rest is designed only at the level of this table.**
+**Status: Chapter 1 and levels 2-1 to 2-4 are written and their rules are tested; it builds in the real Unity, but nobody has played that build yet. The rest is designed only at the level of this table.**
 
 | # | Level | New idea |
 |---|---|---|

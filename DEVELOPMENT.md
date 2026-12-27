@@ -44,6 +44,7 @@ Build Automation API (`https://build-automation.services.api.unity.com/v2`): the
 |---|---|
 | Source | Git, `git@github.com:shankumar7/avaris.git`, branch `main`. Unity turns every GitHub address into this form, so the project's public key from Unity must be a read-only deploy key on GitHub, even though the repository is public |
 | Platform | Android |
+| Machine | Windows Micro (`win11_micro_v1`, `windows11_24h2`) |
 | Unity version | 6000.3.31f1 |
 | Bundle ID | `com.shankumar7.avaris` |
 | Signing | Debug key, for testing on your own phone |
@@ -51,8 +52,9 @@ Build Automation API (`https://build-automation.services.api.unity.com/v2`): the
 | Auto-build | Off, so that the free minutes are spent only on purpose |
 
 The pre-export method creates the materials, quality levels and settings, which are not in the repository. The scene, the
-scene list and the input setting are, because Unity reads those before the method runs. **Not tried yet**: the first build
-log may ask for a fix.
+scene list and the input setting are, because Unity reads those before the method runs. Build 1 (2026-12-27)
+succeeded with these settings, in 23 minutes, of which 18 count against the free minutes. The machine that made it cannot
+show the game, so a finished build says nothing about how it looks or plays.
 
 ## Releasing an update
 The game reads one small public file and compares its version with its own. It never downloads or installs anything by itself:

@@ -1,6 +1,6 @@
 # Tasks
 
-Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part has run in the real Unity yet.**
+Status: Chapter 1 and the first four levels of Chapter 2 are written. **It builds in the real Unity as an Android app; nobody has started that app yet.**
 
 ## What has been checked, and how
 | Check | Result |
@@ -16,8 +16,9 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part 
 | Interface pages drawn from the real interface code at three screen widths | Nothing leaves the screen. Letter shapes and exact spacing may differ in Unity |
 | Music files | Same result on every run, equal loudness (-19 LUFS), no jump at the loop point. **Nobody has listened to them** |
 
-## Not tested yet — all of it needs the real Unity editor or a phone
-- [ ] A cloud build, or opening the project, **Avaris → Set Up Project** and pressing Play
+## Not tested yet — all of it needs a phone or the real Unity editor
+- [x] A cloud build: build 1 on 2026-12-27, commit `f855a94`, made an Android app of 44 MB. No compile errors; **Set Up Project** ran and its materials, settings and all ten pieces of music are in the app
+- [ ] Installing that app and starting it on a phone
 - [ ] The hand-written `Main.unity`, `ProjectSettings.asset` and `EditorBuildSettings.asset`
 - [ ] Materials, light, sky, reflections and the overall look
 - [ ] Interface: its real look, and how it feels under a finger
@@ -25,7 +26,7 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part 
 - [ ] The look for updates over a real network, and opening the store page
 - [ ] Sound effects and music in the game (compiled only, never heard)
 - [ ] Real touch input and comfort of the controls
-- [ ] Android and iOS builds, frame rate, memory, battery
+- [ ] An iOS build, frame rate, memory, battery
 - [ ] Playing time, and whether the levels really feel harder one after another, with people who have not seen them
 - [ ] V1: neutral grey detail maps on stone, pale, dark, sand, moss and bark (check contrast against carved glyphs in Linear space)
 - [ ] V2: desert and forest post-processing on *Medium* (LDR) and *High* (HDR bloom), `PostProcessData` assignment, and clue pictures
@@ -35,8 +36,8 @@ Status: Chapter 1 and the first four levels of Chapter 2 are written. **No part 
 - [ ] Still water in 2-3: the clear sheet over the mirrored shapes, their own `… reflected.mat` materials without shadows, and the frame rate (112,000 triangles; most levels have 82,000)
 - [ ] V6: main menu framing at 4:3, 16:9 and 20:9 and gentle raking light drift
 
-## Next, once Unity runs
-1. Fix whatever the first run shows. Commit the `.meta` files and generated assets.
+## Next, once the app runs on a phone
+1. Fix whatever the first run shows.
 2. Visual pass: weathered stone, wind-blown sand, dust in the light, a proper portal, contact shadows.
 3. Measure on a mid-range Android phone; tune the quality levels.
 4. Playtest, then adjust hints and pacing.

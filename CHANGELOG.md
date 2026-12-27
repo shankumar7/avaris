@@ -2,6 +2,7 @@
 
 ## 0.2.0, not released
 ### Added
+- The first Android app from Unity Build Automation. It has not been started on a phone yet.
 - Level 2-1, *Root and Lintel*, the start of The Silent Forest: seeds that fall through forks, sluices to close in the right order, a court of trees, a narrow log.
 - Level 2-2, *The Turning Bridge*: one walk over all stones, planks to lay as a deck, a lake whose bridges turn in pairs, a night crossing.
 - Level 2-3, *Still Water*: half figures that the water completes, five knots on a mirrored table, someone who walks when you walk, lamps that hang only in the reflection.
