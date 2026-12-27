@@ -29,6 +29,12 @@
 - Replaying and finishing an earlier level continues to the first open unfinished level (or the next playable one), and the *Go on* button names the level it opens.
 - Scrolling panel text is re-measured at its real narrower width to clear the scrollbar, so the last lines are not clipped.
 - Temple pylon glyphs now follow the battered wall angle; portals rest on stone sills; floating artifacts, tablets and reset marks are grounded.
+- Restarting a level keeps the hints read and their count; finishing it clears both for that level only, so replays start clean.
+- The inventory row stays clear of the on-screen stick and lifts captions above it when needed across 960, 1280 and 1600 wide screens.
+- The on-screen stick lets go when cancelled, disabled, paused or when the app loses focus.
+- Panels and clue pictures respect the top, right and bottom safe area insets as well as the left.
+- A failed automatic update check no longer clears an update notice that was already found.
+- Tapping a thing whose way is closed or unreachable now gives the same "no way" answer as tapping blocked ground (when standing in explore mode).
 
 ## 0.1.0, not released
 ### Added
