@@ -31,7 +31,7 @@
   <a href="Docs/Media/avaris-trailer.mp4"><img src="Docs/Media/trailer-preview.webp" alt="Moving preview of the trailer. Click to watch it with sound." width="100%"></a>
 </p>
 <p align="center">
-  <sub>Click to watch the whole trailer with sound (59 seconds). All of its scenes were filmed in the game.</sub>
+  <sub>Click to watch the whole trailer with sound (one minute). It shows the real levels of the game as a paper model; the pictures below show how the game itself looks.</sub>
 </p>
 
 ## The game
@@ -149,9 +149,9 @@ are sold; the exact terms are under *Contributions* in [LICENSE](LICENSE).
 Copyright © 2026 [shankumar7](https://github.com/shankumar7). **All rights reserved.** You may read the code, play the released app free of
 charge, publish videos and screenshots of the game, and change the code to [contribute](#contributing) to this repository. Anything else needs permission; the full terms are in [LICENSE](LICENSE).
 
-Parts made by others keep their own licences, listed in [ASSET_LICENSES.md](ASSET_LICENSES.md): the fonts Marcellus, Jost and Cinzel
-(SIL Open Font License 1.1) and the Unity packages (Unity Companion License). The music in the trailer, a slowed hardstyle remix of
-*Cool for the Summer*, belongs to its owners and is not part of the game.
+Parts made by others keep their own licences, listed in [ASSET_LICENSES.md](ASSET_LICENSES.md): the fonts Marcellus, Jost and
+Big Shoulders Stencil (SIL Open Font License 1.1) and the Unity packages (Unity Companion License). The music in the trailer,
+*My Life Is Going On* by Cecilia Krull, belongs to its owners and is not part of the game.
 
 Avaris is not sponsored by or affiliated with Unity Technologies or its affiliates. Unity is a trademark or registered trademark of
 Unity Technologies or its affiliates in the U.S. and elsewhere.

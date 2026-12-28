@@ -21,7 +21,7 @@ norm = lambda v: v / np.linalg.norm(v)
 # shot, from and until (bars after the start of the shot), small line, large line, place on the picture where its left end stands (share of width and height,
 # at the middle of its time), distance in metres, height of the letters as a share of the picture, turned, leaned and rolled by degrees
 TITLES = [
-    ('table', .75, 2.93, 'A GAME BY', 'SHANKUMAR', .10, .28, 5.0, .085, -14, -12, 2),
+    ('table', .75, 2.93, 'A GAME BY', 'SHANKUMAR', .165, .28, 5.0, .085, -14, -12, 2),
     ('street', .30, 2, 'THE LOST SANDS', 'STREET OF SHADOWS', .50, .80, 7.0, .066, -16, 0, 6),
     ('gate', .25, 2, 'THE LOST SANDS', 'THE GATE OF AWAKENING', .325, .87, 16, .066, 0, -30, 0),
     ('scales', .10, 1, 'THE LOST SANDS', 'THE WEIGHING HALL', .575, .60, 6.5, .064, -12, 0, 2),
@@ -129,8 +129,8 @@ def logo(picture, t, camera):
         picture = paint(picture, m, RED + np.float32([190, 200, 41]) * hit)
         picture += cv2.GaussianBlur(cv2.resize(m, (480, 270)), (0, 0), 9).repeat(4, 0).repeat(4, 1)[..., None] * RED * (.10 + .55 * hit)
     if t > 4.6:
-        im = Image.new('L', (WIDE, HIGH), 0); d = ImageDraw.Draw(im); d.text((WIDE / 2, HIGH - 30), NOTICE, font=ImageFont.truetype(str(HERE.parents[2] / 'Assets/Avaris/Art/Fonts/Jost-Variable.ttf'), 17), fill=255, anchor='ms')
-        picture = paint(picture, np.asarray(im, np.float32) / 255, np.float32([150, 146, 142]), .8 * S(4.6, 5.3, t))
+        im = Image.new('L', (WIDE, HIGH), 0); d = ImageDraw.Draw(im); d.text((WIDE / 2, HIGH - 30), NOTICE, font=ImageFont.truetype(str(HERE.parents[2] / 'Assets/Avaris/Art/Fonts/Jost-Variable.ttf'), 19), fill=255, anchor='ms')
+        picture = paint(picture, np.asarray(im, np.float32) / 255, np.float32([176, 172, 168]), .9 * S(4.6, 5.3, t))
     return picture
 NOTICE = ('Music: “My Life Is Going On”, Cecilia Krull.   Avaris is not sponsored by or affiliated with Unity Technologies or its affiliates. '
           'Unity is a trademark or registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere.')
@@ -164,6 +164,9 @@ def frame(number, pictures, splash):
     have = STATE.setdefault(name, sorted(int(p.stem[len(name) + 1:]) for p in pictures.glob(name + '_*.*')))
     nearest = min(have, key=lambda h: abs(h - k)); p = cv2.imread(str(next(pictures.glob(f'{name}_{nearest:04}.*')))).astype(np.float32)
     p = cv2.resize(p, (WIDE, HIGH), interpolation=cv2.INTER_LANCZOS4); p = np.clip(p + .45 * (p - cv2.GaussianBlur(p, (0, 0), 1.3)), 0, 255)
+    if name == 'finale' and t < 2.5:   # The quick way back at first is blurred as a shutter would do it, about the gate.
+        rim = np.array([(-7, 14, 1), (7, 14, 1), (0, 14, 13)]); one, two = project(shot.camera(t), rim), project(shot.camera(t + .55 / RATE), rim); steps = int(np.clip(np.abs(two - one).max() / 1.5, 1, 14))
+        if steps > 1: p = sum(cv2.warpAffine(p, cv2.getAffineTransform(one, one + (two - one) * i / (steps - 1)), (WIDE, HIGH), borderMode=cv2.BORDER_REPLICATE) for i in range(steps)) / steps
     p = g(p, number); p, _ = titles(p, name, t, shot.camera, shot.T)
     if name == 'finale': p = logo(p, t, shot.camera)
     # The camera breathes, and feels the beat once the drums are in.
@@ -199,7 +202,7 @@ def main():
         jobs = [(i, min(b, i + step), c.pictures, d, d / f'{i:05}.mp4') for i in range(a, b, step)]
         with ProcessPoolExecutor(4) as pool: parts = list(pool.map(block, jobs))
         (d / 'list').write_text(''.join(f"file '{p}'\n" for p in parts)); long = (b - a) / RATE
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(d / 'list'), '-ss', str(a / RATE), '-i', str(c.song), '-map', '0:v', '-map', '1:a', '-af', f'apad,afade=t=out:st={max(0, long - .5):.2f}:d=.5', '-t', f'{long:.4f}',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(d / 'list'), '-ss', str(a / RATE), '-i', str(c.song), '-map', '0:v', '-map', '1:a', '-af', f'apad,afade=t=out:st={max(0, long - .5):.2f}:d=0.5', '-t', f'{long:.4f}',
                         '-c:v', 'libx264', '-preset', 'slow', '-crf', c.quality, '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', str(c.out)], check=True)
     print(c.out, f'{long:.2f} s')
 

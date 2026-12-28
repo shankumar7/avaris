@@ -1,6 +1,8 @@
 # Changelog
 
 ## Not released yet
+### Changed
+- A new trailer: the levels of the game as a paper model, with their builders' plans on every wall.
 ### Fixed
 - On a slow device a very quick tap on a button could also count as a tap on what lies behind it. After *Go there* that could stop the walk at once.
 
