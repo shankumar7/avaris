@@ -146,8 +146,17 @@ namespace Avaris
             return points;
         }
 
+        static int interfaceUsed = -1;
+
+        /// <summary>
+        /// A button was pressed in this picture. On a slow device a quick tap comes and goes within one picture. The button may then
+        /// be gone already when the finger is looked at here, and the same tap must not count for what lies behind it.
+        /// </summary>
+        public static void InterfaceUsed() => interfaceUsed = Time.frameCount;
+
         bool IsOverInterface(Vector2 position)
         {
+            if (interfaceUsed == Time.frameCount) return true;
             if (EventSystem.current == null) return false;
             interfaceHits.Clear();
             EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = position }, interfaceHits);

@@ -768,7 +768,11 @@ namespace Avaris
             rect.gameObject.AddComponent<Image>().color = background;
             var button = rect.gameObject.AddComponent<Button>();
             button.interactable = action != null;
-            if (action != null) button.onClick.AddListener(() => action());
+            if (action != null) button.onClick.AddListener(() =>
+            {
+                PointerGestures.InterfaceUsed();
+                action();
+            });
             return rect;
         }
 

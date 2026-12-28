@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+### Fixed
+- On a slow device a very quick tap on a button could also count as a tap on what lies behind it. After *Go there* that could stop the walk at once.
+
 ## 0.3.1, 2026-12-28
 ### Changed
 - **The gate of a level opens when everything in it is found.** Its light is small at first and grows with every find. Whoever comes too early is told how many things are missing and gets a clue.
