@@ -1,0 +1,41 @@
+# Adds a finished build for the Mac to a release that exists already. Started by hand only. See DEVELOPMENT.md.
+name: Release for the Mac
+on:
+  workflow_dispatch:
+    inputs:
+      share:
+        description: The share id of a Unity Build Automation build of "Avaris Mac" (never printed)
+        required: true
+      version:
+        description: The version, which is on the releases page already
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch the build
+        run: |
+          share=$(jq -r .inputs.share "$GITHUB_EVENT_PATH"); echo "::add-mask::$share"
+          address=$(curl -fsS "https://build-automation.services.api.unity.com/v2/shares/$share" | jq -r '[.links.artifacts[] | select(.primary) | .files[0].href][0]')
+          echo "::add-mask::$address"
+          curl -fsSL -o build.zip "$address"
+      - name: Look at the build and pack it
+        run: |
+          mkdir build && ditto -x -k build.zip build
+          app=$(find build -maxdepth 3 -name "*.app" | head -1)
+          [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$VERSION" ]
+          [ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = com.shankumar7.avaris ]
+          mkdir pack && ditto "$app" pack/Avaris.app
+          chmod +x pack/Avaris.app/Contents/MacOS/*
+          codesign --verify --deep --strict pack/Avaris.app
+          lipo -archs pack/Avaris.app/Contents/MacOS/*
+          ditto -c -k --keepParent pack/Avaris.app "Avaris-$VERSION-mac.zip"
+          ls -l "Avaris-$VERSION-mac.zip"; shasum -a 256 "Avaris-$VERSION-mac.zip"
+      - name: Publish
+        run: gh release upload "v$VERSION" "Avaris-$VERSION-mac.zip" --repo "$GITHUB_REPOSITORY"

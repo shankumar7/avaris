@@ -4,6 +4,7 @@
 #        net (shows whether the emulator and the game can use the network)
 #        update (installs the game over the older version in $BEFORE and starts it)
 #        level ID (stores a journey that stands in that level, starts anew and touches Continue)
+#        gate ID (the same, with every puzzle solved, in front of the lit ring)
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
 package=com.shankumar7.avaris
@@ -36,10 +37,15 @@ start() {
 }
 # A save with every level open. The checksum is the one SaveCodec makes.
 stand_in() {
-  python3 - "$1" > "$out/slot_0.json" <<'PY'
+  python3 - "$@" > "$out/slot_0.json" <<'PY'
 import hashlib, json, sys
 levels = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6"]
-payload = json.dumps({"Level": sys.argv[1], "Unlocked": levels, "UpdatedUtc": 1})
+save = {"Level": sys.argv[1], "Unlocked": levels, "UpdatedUtc": 1}
+if len(sys.argv) > 2:
+    gate = json.load(open("Tools/gates.json"))[sys.argv[1]]
+    x, y, z = gate["at"]
+    save["Levels"] = {sys.argv[1]: {"Puzzles": {name: {"Solved": True} for name in gate["puzzles"]}, "Player": {"X": x, "Y": y, "Z": z}}}
+payload = json.dumps(save)
 print(json.dumps({"format": "avaris-save", "version": 1, "checksum": hashlib.sha256(payload.encode()).hexdigest(), "payload": payload}))
 PY
   local folder=/storage/emulated/0/Android/data/$package/files/saves
@@ -67,6 +73,7 @@ tr ';' '\n' < "$steps" | while read -r what a b c d e; do
       limit=240 adb install -r "$apk" < /dev/null && echo "updated to $(adb shell dumpsys package "$package" < /dev/null | grep -m1 -o 'versionName=[0-9.]*')"
       start < /dev/null ;;
     level) stand_in "$a" < /dev/null ;;
+    gate) stand_in "$a" lit < /dev/null ;;
     *) echo "unknown step: $what" ;;
   esac
 done

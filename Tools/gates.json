@@ -1,0 +1,14 @@
+{
+  "1-1": { "at": [0, 1.2, 21], "puzzles": ["hours", "weights", "sun", "dial", "stones"] },
+  "1-2": { "at": [0, 0, 13.2], "puzzles": ["bolt", "balance", "ledger", "seeds"] },
+  "1-3": { "at": [0, 0, 16.4], "puzzles": ["lamps", "shadows", "names", "knocks"] },
+  "1-4": { "at": [0, 0, 16.6], "puzzles": ["hoppers", "channels", "rings", "jars"] },
+  "1-5": { "at": [0, 0, 17.6], "puzzles": ["fist", "gaze", "heart", "count"] },
+  "1-6": { "at": [0, 0, 17.4], "puzzles": ["wheels", "watches", "light", "picture"] },
+  "2-1": { "at": [0, 0, 28.4], "puzzles": ["forks", "sluices", "court", "log"] },
+  "2-2": { "at": [0, 0, 32.2], "puzzles": ["pond", "deck", "bridges", "lamp"] },
+  "2-3": { "at": [0, 0, 22.8], "puzzles": ["halves", "knots", "double", "lanterns"] },
+  "2-4": { "at": [0, 0, 24.4], "puzzles": ["weirs", "idle_wheels", "drum", "long_count"] },
+  "2-5": { "at": [0, 0, 28.6], "puzzles": ["leaves", "hanging", "round", "echo"] },
+  "2-6": { "at": [0, 0, 29.6], "puzzles": ["hearths", "gates", "spans", "embers"] }
+}
