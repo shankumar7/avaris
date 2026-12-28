@@ -1,6 +1,6 @@
 # Changelog
 
-## Not released yet
+## 0.3.2, 2026-12-28
 ### Changed
 - A new trailer: the levels of the game as a paper model, with their builders' plans on every wall.
 - **Every hint in every level is written anew, in plain words.** The first says what to do and how to move things, the second how it works and where to look.
