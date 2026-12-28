@@ -4,6 +4,7 @@
 #        level ID (stores a journey that stands in that level, starts anew and presses Continue)
 #        gate ID (the same, with every puzzle solved, in front of the lit ring)
 #        found ID (the same, and everything in the level is found)
+#        at ID X,Y,Z PUZZLE (every puzzle but this one is solved, standing there)
 set -uo pipefail
 zip=$1; steps=$2; level=$3; out=$4
 mkdir -p "$out" game && ditto -x -k "$zip" game
@@ -22,8 +23,9 @@ levels = ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "2-1", "2-2", "2-3", "2-4", 
 save = {"Level": sys.argv[1], "Unlocked": levels, "UpdatedUtc": 1}
 if len(sys.argv) > 2:
     gate = json.load(open("Tools/gates.json"))[sys.argv[1]]
-    x, y, z = gate["at"]
-    save["Levels"] = {sys.argv[1]: {"Puzzles": {name: {"Solved": True} for name in gate["puzzles"]}, "Player": {"X": x, "Y": y, "Z": z}}}
+    x, y, z = map(float, sys.argv[3].split(",")) if sys.argv[2] == "at" else gate["at"]
+    ahead = sys.argv[4] if sys.argv[2] == "at" else None
+    save["Levels"] = {sys.argv[1]: {"Puzzles": {name: {"Solved": True} for name in gate["puzzles"] if name != ahead}, "Player": {"X": x, "Y": y, "Z": z}}}
     if sys.argv[2] == "found":
         save.update(Stories=gate["stories"], Artifacts=gate["items"], Inventory=gate["items"])
 payload = json.dumps(save)
@@ -42,7 +44,7 @@ tr ';' '\n' < "$steps" | while read -r what a b c d; do
     drag) cliclick -w 40 -e 30 "dd:$a,$b" "dm:$c,$d" "du:$c,$d" < /dev/null ;;
     hold) osascript -e "tell application \"System Events\"" -e "key down \"$a\"" -e "delay $b" -e "key up \"$a\"" -e "end tell" < /dev/null ;;
     key) cliclick "kp:$a" < /dev/null ;;
-    level|gate|found) kill "$(cat game.pid)"; sleep 2; if [ "$what" = gate ]; then stand_in "$a" lit; elif [ "$what" = found ]; then stand_in "$a" found; else stand_in "$a"; fi; start 9; cliclick -w 60 c:335,248 < /dev/null ;;
+    level|gate|found|at) kill "$(cat game.pid)"; sleep 2; if [ "$what" = gate ]; then stand_in "$a" lit; elif [ "$what" = found ]; then stand_in "$a" found; elif [ "$what" = at ]; then stand_in "$a" at "$b" "$c"; else stand_in "$a"; fi; start 9; cliclick -w 60 c:335,248 < /dev/null ;;
     shot) screencapture -x "$out/$a.png" < /dev/null ;;
     *) echo "unknown step: $what" ;;
   esac
