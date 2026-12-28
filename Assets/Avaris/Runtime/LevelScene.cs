@@ -318,14 +318,19 @@ namespace Avaris
             if (lit) GateChanged?.Invoke();
         }
 
+        const float PortalReach = 1.4f;
+
         /// <summary>Walking into the ring is the same as tapping it.</summary>
         void WatchPortal()
         {
             var away = Player.transform.position - Portal.position;
-            if (Mathf.Abs(away.x) > 1.75f || Mathf.Abs(away.z) > 1.4f || Mathf.Abs(away.y) > 4f) cameFromOutside = true;
+            if (Mathf.Abs(away.x) > 1.75f || Mathf.Abs(away.z) > PortalReach || Mathf.Abs(away.y) > 4f) cameFromOutside = true;
             else if (cameFromOutside && lit && Player.State == PlayerRig.Mode.Explore)
             {
                 cameFromOutside = false;
+                // The ring can be walked round. Whoever comes back through it, or is on the way to something else, is not held up.
+                var goesAway = away.z > 0f || Player.IsWalking && Player.Destination.z < Portal.position.z - PortalReach;
+                if (goesAway && Journey.Missing(Id).Count > 0) return;
                 Player.Stop();
                 Enter();
             }

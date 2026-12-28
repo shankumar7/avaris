@@ -10,7 +10,7 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 | Levels 1-1 to 1-6 and 2-1 to 2-6 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
 | Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
-| The gate of every level, in the stand-in: walked into with something missing, then each find looked for by its own clue, then walked into again | It stays shut and says what is missing, every place can be reached, and it opens when all is found |
+| The gate of every level, in the stand-in: walked into with something missing, then each find looked for by its own clue, then walked into again | It stays shut and says what is missing, every place can be reached, and it opens when all is found. Coming back through the ring from behind, on the way to something missing, it holds nobody up |
 | Walking freely on the lake of 2-2, in the stand-in: 300 random pushes, and outward from every island in twelve directions | Nobody gets into deep water |
 | The same around the lake of 2-3 (200 pushes) and the race of 2-4 (240) | Nobody gets into the water |
 | The platforms of 2-5 and the canal and ravine of 2-6 (40 pushes from each of 15 places) | Nobody falls |

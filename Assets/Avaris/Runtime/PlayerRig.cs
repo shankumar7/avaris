@@ -35,6 +35,8 @@ namespace Avaris
         public float Yaw { get; private set; }
         public float Pitch { get; private set; }
         public bool IsWalking => route.Count > 0;
+        /// <summary>Where the last way that was walked ends.</summary>
+        public Vector3 Destination { get; private set; }
         public event Action FocusChanged;
         /// <summary>The on-screen stick, -1..1 each way.</summary>
         public Vector2 Stick;
@@ -183,6 +185,7 @@ namespace Avaris
                 length += Vector3.Distance(from, point);
                 from = point;
             }
+            Destination = from;
             speed = Mathf.Lerp(3.4f, 5.4f, (length - 8f) / 20f) * Preferences.WalkSpeed;
             setOut = 0.25f;
             pace = Vector2.zero;
