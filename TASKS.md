@@ -31,6 +31,7 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 - [ ] A signing key for a store. For the releases page the key that Unity keeps for the project is enough: it is the same in every build
 - [ ] The back button from its first press (fixed after build 3)
 - [x] Version 0.3.0 (Android build 5, commit `027600f`) in the emulator: all twelve levels open, and the clue strip
+- [x] Version 0.3.1 (Android build 8 and Mac build 6, commit `1ae259d`): all twelve levels open in the emulator; the gate stays shut in 2-1 and opens in 1-1 and 2-2 there, and in 1-1, 2-1 and 2-2 on a Mac; *Go there* ends in front of the thing. The update from 0.3.0 keeps the journey in its place
 - [x] The update from 0.2.0 to 0.3.0 in the emulator: same key, installs over it, and the journey is kept
 - [x] The version for the Mac (build 3, same commit) on a Mac at GitHub: four levels and the clue strip. Build 1, of an earlier commit, opened all twelve. It is not notarised, so macOS warns
 - [ ] Walking with two taps, and playing 2-5 and 2-6 to the end, in the real Unity

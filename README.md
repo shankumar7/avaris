@@ -16,7 +16,9 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.0/Avaris-0.3.0.apk">Download for Android</a>
+  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1.apk">Download for Android</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1-mac.zip">Download for the Mac</a>
   &nbsp;·&nbsp;
   <a href="Docs/Media/avaris-trailer.mp4">Watch the trailer</a>
   &nbsp;·&nbsp;
@@ -64,12 +66,20 @@ colossus, and find out what became of the ones who built all this.
 
 ## Install on Android
 
-1. On your phone, download **[Avaris-0.3.0.apk](https://github.com/shankumar7/avaris/releases/download/v0.3.0/Avaris-0.3.0.apk)** (45 MB).
+1. On your phone, download **[Avaris-0.3.1.apk](https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1.apk)** (45 MB).
 2. Open it. Android asks once whether your browser may install apps: allow it.
 3. Play in landscape, with sound if you can.
 
 It needs Android 10 or newer and a 64-bit ARM processor, as nearly all current phones have. A new version is installed over
 the old one and keeps your progress. The game says in its menu when there is one.
+
+## Install on a Mac
+
+1. Download **[Avaris-0.3.1-mac.zip](https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1-mac.zip)** (54 MB), unpack it and move *Avaris* to your applications.
+2. Open it. The app is not notarised by Apple, so macOS refuses it the first time: choose *Done*.
+3. Go to *System Settings → Privacy & Security* and choose *Open Anyway*.
+
+It needs macOS 12 or newer and runs on Apple and Intel processors.
 
 | Do this | To |
 |---|---|
@@ -77,6 +87,7 @@ the old one and keeps your progress. The game says in its menu when there is one
 | Use the stick | walk freely, while the other thumb looks around |
 | Drag | look around, or turn and slide a mechanism |
 | Tap a thing | touch it, read it, pick it up or step up to it. Something further away takes two taps |
+| Find everything in a level | open its gate, and walk into the light. *Notes → Still to find* has clues for what is missing |
 | Buttons at the top right | take a picture, open notes, open a clue, pause |
 
 *Settings → Controls* has the choices: walking with two taps, one tap or the stick alone; the stick on the left or right; walking speed; how fast the view turns.
@@ -93,7 +104,7 @@ the old one and keeps your progress. The game says in its menu when there is one
 | 4 · Beyond the Clouds | planned |
 | 5 · The Forgotten Core | planned |
 
-The Android app has been tried in an emulator and on few phones. A version for the Mac has been built and opened on one. An iPhone version is planned but has not been built yet.
+The Android app has been tried in an emulator and on few phones. The version for the Mac has been tried on Macs in the cloud. An iPhone version is planned but has not been built yet.
 [TASKS.md](TASKS.md) lists what has been tested and what has not, and [BUGS.md](BUGS.md) the known problems.
 
 ## For developers
