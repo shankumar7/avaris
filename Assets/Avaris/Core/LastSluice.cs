@@ -208,24 +208,31 @@ namespace Avaris.Core
 
         public static int[] Jump(int[] jumps, int from, int to) => CanJump(Glowing(jumps), from, to) ? jumps.Append(from * Hollows.Length + to).ToArray() : null;
 
-        /// <summary>One way to end with a single ember.</summary>
-        public static List<int> SolveEmbers()
+        /// <summary>Arrangements that are known to lead nowhere, one bit for each ember. Kept, so that asking again takes no time.</summary>
+        static readonly HashSet<int> Hopeless = new HashSet<int>();
+
+        /// <summary>One way to end with a single ember, or null when there is none any more.</summary>
+        public static List<int> SolveEmbers(bool[] from)
         {
+            var embers = (bool[])from.Clone();
             var way = new List<int>();
-            var tried = new HashSet<string>();
             bool Go()
             {
-                var embers = Glowing(way);
                 if (embers.Count(e => e) == 1) return true;
-                if (!tried.Add(string.Concat(embers.Select(e => e ? '1' : '0')))) return false;
-                for (var from = 0; from < embers.Length; from++)
-                    for (var to = 0; to < embers.Length; to++)
+                var bits = embers.Select((e, i) => e ? 1 << i : 0).Sum();
+                if (Hopeless.Contains(bits)) return false;
+                for (var start = 0; start < embers.Length; start++)
+                    for (var end = 0; end < embers.Length; end++)
                     {
-                        if (!CanJump(embers, from, to)) continue;
-                        way.Add(from * Hollows.Length + to);
+                        if (!CanJump(embers, start, end)) continue;
+                        var over = Between(start, end);
+                        (embers[start], embers[over], embers[end]) = (false, false, true);
+                        way.Add(start * Hollows.Length + end);
                         if (Go()) return true;
                         way.RemoveAt(way.Count - 1);
+                        (embers[start], embers[over], embers[end]) = (true, true, false);
                     }
+                Hopeless.Add(bits);
                 return false;
             }
             return Go() ? way : null;
@@ -249,10 +256,10 @@ namespace Avaris.Core
                 IsSatisfied = p => AreHearths(p.GetList("yard")),
                 Hints = new[]
                 {
-                    "Tap a bare place to set a hearth there, again to mark it as swept clean, and again to clear it. Each house has one hearth of its own at one of its four walls. The notches count the hearths of each row and column.",
-                    "No two hearths touch, not even at a corner, so each one sweeps everything around it clean. Places without a house at one of their sides are clean from the start. Begin with the houses that have the fewest bare places beside them.",
-                    HintForHearths(),
+                    "Give each of the ten houses one fire, right beside one of its walls. Tap a place once for a fire, again to mark it as empty, and again to clear it.",
+                    "The marks at the edge show how many fires belong in that row or column. Two fires never touch, not even at a corner. Begin with houses that have only a few free places around them.",
                 },
+                Next = NextFire,
             },
             new PuzzleDefinition
             {
@@ -261,10 +268,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsClosed(p.GetList("gates")),
                 Hints = new[]
                 {
-                    "A gate can be shut or opened only while all gates that lead water to it are shut. Every shut gate holds one of the four wedges. In the end the last gate alone has to be shut.",
-                    "To win a wedge back from a gate, its own feeders have to be shut again. So leave wedges in the gates that lie far ahead, and go back for the ones near the spring. It takes longer than it looks, and nothing you do is lost.",
-                    HintForGates(),
+                    "Close the last gate, number 8, and leave all other gates open. Tap a gate to close or open it. Every closed gate needs one of your four wedges.",
+                    "A gate can move only when all gates that send water to it are closed. A small light shows which ones can move now. To get a wedge back you often have to close the gates before it again. You cannot break anything.",
                 },
+                Next = NextGate,
             },
             new PuzzleDefinition
             {
@@ -273,10 +280,10 @@ namespace Avaris.Core
                 IsSatisfied = p => AreBridges(p.GetList("planks")),
                 Hints = new[]
                 {
-                    "Tap between two posts to lay one plank, a second one beside it, and none again. Each post wears a notch for every plank that has to end at it. Planks never cross, and in the end every post can be reached from every other.",
-                    "Start where there is no choice. The post at the top left needs four and has only two neighbours. The one with six has three. The one at the bottom right needs four from two.",
-                    HintForBridges(),
+                    "Join all fourteen posts with planks. Tap between two posts to lay one plank, tap again for two, and again for none.",
+                    "The dots on a post show how many planks must end there. Planks never cross. Begin where there is no choice: the post at the top left needs 4 planks and has two neighbours, so each of them gets 2.",
                 },
+                Next = NextSpan,
             },
             new PuzzleDefinition
             {
@@ -285,36 +292,77 @@ namespace Avaris.Core
                 IsSatisfied = p => Glowing(p.GetList("jumps")).Count(e => e) == 1,
                 Hints = new[]
                 {
-                    "Tap an ember and then an empty hollow two places away. It leaps over the one between, and that one goes out. Go on until a single ember is left. The half ring takes back one leap.",
-                    "Do not leave embers behind at the edge. They need a neighbour to leap over, and the middle runs out of neighbours first.",
-                    HintForEmbers(),
+                    "Leave only one ember burning. Tap an ember, then an empty hole two places away: it jumps there, and the ember that it jumped over goes out.",
+                    "Clear the edges first and keep the embers together in the middle. When you are stuck, the half ring at the lower right takes back one jump.",
                 },
+                Next = NextJump,
             },
         });
 
+        // --- The next move
+
         static readonly string[] Lines = { "top row", "second row", "third row", "fourth row", "fifth row", "sixth row", "bottom row" };
 
-        static string HintForHearths()
+        static string Start(string words) => char.ToUpperInvariant(words[0]) + words.Substring(1);
+
+        static Advice NextFire(Puzzle p)
         {
-            var yard = AllHearths()[0];
-            return "Places counted from the left: " + string.Join("; ", Enumerable.Range(0, Yard).Select(row =>
-                $"{Lines[row]} {string.Join(" and ", Enumerable.Range(0, Yard).Where(c => yard[row * Yard + c] == 1).Select(c => c + 1))}")) + ".";
+            var yard = p.GetList("yard");
+            var goal = AllHearths()[0];
+            string Where(int cell) => $"{Start(Lines[cell / Yard])}, place {cell % Yard + 1} from the left";
+            // A wrong fire becomes a place that is known to be empty.
+            var clear = yard.Select((mark, cell) => mark == 1 && goal[cell] == 0 ? 2 : mark).ToArray();
+            var lit = clear.Select((mark, cell) => goal[cell] == 1 ? 1 : mark).ToArray();
+            return Advice.First(Advice.PlaceMoves(yard, "yard", clear, 3, (cell, _) => $"{Where(cell)}: there must be no fire. Tap it once.")
+                .Concat(Advice.PlaceMoves(clear, "yard", lit, 3, (cell, taps) => $"{Where(cell)}: tap it {Words.Times(taps)}, to light a fire.")).ToList());
         }
 
-        static string HintForGates() => "The gates are numbered from the spring, one to eight, by the notches on their posts. From the first arrangement tap: "
-            + string.Join(", ", SolveGates(new int[Feeds.Length]).Select(g => g + 1)) + ".";
-
-        static string HintForBridges()
+        static Advice NextGate(Puzzle p)
         {
-            var planks = AllBridges()[0];
-            string Across(int y) => string.Join(", ", Enumerable.Range(0, Spans.Length).Where(s => Posts[Spans[s].a].y == y && Posts[Spans[s].b].y == y).Select(s => planks[s]));
-            string Down(int x) => string.Join(", ", Enumerable.Range(0, Spans.Length).Where(s => Posts[Spans[s].a].x == x && Posts[Spans[s].b].x == x).Select(s => planks[s]));
-            string List(IEnumerable<string> parts) => string.Join(" / ", parts.Where(p => p != ""));
-            return $"Planks between neighbours. Along the rows, from the top: {List(Enumerable.Range(0, Yard).Select(Across))}. Along the columns, from the left: {List(Enumerable.Range(0, Yard).Select(Down))}.";
+            var gates = p.GetList("gates");
+            var moves = SolveGates(gates);
+            return new Advice($"Tap gate {moves[0] + 1} to {(gates[moves[0]] == 0 ? "close" : "open")} it. The marks at a gate are its number.", moves.Count - 1, "gates", Move(gates, moves[0]));
         }
 
-        static string HintForEmbers() => "Hollows counted row by row from the top left, from the first arrangement: "
-            + string.Join(", ", SolveEmbers().Select(j => $"{j / Hollows.Length + 1} to {j % Hollows.Length + 1}")) + ".";
+        static List<int[]> maps;
+
+        static Advice NextSpan(Puzzle p)
+        {
+            var planks = p.GetList("planks");
+            var answer = Advice.Nearest(maps ??= AllBridges(), planks);
+            // What lies wrong comes off first: it may lie across where others belong.
+            var rest = planks.Select((n, span) => answer[span] == 0 ? 0 : n).ToArray();
+            return Advice.First(Advice.PlaceMoves(planks, "planks", rest, 3, (span, taps) => $"No planks belong {Between(span)}. Tap there {Words.Times(taps)}, to take them away.")
+                .Concat(Advice.PlaceMoves(rest, "planks", answer, 3, (span, taps) => $"Tap {Words.Times(taps)} {Between(span)}. There must be {Words.Of(answer[span], "plank")}.")).ToList());
+        }
+
+        /// <summary>Which two posts a span joins, counted within their rows from the left.</summary>
+        static string Between(int span)
+        {
+            var rows = Posts.Select(post => post.y).Distinct().OrderBy(y => y).ToList();
+            string Row(int post) => Posts[post].y == rows[rows.Count - 1] ? "bottom row" : Lines[rows.IndexOf(Posts[post].y)];
+            string Post(int post) => $"the {Words.Nth(Posts.Count(other => other.y == Posts[post].y && other.x < Posts[post].x))} post";
+            var (a, b) = Spans[span];
+            return Posts[a].y == Posts[b].y ? $"between {Post(a)} and {Post(b)} of the {Row(a)}" : $"between {Post(a)} of the {Row(a)} and {Post(b)} of the {Row(b)}";
+        }
+
+        static Advice NextJump(Puzzle p)
+        {
+            var jumps = p.GetList("jumps");
+            for (var keep = jumps.Length; keep >= 0; keep--)
+            {
+                var way = SolveEmbers(Glowing(jumps.Take(keep)));
+                if (way == null) continue;
+                var left = jumps.Length - keep + way.Count - 1;
+                if (keep < jumps.Length) return new Advice("This way does not end with one ember. Tap the half ring at the lower right to take back one jump.", left, "jumps", jumps.Take(jumps.Length - 1).ToArray());
+                int from = way[0] / Hollows.Length, to = way[0] % Hollows.Length;
+                var (row, column) = Hollows[from];
+                var across = Hollows[to].column - column;
+                return new Advice($"{(row == 4 ? "Bottom row" : Start(Lines[row]))}, place {Hollows.Count(h => h.row == row && h.column < column) + 1} from the left: tap the ember there. Then tap the empty hole two places {(across > 0 ? "to the right" : across < 0 ? "to the left" : Hollows[to].row > row ? "below" : "above")}.", left,
+                    "jumps", jumps.Append(way[0]).ToArray());
+            }
+            return null; // From the beginning there is always a way.
+        }
 
         // --- Places
 

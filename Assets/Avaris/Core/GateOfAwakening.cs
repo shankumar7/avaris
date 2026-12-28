@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 
 namespace Avaris.Core
@@ -122,10 +123,10 @@ namespace Avaris.Core
                 Solution = { ["pillars"] = new[] { 0, 1, 2, 3 } },
                 Hints = new[]
                 {
-                    "Someone carved these four pillars twice: once in stone here, and once on the fallen slab by the path.",
-                    "Each pillar has notches at its foot, one to four. The slab shows the sun above pillars with the same notches. Turn each drum until the matching sign faces the path.",
-                    "One notch: the sun rising over a line. Two notches: the full sun, high. Three notches: the sun hanging below a line. Four notches: three stars.",
+                    "Turn the four stone pillars until each one shows the right sign to the path. Tap a pillar to turn it.",
+                    "Count the marks at the foot of a pillar: 1, 2, 3 or 4. The fallen slab on the left of the path, where you came in, shows which sign belongs to which number.",
                 },
+                Next = NextPillar,
             },
             new PuzzleDefinition
             {
@@ -134,10 +135,10 @@ namespace Avaris.Core
                 Solution = { ["heights"] = WeightsGoal },
                 Hints = new[]
                 {
-                    "The three stones in the wall want to hang somewhere in particular. Look beside their shafts.",
-                    "Gold marks show where each stone belongs. The dots on a lever show which stones it lifts. A stone lifted past the top falls to the bottom, so nothing here can be spoiled.",
-                    HintForWeights(),
+                    "Lift the three hanging stones to their gold marks. Pull the levers to lift them.",
+                    "The gold dots on a lever show which stones it lifts. A stone that goes over the top comes back at the bottom. The open gold ring beside it starts the puzzle again.",
                 },
+                Next = NextLever,
             },
             new PuzzleDefinition
             {
@@ -146,10 +147,10 @@ namespace Avaris.Core
                 Solution = { ["lit"] = new[] { 1 } },
                 Hints = new[]
                 {
-                    "The tall bronze eye east of the square is missing its lens. The square has just offered you one.",
-                    "With the lens in place the eye throws a beam. Send it to the mirror in the west, from there to the mirror in the east, and that one will lift it to the crystal above the gate.",
-                    "Turn the bronze eye until its beam strikes the west mirror. Turn the west mirror until the beam crosses in front of the steps to the east mirror. Turn the east mirror until the beam climbs into the ring above the gate.",
+                    "Send the sunlight to the crystal above the gate. The golden ring on the right of the square needs its glass lens first: it lies on the round stone on the left of the square.",
+                    "The light must go from the golden ring to the mirror on the left, from there to the mirror on the right, and then up to the crystal. Drag a mirror to turn it, and watch where the light goes.",
                 },
+                Next = NextLight,
             },
             new PuzzleDefinition
             {
@@ -158,10 +159,10 @@ namespace Avaris.Core
                 Solution = { ["rings"] = new[] { StepShowing(0, Revealed[0]), StepShowing(1, Revealed[1]), StepShowing(2, Revealed[2]) } },
                 Hints = new[]
                 {
-                    "The crystal is not only shining. It is writing. Look at the floor in front of the steps.",
-                    "Three signs on the floor: large, middle and small. Three rings on the gate: large, middle and small. Bring each sign to the mark at the top.",
-                    "Outer ring: the arch with a line through its middle. Middle ring: the eye. Inner ring: the spiral.",
+                    "Turn the three rings on the gate until each one has the right sign at the top. The light has written the three signs on the floor in front of the steps.",
+                    "The largest sign on the floor is for the outer ring, the middle one for the middle ring and the smallest one for the inner ring. Tap a ring to turn it one step.",
                 },
+                Next = NextRing,
             },
             new PuzzleDefinition
             {
@@ -170,10 +171,10 @@ namespace Avaris.Core
                 Solution = { ["entered"] = Song },
                 Hints = new[]
                 {
-                    "When the wind rises, the five stones in the east do not all answer at once.",
-                    "They ring one after another, and each one glows as it sounds. Touch them in the same order.",
-                    "Counting from the left: third, first, fourth, second, fifth.",
+                    "Touch the five standing stones in the order of their song. Wait beside them for a moment: they light up and sound one after another.",
+                    "Each of the five stones sounds once. If you touch a wrong one, just begin again with the first.",
                 },
+                Next = p => Advice.InOrder(p, "entered", Song, stone => $"Touch the {Words.Nth(stone)} stone from the left."),
             },
         });
 
@@ -186,16 +187,31 @@ namespace Avaris.Core
             return path;
         }
 
-        static string HintForWeights()
+        // --- The next move
+
+        static readonly string[] PillarNames = { "the near pillar on the right", "the far pillar on the right", "the near pillar on the left", "the far pillar on the left" };
+
+        static Advice NextPillar(Puzzle p) => Advice.Places(p, "pillars", new[] { 0, 1, 2, 3 }, 4,
+            (pillar, taps) => $"Tap {PillarNames[pillar]} {Words.Times(taps)}. It must show {Words.Sign(PillarShows(pillar))}.");
+
+        static Advice NextLever(Puzzle p) => Advice.First(StateSearch.Grouped(p.GetList("heights"), WeightsGoal.SequenceEqual, 3, Shrine.Notches, Shrine.Pull), "heights",
+            (lever, pulls) => $"Pull the {new[] { "left", "middle", "right" }[lever]} lever {Words.Times(pulls)}.");
+
+        static Advice NextLight(Puzzle p)
         {
-            var names = new[] { "left", "middle", "right" };
-            var counts = new int[3];
-            foreach (var lever in Shrine.Solve(WeightsStart, WeightsGoal)) counts[lever]++;
-            var parts = new List<string>();
-            for (var i = 0; i < 3; i++)
-                if (counts[i] > 0) parts.Add($"{names[i]} lever {counts[i]} {(counts[i] == 1 ? "time" : "times")}");
-            return $"From where the stones first hung, in any order: {string.Join(", ", parts)}. The turned stone beside the door puts them back.";
+            var moves = new List<(string, string, int[])>();
+            if (p.Get("lens") == 0) moves.Add(("Take the glass lens from the round stone on the left of the square. Then tap the golden ring on the right of the square to put it in.", "lens", new[] { 1 }));
+            foreach (var (device, what, aim) in new[]
+            {
+                ("heliostat", "the golden ring with the lens", "Its light must hit the mirror on the left of the steps."), ("west", "the mirror on the left", "The light must hit the mirror on the right of the steps."),
+                ("east", "the mirror on the right", "The light must hit the crystal above the gate."),
+            })
+                moves.AddRange(Advice.PlaceMoves(p.GetList(device), device, new[] { SunSolution[device] }, TurnSteps, (_, by) => $"{Words.Drum(what, by, TurnSteps)} {aim}"));
+            return Advice.First(moves);
         }
+
+        static Advice NextRing(Puzzle p) => Advice.Places(p, "rings", p.Definition.Solution["rings"], 8,
+            (ring, by) => $"{Words.Ring($"the {new[] { "outer", "middle", "inner" }[ring]} ring", by, 8)} It must have {Words.Sign(Revealed[ring])} at the top.");
 
         static Vector3? SegmentHitsBox(Vector3 from, Vector3 to, Vector3 centre, Vector3 size)
         {

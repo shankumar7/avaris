@@ -97,8 +97,30 @@ namespace Avaris.Core
 
         public static readonly SlidingTiles Tiles = new SlidingTiles(3);
         public static readonly int[] TilesStart = { 2, 3, 0, 6, 1, 7, 5, 4, 8 };
-        /// <summary>The tiles to touch, by their number of dots. Found by search; a test plays it.</summary>
-        public static readonly int[] TilesSolution = { 5, 6, 7, 3, 4, 1, 8, 2, 3, 4, 1, 8, 2, 3, 8, 2, 3, 5, 6, 8, 5, 6 };
+        /// <summary>The wheels with twelve, three, eight and four dots.</summary>
+        static readonly int[] WheelsAnswer = { 5, 2, 6, 4 };
+
+        static Advice NextWheel(Puzzle p)
+        {
+            var pegs = p.GetList("pegs");
+            var moves = new List<(string, string, int[])>();
+            // What hangs wrong comes off first: it may be in the way, or be needed somewhere else.
+            foreach (var peg in Enumerable.Range(0, 4).Where(i => pegs[i] != 0 && pegs[i] != WheelsAnswer[i]).ToArray())
+            {
+                pegs = (int[])pegs.Clone();
+                pegs[peg] = 0;
+                moves.Add(($"Tap the wheel on the {Words.Nth(peg)} peg from the left, to take it off.", "pegs", pegs));
+            }
+            moves.AddRange(Advice.PlaceMoves(pegs, "pegs", WheelsAnswer, 7, (peg, _) => $"Tap the wheel with {Train.Wheels[WheelsAnswer[peg] - 1]} dots, then tap the {Words.Nth(peg)} peg from the left."));
+            return Advice.First(moves);
+        }
+
+        static Advice NextTile(Puzzle p)
+        {
+            var tiles = p.GetList("tiles");
+            var places = Tiles.Solve(tiles);
+            return new Advice($"Tap the tile with {Words.Of(tiles[places[0]] + 1, "dot")}.", places.Count - 1, "tiles", Tiles.Slide(tiles, places[0]));
+        }
 
         public static readonly LevelRules Rules = new LevelRules
         {
@@ -116,10 +138,10 @@ namespace Avaris.Core
                 IsSatisfied = p => KeepsTime(p.GetList("pegs")),
                 Hints = new[]
                 {
-                    "Four pegs and six wheels. A tablet says how much faster the last wheel must turn than the first.",
-                    "The dots on a wheel are its number. Two wheels turn each other only when they just touch: the first pair must add up to fifteen, the second pair to twelve. A large wheel makes a small one faster by the share of their numbers, and both shares multiplied must make eight.",
-                    "From left to right: the wheel with twelve dots, the one with three, the one with eight, the one with four.",
+                    "Hang four of the six wheels on the four pegs. The last wheel must turn 8 times while the first one turns once. Tap a wheel, then a peg.",
+                    "Count the dots on the wheels. Two wheels turn each other only when they touch: the pair on the left needs 15 dots together, the pair on the right 12. A big wheel makes a small one turn faster.",
                 },
+                Next = NextWheel,
             },
             new PuzzleDefinition
             {
@@ -128,10 +150,10 @@ namespace Avaris.Core
                 Solution = { ["row"] = WatchesAnswer },
                 Hints = new[]
                 {
-                    "Eight pillars stand in a bow around the square. Three tablets say how the hours are spaced along it.",
-                    "Each of the four hours stands twice. Start with the nights, since the first pillar in the east is one of them and four pillars lie between the two. Then see where the dusks can still go.",
-                    "From east to west: " + string.Join(", ", WatchesAnswer.Select(h => new[] { "dawn", "noon", "dusk", "night" }[h])) + ".",
+                    "Turn the eight pillars until their signs are in the right order. Tap a pillar to turn it. Three tablets tell you the order.",
+                    "Count from the right, where the pillar has a round gold mark: it shows night. Between the two rising suns stands 1 pillar, between the two full suns 2, between the two setting suns 3, and between the two nights 4.",
                 },
+                Next = p => Advice.Places(p, "row", WatchesAnswer, 4, (pillar, taps) => $"Tap the {Words.Nth(pillar)} pillar from the right {Words.Times(taps)}. It must show {Words.Sign(Glyphs.Hours[WatchesAnswer[pillar]])}."),
             },
             new PuzzleDefinition
             {
@@ -140,10 +162,10 @@ namespace Avaris.Core
                 IsSatisfied = p => GoesTheLongWay(TraceLight(p.GetList("mirrors").Select(n => (float)n).ToArray())),
                 Hints = new[]
                 {
-                    "Light now enters at the southern post. The gate stays shut unless all five mirrors have passed it on.",
-                    "The light should go once around the square against the clock, from each mirror to the next one along, and only the last mirror should send it to the gate. Shorter ways reach the crystal too, but they do not count.",
-                    "Turn the eastern mirror until the beam strikes the north-eastern one. That one sends it to the north-western, that one to the western, that one to the south-western, and that one past the needle's west side to the crystal in the gate. Set them in this order, watching the beam after each notch.",
+                    "Send the light from mirror to mirror, all the way round, until it reaches the crystal in the gate. Drag a mirror to turn it.",
+                    "Count the marks at the foot of each mirror: 1 to 5. The light must visit them in that order. There are shorter ways to the crystal, but they do not open the gate.",
                 },
+                Next = p => Advice.Places(p, "mirrors", MirrorsAnswer, TurnSteps, (mirror, by) => $"{Words.Drum($"the mirror with {Words.Of(mirror + 1, "mark")} at its foot", by, TurnSteps)} The light must hit {(mirror == 4 ? "the crystal in the gate" : $"the mirror with {mirror + 2} marks")}."),
             },
             new PuzzleDefinition
             {
@@ -152,10 +174,10 @@ namespace Avaris.Core
                 Solution = { ["tiles"] = Enumerable.Range(0, 9).ToArray() },
                 Hints = new[]
                 {
-                    "The picture on the eastern wall was once whole. Touch a tile beside the gap to slide it.",
-                    "The dots number the tiles from one to eight, row by row from the upper left. Finish the upper row first, then the left column, then turn the last three around the gap.",
-                    "From the first arrangement, touch the tiles with this many dots: " + string.Join(", ", TilesSolution) + ".",
+                    "Put the picture of the sun together again. Tap a tile beside the gap to slide it into the gap.",
+                    "The dots are numbers. Tiles 1, 2 and 3 belong in the top row, 4, 5 and 6 in the middle row, 7 and 8 in the bottom row, and the gap at the bottom right.",
                 },
+                Next = NextTile,
             },
         });
 

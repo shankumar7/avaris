@@ -172,10 +172,10 @@ namespace Avaris.Core
                 IsSatisfied = p => FallsRight(p.GetList("turns")),
                 Hints = new[]
                 {
-                    "Tap a leaf to turn it by a quarter. The large screen shows where light comes through all five at once. It has to fall on the three gold marks and nowhere else.",
-                    "Take one leaf at a time and ask which of its four ways leaves all three marks open. Most leaves have only two or three such ways, one has a single one. Begin with that.",
-                    HintForLeaves(),
+                    "Turn the five leaves until light falls only on the three circles of the big screen. Tap a leaf to turn it.",
+                    "Light comes through only where all five leaves have a hole in the same place. Take one leaf at a time, and turn it until it has a hole at all three circles.",
                 },
+                Next = NextLeaf,
             },
             new PuzzleDefinition
             {
@@ -184,10 +184,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsLevel(p.GetList("birds")),
                 Hints = new[]
                 {
-                    "The dots on a bird are its weight, one to seven. Tap one bird and then another, and they change places. In the end every beam has to hang level.",
-                    "Weight times the length of the arm has to be the same on both sides, and the arms wear a notch for every length. All birds together weigh twenty-eight: the topmost beam alone tells which one hangs at its right end.",
-                    HintForBirds(),
+                    "Make every beam hang straight. Tap two birds, and they change places. The dots show how heavy a bird is.",
+                    "A bird pulls harder when it hangs further out. Count the marks on the arm and multiply them by the dots: both sides must give the same number. The heaviest bird, with 7 dots, belongs on the far right.",
                 },
+                Next = NextBirds,
             },
             new PuzzleDefinition
             {
@@ -196,10 +196,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsRound(p.GetList("turns")),
                 Hints = new[]
                 {
-                    "Each ring is the song of one bird, and each gold stone in it a note. Turn the four inner rings until in every one of the sixteen directions exactly one note stands. The outermost ring stays as it is.",
-                    "The rim shows it: a direction with one note is lit, with two or more it is crossed out, with none it is dark. The outermost ring leaves twelve places. Look for the ring whose notes fit between its own in the fewest ways.",
-                    HintForRound(),
+                    "Turn the four inner rings until each of the 16 places at the edge has exactly one gold note. Tap a ring to turn it one step.",
+                    "Look at the edge: a light means one note, and that is right. A cross means too many notes, and dark means none. The outer ring does not turn. The gold bell lets you hear the song.",
                 },
+                Next = NextSong,
             },
             new PuzzleDefinition
             {
@@ -208,36 +208,51 @@ namespace Avaris.Core
                 Solution = { ["answered"] = new[] { 1 } },
                 Hints = new[]
                 {
-                    "Tap birds to let them sing first, then pull the cord. In each beat a bird sings if exactly one of its neighbours sang just before. On the fourth beat all nine have to sing.",
-                    "Work backwards. If all nine sing at the end, ask of each bird which single neighbour it can have heard. A bird with one neighbour leaves no choice. Do that four times.",
-                    HintForEcho(),
+                    "Choose which birds sing first, so that all nine sing together on the fourth beat. Tap the birds, then pull the cord.",
+                    "A bird sings when exactly one of its neighbours sang just before. With two or more it stays quiet. Neighbours are joined by a twig. Pull the cord and watch what happens, then change one bird.",
                 },
+                Next = NextSinger,
             },
         });
 
-        static string HintForLeaves()
+        // --- The next move. All answers are looked for once, when somebody asks.
+
+        static List<int[]> leafTurns, hangings, rounds, beginnings;
+
+        static Advice NextLeaf(Puzzle p) => Advice.Places(p, "turns", Advice.Nearest(leafTurns ??= AllTurns(), p.GetList("turns")), 4,
+            (leaf, taps) => $"Tap the {Words.Nth(leaf)} leaf from the left {Words.Times(taps)}.");
+
+        static Advice NextBirds(Puzzle p)
         {
-            var words = new[] { "leave it", "one quarter", "two quarters", "three quarters" };
-            return "Quarter turns with the clock from the first arrangement, the leaves from left to right: " + string.Join(", ", AllTurns()[0].Select(t => words[t])) + ".";
+            var birds = p.GetList("birds");
+            var answer = Advice.Nearest(hangings ??= AllHangings(), birds);
+            var moves = new List<(string, string, int[])>();
+            for (var perch = PerchCount - 1; perch >= 0; perch--)
+            {
+                if (birds[perch] == answer[perch]) continue;
+                var (here, wanted) = (birds[perch], answer[perch]);
+                birds = birds.Select(b => b == here ? wanted : b == wanted ? here : b).ToArray();
+                moves.Add(($"Tap the bird with {Words.Of(wanted, "dot")}, then the bird with {Words.Of(here, "dot")}. They change places.", "birds", birds));
+            }
+            return Advice.First(moves);
         }
 
-        static string HintForBirds() => "The weights on the seven perches from left to right: " + string.Join(", ", AllHangings()[0]) + ".";
-
-        static string HintForRound()
-        {
-            var names = new[] { "", "second", "third", "fourth", "innermost" };
-            var turns = AllRounds()[0];
-            return "Beats to turn each ring with the clock from the first arrangement: " + string.Join(", ", Enumerable.Range(1, Songs.Length - 1).Select(i => $"the {names[i]} {turns[i]}")) + ".";
-        }
+        static Advice NextSong(Puzzle p) => Advice.Places(p, "turns", Advice.Nearest(rounds ??= AllRounds(), p.GetList("turns")), Beats,
+            (song, by) => Words.Ring($"the {new[] { "outer", "second", "third", "fourth", "inner" }[song]} ring{(song < 4 ? " from outside" : "")}", by, Beats, true));
 
         /// <summary>What to call the nine birds in words.</summary>
-        static readonly string[] EchoNames = { "the one at the top", "the upper left one", "the upper right one", "the inner one of the right three", "the lowest on the right", "the outer one of the right three", "the middle one on the left", "the lowest on the far left", "the lowest beside it" };
-
-        static string HintForEcho()
+        static readonly string[] EchoNames =
         {
-            var first = AllBeginnings()[0];
-            var names = Enumerable.Range(0, EchoBirds).Where(i => first[i] == 1).Select(i => EchoNames[i]).ToArray();
-            return "These sing first: " + string.Join(", ", names.Take(names.Length - 1)) + " and " + names[names.Length - 1] + ". Then pull the cord.";
+            "the bird at the very top", "the left bird in the second row", "the right bird in the second row", "the middle bird in the third row", "the right bird in the bottom row",
+            "the right bird in the third row", "the left bird in the third row", "the left bird in the bottom row", "the middle bird in the bottom row",
+        };
+
+        static Advice NextSinger(Puzzle p)
+        {
+            var first = p.GetList("first");
+            return Advice.First(Advice.PlaceMoves(first, "first", Advice.Nearest(beginnings ??= AllBeginnings(), first), 2,
+                    (bird, _) => $"Tap {EchoNames[bird]}. It {(first[bird] == 0 ? "must sing first" : "must not sing first")}.")
+                .Append(("The right birds are chosen. Pull the cord.", "answered", new[] { 1 })).ToList());
         }
 
         // --- Places. Everything stands on platforms between the trees, high above the ground.

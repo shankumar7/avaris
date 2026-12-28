@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -50,6 +51,32 @@ namespace Avaris.Core
         }
 
         public List<(int block, int to)> Solve(int[] from) => StateSearch.Shortest(from, IsFree, Moves);
+
+        /// <param name="block">What a block is called, and what the golden one is called.</param>
+        public Advice Next(Puzzle puzzle, string key, string block, string golden)
+        {
+            var now = puzzle.GetList(key);
+            var moves = Solve(now);
+            var (moved, to) = moves[0];
+            var by = to - now[moved];
+            var after = (int[])now.Clone();
+            after[moved] = to;
+            var way = Blocks[moved].Upright ? by > 0 ? "up" : "down" : by > 0 ? "to the right" : "to the left";
+            var text = IsFree(after) ? $"The way is free. Slide {golden} all the way to the right."
+                : moved == 0 ? $"Slide {golden} {Words.Of(Math.Abs(by), "place")} {way}."
+                : $"{Name(now, moved, block)} {Words.Of(Math.Abs(by), "place")} {way}.";
+            return new Advice(text, moves.Count - 1, key, after);
+        }
+
+        /// <summary>Blocks carry no signs, so one is named by where it is now. First where to look, then what to do.</summary>
+        string Name(int[] state, int block, string thing)
+        {
+            var b = Blocks[block];
+            var beside = Enumerable.Range(0, Blocks.Length).Where(i => Blocks[i].Upright == b.Upright && Blocks[i].Line == b.Line).OrderBy(i => b.Upright ? -state[i] : state[i]).ToList();
+            var at = beside.IndexOf(block);
+            var which = beside.Count == 1 ? "" : at == 0 ? b.Upright ? "upper " : "left " : at == beside.Count - 1 ? b.Upright ? "lower " : "right " : "middle ";
+            return b.Upright ? $"Column {b.Line + 1} from the left: slide the {which}standing {thing}" : $"Row {Size - b.Line} from the top: slide the {which}lying {thing}";
+        }
 
         IEnumerable<((int, int), int[])> Moves(int[] state)
         {

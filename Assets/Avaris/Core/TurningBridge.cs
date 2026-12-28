@@ -43,7 +43,7 @@ namespace Avaris.Core
 
         public static bool CrossesAll(int[] walk) => walk.Length == StoneCount && walk[walk.Length - 1] == LastStone;
 
-        /// <summary>The only walk there is, found by trying. Used for the last hint and by the tests.</summary>
+        /// <summary>The only walk there is, found by trying. Used for the clues and by the tests.</summary>
         public static List<int[]> AllWalks()
         {
             var found = new List<int[]>();
@@ -227,8 +227,9 @@ namespace Avaris.Core
             }
         }
 
-        public static List<int[]> SolveNight() =>
-            StateSearch.Shortest(LampStart, AllAcross, s => Parties().Select(p => (p, Cross(s, p))).Where(m => m.Item2 != null));
+        /// <summary>Who goes with the lamp each time, or null when the oil does not last any more.</summary>
+        public static List<int[]> SolveNight(int[] from) =>
+            StateSearch.Shortest(from, AllAcross, s => Parties().Select(p => (p, Cross(s, p))).Where(m => m.Item2 != null));
 
         public static readonly LevelRules Rules = new LevelRules
         {
@@ -246,10 +247,10 @@ namespace Avaris.Core
                 IsSatisfied = p => p.GetList("walk") is var walk && walk.Length > 0 && CrossesAll(walk),
                 Hints = new[]
                 {
-                    "One walk, from the gold stone to the pale one, that treads on every stone once. Touch an earlier stone to go back to it.",
-                    "Look at stones with only two neighbours: the walk has to come in by one and leave by the other. The corners and the stones beside a gap decide almost everything.",
-                    HintForStones(),
+                    "Walk over every stone in the pond exactly once. Begin at the gold stone and end at the light one. Tap the stones one after another.",
+                    "To go back, tap a stone that you have already crossed. Look for stones with only two neighbours: you must come in from one of them and leave to the other. The open gold ring starts the puzzle again.",
                 },
+                Next = NextStone,
             },
             new PuzzleDefinition
             {
@@ -258,10 +259,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsWhole(p.GetList("deck")),
                 Hints = new[]
                 {
-                    "Six planks of five squares, thirty squares to cover. Drag a plank onto the frame. Tap it to turn it.",
-                    "One plank has a notch a single square wide. Only a plank with an arm can fill it, so find that pair first. Then check that every gap you leave can still hold five squares.",
-                    HintForDeck(),
+                    "Cover the whole frame with the six wooden pieces. Drag a piece onto the frame. Tap it to turn it.",
+                    "Every piece covers 5 squares, so never leave a gap that is smaller than that. Fill the corners first. The open gold ring starts the puzzle again.",
                 },
+                Next = NextPlank,
             },
             new PuzzleDefinition
             {
@@ -271,10 +272,10 @@ namespace Avaris.Core
                 Solution = { ["arrived"] = new[] { 1 } },
                 Hints = new[]
                 {
-                    "Each island has a map with a wheel below it. The signs beside the wheel are those of the bridges that it turns, each by a quarter, with the clock. You can never be cut off for good.",
-                    "Work backwards. The last bridge has to join the north island to one you can reach. Ask which wheel turns it last, and what else that wheel moves.",
-                    HintForBridges(),
+                    "Get to the last island, the one at the top of the map. Every island has a wheel that turns some of the bridges. Tap the wheel, then walk on.",
+                    "The two signs beside a wheel show which bridges it turns. The map shows how the bridges lie now, and the gold dot on it is your island. You cannot get stuck: turn a wheel four times and everything is as before.",
                 },
+                Next = NextWheel,
             },
             new PuzzleDefinition
             {
@@ -283,41 +284,106 @@ namespace Avaris.Core
                 IsSatisfied = p => AllAcross(p.GetList("night")),
                 Hints = new[]
                 {
-                    "Four walkers, one lamp, fifteen measures of oil. Two can cross together, at the pace of the slower one, and somebody has to bring the lamp back.",
-                    "The two slowest have to cross together, or each of them costs a whole crossing. But then neither of them should have to come back.",
-                    HintForLamp(),
+                    "Bring all four walkers across the bridge before the oil runs out. Choose one or two of them, then tap the lamp. They can walk only with the lamp, so somebody has to bring it back.",
+                    "The marks on a walker show how much oil the way costs: 1, 2, 5 or 8. Two together cost as much as the slower one. You have 15. Let the two slowest go together, and let the fast ones bring the lamp back.",
                 },
+                Next = NextCrossing,
             },
         });
 
-        static string HintForStones()
+        // --- The next move
+
+        static int[] onlyWalk, firstDeck;
+        /// <summary>Looked for once, when somebody asks.</summary>
+        static int[] OnlyWalk => onlyWalk ??= AllWalks()[0];
+        static int[] FirstDeck => firstDeck ??= AllDecks()[0];
+
+        static Advice NextStone(Puzzle p)
         {
-            var walk = AllWalks()[0];
-            var text = new List<string>();
-            for (var i = 1; i < walk.Length;)
+            var walk = p.GetList("walk");
+            var right = 0;
+            while (right < walk.Length && walk[right] == OnlyWalk[right]) right++;
+            var moves = new List<(string, string, int[])>();
+            if (right == 0) moves.Add(("Tap the gold stone. The way begins there.", "walk", new[] { FirstStone }));
+            else if (right < walk.Length)
+                moves.Add(($"The last {Words.Of(walk.Length - right, "step")} went the wrong way. Go back along your line and tap the stone where you were {Words.Of(walk.Length - right, "step")} ago.", "walk", OnlyWalk.Take(right).ToArray()));
+            for (var i = Math.Max(right, 1); i < OnlyWalk.Length;)
             {
-                var step = walk[i] - walk[i - 1];
+                var step = OnlyWalk[i] - OnlyWalk[i - 1];
                 var count = 0;
-                for (; i < walk.Length && walk[i] - walk[i - 1] == step; i++) count++;
-                text.Add($"{(step == 1 ? "right" : step == -1 ? "left" : step > 0 ? "up" : "down")} {count}");
+                for (; i < OnlyWalk.Length && OnlyWalk[i] - OnlyWalk[i - 1] == step; i++) count++;
+                moves.Add(($"From the end of your line, go {Words.Of(count, "stone")} {(step == 1 ? "to the right" : step == -1 ? "to the left" : step > 0 ? "up" : "down")}. Tap them one after another.", "walk", OnlyWalk.Take(i).ToArray()));
             }
-            return "From the gold stone: " + string.Join(", ", text) + ".";
+            return Advice.First(moves);
         }
 
-        static string HintForDeck()
+        static readonly string[] PlankNames = { "light", "brown", "dark blue", "turquoise", "green", "gold" };
+
+        static Advice NextPlank(Puzzle p)
         {
-            var squares = Covered(AllDecks()[0]);
-            var rows = Enumerable.Range(0, DeckLong).Reverse().Select(y => string.Join(" ", Enumerable.Range(0, DeckWide).Select(x => squares[y * DeckWide + x] + 1)));
-            return "Number the planks in the rack 1 to 3 down the left side and 4 to 6 down the right. The deck, row by row from the top: " + string.Join(" / ", rows) + ".";
+            var deck = p.GetList("deck");
+            var goal = Covered(FirstDeck);
+            var moves = new List<(string, string, int[])>();
+            void Move(string text, int plank, int column, int row, int turns)
+            {
+                deck = (int[])deck.Clone();
+                (deck[plank * 3], deck[plank * 3 + 1], deck[plank * 3 + 2]) = (column, row, turns);
+                moves.Add((text, "deck", deck));
+            }
+            // Where a plank has to hang, so that it covers its squares when it is turned like this. A cross looks the same every way.
+            (int column, int row)? Fit(int plank, int turns)
+            {
+                var squares = Enumerable.Range(0, goal.Length).Where(i => goal[i] == plank).Select(i => (x: i % DeckWide, y: i / DeckWide)).ToList();
+                var shape = SquaresOf(plank, turns).ToList();
+                var (column, row) = (squares.Min(s => s.x) - shape.Min(s => s.x), squares.Min(s => s.y) - shape.Min(s => s.y));
+                return shape.All(s => squares.Contains((column + s.x, row + s.y))) ? (column, row) : ((int, int)?)null;
+            }
+            for (var plank = 0; plank < Planks.Length; plank++)
+                if (deck[plank * 3] >= 0 && Fit(plank, deck[plank * 3 + 2]) != (deck[plank * 3], deck[plank * 3 + 1]))
+                    Move($"The {PlankNames[plank]} piece is in the wrong place. Drag it off the frame.", plank, -1, -1, deck[plank * 3 + 2]);
+            // From the top left corner on, as one reads.
+            foreach (var plank in Enumerable.Range(0, DeckLong).Reverse().SelectMany(y => Enumerable.Range(0, DeckWide).Select(x => goal[y * DeckWide + x])).Distinct())
+            {
+                if (deck[plank * 3] >= 0) continue;
+                var taps = 0;
+                while (Fit(plank, deck[plank * 3 + 2] + taps & 3) == null) taps++;
+                var turns = deck[plank * 3 + 2] + taps & 3;
+                if (taps > 0) Move($"Tap the {PlankNames[plank]} piece {Words.Times(taps)}, to turn it.", plank, -1, -1, turns);
+                var (column, row) = Fit(plank, turns).Value;
+                Move($"Drag the {PlankNames[plank]} piece onto the frame: {SquaresInWords(goal, plank)}. Rows count from the top.", plank, column, row, turns);
+            }
+            return Advice.First(moves);
         }
 
-        public static readonly string[] IslandNames = { "south", "west", "east", "middle", "far east", "north west", "north east", "north" };
+        static string SquaresInWords(int[] goal, int plank) => string.Join("; ", Enumerable.Range(0, DeckLong)
+            .Select(line => (line, squares: Enumerable.Range(0, DeckWide).Where(x => goal[(DeckLong - 1 - line) * DeckWide + x] == plank).Select(x => (x + 1).ToString()).ToArray()))
+            .Where(l => l.squares.Length > 0).Select(l => $"row {l.line + 1}, square {string.Join(" and ", l.squares)}"));
 
-        static string HintForBridges() => "From the first arrangement, which the gold mark on the south island brings back, turn once on each of these islands: "
-            + string.Join(", ", SolveBridges(BridgesStart, FirstIsland).Select(i => IslandNames[i])) + ". Then walk to the north island.";
+        /// <summary>Islands are called by where they lie on the map, which has north at the top.</summary>
+        static readonly string[] IslandNames = { "the first island, at the bottom of the map", "the lower left island", "the lower right island", "the island in the middle", "the island on the far right", "the upper left island", "the upper right island", "the last island, at the top of the map" };
 
-        static string HintForLamp() => "From the first arrangement: "
-            + string.Join(", then ", SolveNight().Select(p => string.Join(" and ", p.Select(w => Paces[w])))) + ".";
+        static Advice NextWheel(Puzzle p)
+        {
+            var turns = p.GetList("turns");
+            var wheels = SolveBridges(turns, p.Here);
+            if (wheels.Count == 0) return new Advice($"The way is open now. Walk to {IslandNames[LastIsland]}.", 0, "arrived", 1) { At = LastIsland };
+            // Turning a wheel once more is not another walk.
+            var visits = Enumerable.Range(0, wheels.Count).Count(i => i == 0 || wheels[i] != wheels[i - 1]);
+            var count = wheels.TakeWhile(w => w == wheels[0]).Count();
+            for (var i = 0; i < count; i++) turns = Pull(turns, wheels[0]);
+            var times = count == 1 ? "" : " " + Words.Times(count);
+            return new Advice(wheels[0] == p.Here ? $"Tap the wheel on this island{times}." : $"Walk to {IslandNames[wheels[0]]}. Tap the wheel there{times}.", visits, "turns", turns) { At = wheels[0] };
+        }
+
+        static Advice NextCrossing(Puzzle p)
+        {
+            var night = p.GetList("night");
+            var way = SolveNight(night);
+            if (way == null) return new Advice("There is not enough oil left for everybody. Tap the open gold ring to start again.", SolveNight(LampStart).Count) { StartsAgain = true };
+            var party = way[0];
+            return new Advice($"Choose the {(party.Length == 1 ? "walker" : "walkers")} with {string.Join(" and ", party.Select(w => Paces[w]))} {(party.Length == 1 && Paces[party[0]] == 1 ? "mark" : "marks")}, then tap the lamp to take it {(night[4] == 0 ? "across" : "back")}.",
+                way.Count - 1, "night", Cross(night, party));
+        }
 
         /// <summary>Where the southern island lies in the world.</summary>
         public static readonly Vector3 Lake = new Vector3(0f, 0f, 9f);

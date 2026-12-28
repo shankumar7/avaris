@@ -89,10 +89,10 @@ namespace Avaris.Core
                 IsSatisfied = p => p.GetList("lit").All(l => l == 1),
                 Hints = new[]
                 {
-                    "Golden grooves run from lamp to lamp under your feet.",
-                    "Touching a lamp changes it, and changes every lamp its grooves lead to. Touching one twice undoes it, so each lamp needs at most one touch and the order does not matter.",
-                    HintForLamps(),
+                    "Light all six lamps in the street. When you tap a lamp, the lamps that are joined to it by gold lines change too.",
+                    "A burning lamp goes out and a dark one lights up. No lamp needs more than one tap, and the order does not matter.",
                 },
+                Next = NextLamp,
             },
             new PuzzleDefinition
             {
@@ -101,10 +101,10 @@ namespace Avaris.Core
                 IsSatisfied = p => Enumerable.Range(0, 3).All(i => Touches(i, p.GetList("notches")[i], p.Get("hour"))),
                 Hints = new[]
                 {
-                    "The bronze disc in the court turns more than itself. Watch the ground while you move it.",
-                    "The tip of each obelisk's shadow belongs on the golden mark beyond it. First find the hour at which all three shadows are long enough to reach. An hour that suits only one of them is the wrong hour.",
-                    $"The disc stands at its {Ordinal(HourSolution)} notch. The western obelisk on its {Ordinal(NotchSolution[0])} notch from the left, the middle one on its {Ordinal(NotchSolution[1])}, the eastern one on its {Ordinal(NotchSolution[2])}.",
+                    "Make the shadows of the three tall stones touch the three gold circles on the ground. Turn the bronze disc in the middle to move the sun, and slide the stones along their grooves.",
+                    "Set the sun first: each shadow must be long enough to reach its circle. Then slide the stones. A circle lights up when its shadow is right, and all three must be lit together.",
                 },
+                Next = NextShadow,
             },
             new PuzzleDefinition
             {
@@ -113,10 +113,10 @@ namespace Avaris.Core
                 Solution = { ["seats"] = NamesAnswer.Select(n => Array.IndexOf(Families, n)).ToArray() },
                 Hints = new[]
                 {
-                    "Four tablets in the street and the court speak about the families. What you have read is kept under Notes in the pause menu.",
-                    "Seed, star and eye have to stand in a row, with the star between the other two. The spiral stands two places from the seed. Only one direction leaves the spiral west of the eye.",
-                    "From left to right: spiral, twins, seed, star, eye.",
+                    "Turn the five drums until the five families stand in the order in which they lived. Four tablets in the street and in the court tell you who lived beside whom.",
+                    "The star lived between the seed and the eye. The spiral lived two houses from the seed, and further left than the eye. You can read the tablets again: pause, then Notes.",
                 },
+                Next = NextFamily,
             },
             new PuzzleDefinition
             {
@@ -125,20 +125,31 @@ namespace Avaris.Core
                 Solution = { ["entered"] = KnockOrder },
                 Hints = new[]
                 {
-                    "Someone small has scratched a row of signs low on an eastern wall.",
-                    "Four doors in the street carry the same signs above them. Knock in the order of the scratches.",
-                    "Water, gate, mountain, gate, lamp.",
+                    "Knock on the four doors of the street in the right order. The order is scratched low on a wall on the right, near the last lamps.",
+                    "There are five knocks, so you need one door twice. Look at the sign above each door. After a mistake just begin again.",
                 },
+                Next = p => Advice.InOrder(p, "entered", KnockOrder, door => $"Knock on the door with {Words.Sign(DoorSigns[door])}: {DoorPlaces[door]}."),
             },
         });
 
-        static string Ordinal(int zeroBased) => new[] { "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth" }[zeroBased];
+        // --- The next move
 
-        static string HintForLamps()
+        static readonly string[] LampNames = { "first lamp on the left", "first lamp on the right", "second lamp on the right", "second lamp on the left", "third lamp on the right", "third lamp on the left" };
+        static readonly string[] DoorPlaces = { "the first one on the left", "the first one on the right", "the second one on the right", "the second one on the left" };
+
+        static Advice NextLamp(Puzzle p)
         {
-            var names = new[] { "first on the left", "first on the right", "second on the right", "second on the left", "third on the right", "third on the left" };
-            return "From the first arrangement, touch each of these once: " + string.Join(", ", Grooves.Solve(LampsStart).Select(i => names[i])) + ".";
+            var lit = p.GetList("lit");
+            var lamps = Grooves.Solve(lit).OrderBy(l => l).ToList();
+            return new Advice($"Tap the {LampNames[lamps[0]]} of the street.", lamps.Count - 1, "lit", Grooves.Touch(lit, lamps[0]));
         }
+
+        static Advice NextShadow(Puzzle p) => Advice.First(Advice.PlaceMoves(p.GetList("hour"), "hour", new[] { HourSolution }, Hours, (_, taps) => $"Tap the bronze disc in the middle of the court {Words.Times(taps)}.")
+            .Concat(Advice.PlaceMoves(p.GetList("notches"), "notches", NotchSolution, 2 * Notches,
+                (i, by) => Words.Slide($"the {new[] { "left", "middle", "right" }[i]} tall stone", by < Notches ? by : by - 2 * Notches))).ToList());
+
+        static Advice NextFamily(Puzzle p) => Advice.Places(p, "seats", p.Definition.Solution["seats"], Families.Length,
+            (seat, taps) => $"Tap the {Words.Nth(seat)} drum from the left {Words.Times(taps)}. It must show {Words.Sign(NamesAnswer[seat])}.");
 
         public static WaypointGraph CreateWaypoints()
         {

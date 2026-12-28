@@ -94,7 +94,7 @@ namespace Avaris.Core
             yield return At("grain_channels", "west", "The tablet on the far left, near the channels.");
             yield return At("riddle_star", "riddle_star", "The tablet with three notches, in the far left corner of the yard.");
             yield return At("riddle_gate", "riddle_gate", "The tablet with four notches, in the far right corner of the yard.");
-            yield return At("grain_rings", "rings", "On the back wall, to the right of the three rings.");
+            yield return At("grain_rings", "rings", "On the back wall, to the right of the four rings.");
             yield return At("last_harvest", "jars", "The shelf with the stacked jars, on the right side of the yard.");
             // 1-5
             yield return At("gaze_rule", "desk", "The standing tablet to the right of the desk, near where you came in.");

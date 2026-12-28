@@ -63,6 +63,7 @@ namespace Avaris
             if (level != null && level.Player != null) level.Player.Stick = hud.Stick;
             pace.Playing = level != null && !changing && !hud.PanelOpen;
             if (clueFor != null && clueFor.Solved || findingFor != null && (journey == null || journey.Missing(findingFor.Level).All(d => d.Id != findingFor.Id))) CloseClue();
+            KeepClueTrue();
             if (backWanted) GoBack();
             backWanted = false;
         }
@@ -292,6 +293,9 @@ namespace Avaris
 
         /// <summary>The puzzle that the clue on the screen is about.</summary>
         Puzzle clueFor;
+        /// <summary>How far that clue goes, and the state of the puzzle that it was made for.</summary>
+        int clueStage, clueVersion;
+        float clueWait;
 
         /// <summary>Opens where the reader left off, at first with the first of three.</summary>
         void OpenClue(Puzzle puzzle)
@@ -307,17 +311,31 @@ namespace Avaris
 
         void ShowClue(Puzzle puzzle, int stage)
         {
-            var clues = puzzle.Definition.Hints;
-            stage = Mathf.Clamp(stage, 1, clues.Length);
+            stage = Mathf.Clamp(stage, 1, Puzzle.Clues);
             clueFor = puzzle;
+            clueStage = stage;
+            clueWait = 0f;
+            clueVersion = puzzle.Version;
             findingFor = null;
             journey.ReadHint(level.Id, puzzle.Id, stage);
             var options = new List<Option>();
             if (stage > 1) options.Add(new Option("Earlier", () => ShowClue(puzzle, stage - 1)));
             // The last one gives everything away, so it is not called just "next".
-            if (stage < clues.Length) options.Add(new Option(stage == clues.Length - 1 ? "Answer" : "Next", () => ShowClue(puzzle, stage + 1)));
+            if (stage < Puzzle.Clues) options.Add(new Option(stage == Puzzle.Clues - 1 ? "Show me" : "Next", () => ShowClue(puzzle, stage + 1)));
             options.Add(Option.Back("Close", CloseClue));
-            hud.ShowClue($"{stage} of {clues.Length}   {puzzle.Definition.Title}", clues[stage - 1], options.ToArray());
+            hud.ShowClue($"{stage} of {Puzzle.Clues}   {puzzle.Definition.Title}", puzzle.Clue(stage), options.ToArray());
+        }
+
+        /// <summary>The last clue names the next move. As soon as something was moved, that is another one.</summary>
+        void KeepClueTrue()
+        {
+            if (clueFor == null || clueFor.Solved || clueStage < Puzzle.Clues || !hud.ClueOpen) return;
+            if (clueVersion != clueFor.Version)
+            {
+                clueVersion = clueFor.Version;
+                clueWait = 0.25f; // Something that is being dragged passes many states.
+            }
+            else if (clueWait > 0f && (clueWait -= Time.unscaledDeltaTime) <= 0f) hud.ChangeClue(clueFor.Clue(clueStage));
         }
 
         void CloseClue()

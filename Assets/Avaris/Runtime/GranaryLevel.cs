@@ -275,6 +275,7 @@ namespace Avaris
                     for (var other = 0; other < 4; other++)
                         if (other != ring) rings[other].Glide(after[other]);
                     puzzle.Set("rings", after);
+                    Hud.Lesson(Save, "joined_rings", "The rings are joined: when you turn one, another one turns with it.");
                 };
                 puzzle.Restored += () => rings[ring].Jump(puzzle.GetList("rings")[ring]);
                 LockWith(puzzle, rings[i]);

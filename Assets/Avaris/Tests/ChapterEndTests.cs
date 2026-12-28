@@ -74,7 +74,6 @@ namespace Avaris.Core.Tests
             var fits = Enumerable.Range(0, 32).Select(bits => Five.Select(i => bits >> i & 1).ToArray()).Where(c => BuriedColossus.Shown(c) == 19).ToList();
             Assert.AreEqual(19, BuriedColossus.Figures.Sum());
             Assert.AreEqual(new[] { 0, 0, 1, 1, 0 }, fits.Single());
-            StringAssert.StartsWith("There are 7, 4 and 8 figures, 19 in all.", BuriedColossus.Rules.CreatePuzzles()[BuriedColossus.Count].Definition.Hints[2]);
         }
 
         // --- 1-6
@@ -143,14 +142,14 @@ namespace Avaris.Core.Tests
         }
 
         [Test]
-        public void The_broken_picture_can_be_mended_as_the_hint_says()
+        public void The_broken_picture_can_be_mended()
         {
             var tiles = Meridian.TilesStart;
-            foreach (var dots in Meridian.TilesSolution)
+            foreach (var place in Meridian.Tiles.Solve(tiles))
             {
                 Assert.AreNotEqual(Enumerable.Range(0, 9), tiles);
-                tiles = Meridian.Tiles.Slide(tiles, System.Array.IndexOf(tiles, dots - 1));
-                Assert.IsNotNull(tiles, "every named tile lies beside the gap");
+                tiles = Meridian.Tiles.Slide(tiles, place);
+                Assert.IsNotNull(tiles, "every tile lies beside the gap");
             }
             Assert.AreEqual(Enumerable.Range(0, 9), tiles);
             Assert.IsNull(Meridian.Tiles.Slide(tiles, 0));

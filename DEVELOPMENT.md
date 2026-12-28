@@ -97,7 +97,7 @@ Only `https` addresses of known store and project pages are opened; `UpdateNotic
 Tap or click to touch and take, twice to walk (Settings → Controls has other ways) · drag to look, or to turn a mechanism · **WASD** or the on-screen stick (Settings) to walk freely · **Esc** to pause.
 
 ## Adding a level
-1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`.
+1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`. A puzzle has two written hints and `Next`, which gives an `Advice`: the next move from the current state. Say in `AdviceTests.Play` how the puzzle is played, and the tests try whether `Next` always leads to the end.
 2. Add its items and stories to `Catalog`, and say in `Discoveries` where each of them is. The gate stays shut until all are found, so each must be reachable at any time, also after the last puzzle (`PuzzleDefinition.StaysOpen` if the way depends on one).
 3. Add tests: solvable, not solvable by accident, and correct after `Capture`/`Restore`.
 4. Build its scene on `LevelScene`: create mechanisms, `Bind` them, add doors with `AddDoor`, describe what each solution

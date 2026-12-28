@@ -461,6 +461,14 @@ namespace Avaris
             PlaceCaption();
         }
 
+        /// <summary>Other words in the strip that is open.</summary>
+        public void ChangeClue(string text)
+        {
+            if (!clueWanted || clueWords == null) return;
+            clueWords.text = text;
+            PlaceCaption();
+        }
+
         public void HideClue()
         {
             clueWanted = false;

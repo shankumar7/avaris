@@ -51,10 +51,10 @@ namespace Avaris.Core
                 IsSatisfied = p => Frame.IsFree(p.GetList("blocks")),
                 Hints = new[]
                 {
-                    "The door is held by the golden bolt in the frame beside it. The frame is open on one side.",
-                    "Every block slides only along its own length. The bolt has to leave to the right, so work backwards: what stands in its row, and what stops that from moving?",
-                    "From the first arrangement: " + DescribeBolt() + ". The turned stone puts everything back.",
+                    "Slide the blocks out of the way, so that the golden bolt can slide out to the right. Drag a block to move it.",
+                    "A lying block moves only left and right, a standing one only up and down. Look what is in front of the golden bolt, and make room for that first. The open gold ring beside it starts the puzzle again.",
                 },
+                Next = p => Frame.Next(p, "blocks", "block", "the golden bolt"),
             },
             new PuzzleDefinition
             {
@@ -63,10 +63,10 @@ namespace Avaris.Core
                 IsSatisfied = p => Scales.IsLevel(p.GetList("places")),
                 Hints = new[]
                 {
-                    "All six stones belong on the scales. The gold weight is already there and cannot be moved.",
-                    "The needle counts: each mark is one measure. Lay the stones on one at a time and you will know what each of them weighs.",
-                    "West, with the gold: the mountain, the star and the seed. East: the eye, the water and the gate.",
+                    "Lay all six stones on the scales so that both sides are equally heavy. Tap a stone to move it: first to the left pan, then to the right pan, then back.",
+                    "The needle shows how much heavier one side is: one mark is 1. The gold weight on the left is 6 and always stays there. Try one stone alone and you will know its weight.",
                 },
+                Next = NextStone,
             },
             new PuzzleDefinition
             {
@@ -75,10 +75,10 @@ namespace Avaris.Core
                 Solution = { ["seats"] = LedgerAnswer },
                 Hints = new[]
                 {
-                    "Five seats, six signs. The hall itself says how to write them, and which one was never worth writing.",
-                    "The lightest stands in the west. The scales still move: use them to measure each stone against the gold, which weighs six. Leave out the hollow one.",
-                    "From left to right: eye, star, water, mountain, gate.",
+                    "Turn the five drums until the stones stand in order of weight. The lightest is on the left and the heaviest on the right.",
+                    "There are six signs but only five places: leave out the seed, because that stone is hollow. If you forgot a weight, go back to the scales. They still move.",
                 },
+                Next = p => Advice.Places(p, "seats", LedgerAnswer, Signs.Length, (seat, taps) => $"Tap the {Words.Nth(seat)} drum from the left {Words.Times(taps)}. It must show {Words.Sign(Signs[LedgerAnswer[seat]])}."),
             },
             new PuzzleDefinition
             {
@@ -87,31 +87,26 @@ namespace Avaris.Core
                 Solution = { ["found"] = new[] { 1, 1, 1, 1 } },
                 Hints = new[]
                 {
-                    "Four small seeds are carved where nobody would stop to weigh them.",
-                    "Two are in the first room, one is behind the scales, one is in the last room. All are low, and none faces the way you came.",
-                    "On the west wall behind where you entered. On the back of the first eastern column. On the far side of the foot of the scales. On the east wall beside the portal.",
+                    "Find four small seeds that are carved into the stone, and touch each one. A seed looks like a drop with a dot.",
+                    "Two are in the first room, one is behind the big scales and one is in the last room. They are all near the floor, on the sides that you do not see when you walk in.",
                 },
+                Next = p => Advice.Places(p, "found", new[] { 1, 1, 1, 1 }, 2, (seed, _) => SeedPlaces[seed] + " Touch the small seed there."),
             },
         });
 
-        static string DescribeBolt()
+        // --- The next move
+
+        /// <summary>The first three stones belong in the east, the others with the gold in the west.</summary>
+        static readonly int[] BalanceAnswer = { 2, 2, 2, 1, 1, 1 };
+
+        static Advice NextStone(Puzzle p) => Advice.Places(p, "places", BalanceAnswer, 3,
+            (stone, taps) => $"Tap the stone with {Words.Sign(Signs[stone])} {Words.Times(taps)}. It must lie in the {(BalanceAnswer[stone] == 1 ? "left" : "right")} pan.");
+
+        static readonly string[] SeedPlaces =
         {
-            // Names a block by its place, because the blocks carry no signs.
-            string Name(int block) => block == 0 ? "the bolt" : (Frame.Blocks[block].Upright ? "the upright block in column " : "the lying block in row ") + (Frame.Blocks[block].Line + 1);
-            var state = (int[])Frame.Start.Clone();
-            var steps = new List<string>();
-            foreach (var (block, to) in Frame.Solve(Frame.Start))
-            {
-                var by = to - state[block];
-                var direction = Frame.Blocks[block].Upright ? (by > 0 ? "up" : "down") : (by > 0 ? "right" : "left");
-                var twins = Enumerable.Range(0, Frame.Blocks.Length)
-                    .Where(i => Frame.Blocks[i].Upright == Frame.Blocks[block].Upright && Frame.Blocks[i].Line == Frame.Blocks[block].Line).OrderBy(i => state[i]).ToList();
-                var which = twins.Count < 2 ? "" : Frame.Blocks[block].Upright ? (twins[0] == block ? " (lower)" : " (upper)") : (twins[0] == block ? " (left)" : " (right)");
-                steps.Add($"{Name(block)}{which} {direction} {System.Math.Abs(by)}");
-                state[block] = to;
-            }
-            return string.Join("; ", steps) + ". Rows count from the bottom, columns from the left";
-        }
+            "Go back to where you came in and look at the left wall of the first room, low down.", "Walk past the first column on the right in the first room, turn round and look at its back.",
+            "Walk round the big scales and look at the back of their stone foot, low down.", "Look at the right wall of the last room, low down, near the light.",
+        };
 
         /// <summary>Places that can be reached once the first and the second door are open.</summary>
         public static readonly string[] BeyondBolt = { "hall", "hall_west", "hall_east", "behind", "alcove" };

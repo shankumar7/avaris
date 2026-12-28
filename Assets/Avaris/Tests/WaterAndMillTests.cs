@@ -41,31 +41,15 @@ namespace Avaris.Core.Tests
         }
 
         [Test]
-        public void Doing_what_the_hint_for_the_half_figures_says_solves_it()
-        {
-            var state = (int[])Water.HalvesStart.Clone();
-            var stones = Hint(Water.Rules, Water.Halves).Split(':')[1].Split(';');
-            Assert.AreEqual(4, stones.Length);
-            for (var i = 0; i < 4; i++)
-                foreach (var (what, at, of) in new[] { ("tap the stone ", i * 2, 4), ("its wheel ", i * 2 + 1, Water.Depths) })
-                {
-                    var from = stones[i].IndexOf(what);
-                    if (from < 0) continue;
-                    var times = stones[i].Substring(from + what.Length);
-                    state[at] = (state[at] + (times.StartsWith("once") ? 1 : times.StartsWith("twice") ? 2 : 3)) % of;
-                }
-            Assert.IsTrue(Water.ShowsAll(state));
-        }
-
-        [Test]
-        public void The_knots_take_seven_turns_and_the_kept_answer_is_as_short_as_any()
+        public void The_knots_take_seven_turns()
         {
             var places = Water.KnotsStart;
             Assert.IsFalse(Water.IsStill(places));
-            foreach (var knot in Water.KnotsAnswer) places = Water.Turn(places, knot);
+            var turns = Water.SolveKnots(places);
+            foreach (var (knot, times) in turns)
+                for (var i = 0; i < times; i++) places = Water.Turn(places, knot);
             Assert.IsTrue(Water.IsStill(places));
-            Assert.AreEqual(7, Water.KnotsAnswer.Length);
-            Assert.AreEqual(7, Water.SolveKnots(Water.KnotsStart).Count);
+            Assert.AreEqual(7, turns.Sum(t => t.times));
         }
 
         [Test]
@@ -147,7 +131,6 @@ namespace Avaris.Core.Tests
         {
             var answer = Mill.AllShares()[0];
             Assert.IsTrue(Mill.Flow(answer).All(w => w > 0));
-            StringAssert.EndsWith("half, half, half, half.", Hint(Mill.Rules, Mill.Weirs));
         }
 
         [Test]
@@ -211,17 +194,5 @@ namespace Avaris.Core.Tests
             Assert.AreEqual(new[] { 1, 5, 5, 3 }, Mill.Lift(new[] { 1, 5, 5, 1 }, 1));
         }
 
-        static string Hint(LevelRules rules, string puzzle) => rules.CreatePuzzles()[puzzle].Definition.Hints[2];
-
-        [Test]
-        public void The_last_hints_read_as_sentences()
-        {
-            foreach (var rules in new[] { Water.Rules, Mill.Rules })
-                foreach (var puzzle in rules.CreatePuzzles().All)
-                {
-                    TestContext.WriteLine($"{puzzle.Id}: {puzzle.Definition.Hints[2]}");
-                    Assert.IsTrue(puzzle.Definition.Hints.All(h => h.EndsWith(".") && !h.Contains("  ") && h.Length < 330), puzzle.Id);
-                }
-        }
     }
 }

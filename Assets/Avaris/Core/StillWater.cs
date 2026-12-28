@@ -111,11 +111,82 @@ namespace Avaris.Core
         public static bool IsStill(int[] places) =>
             Enumerable.Range(0, Side * Side / 2).All(i => places[i] == places[(Side - 1 - i / Side) * Side + i % Side]);
 
-        public static List<int> SolveKnots(int[] from) =>
-            StateSearch.Shortest(from, IsStill, s => Enumerable.Range(0, KnotAt.Length).Select(k => (k, Turn(s, k))));
+        static Dictionary<int, int> nearlyStill;
 
-        /// <summary>Kept, because searching for it takes a moment. The tests check that there is no shorter one.</summary>
-        public static readonly int[] KnotsAnswer = { 0, 2, 4, 4, 2, 4, 2 };
+        /// <summary>
+        /// The fewest turns to a still table, and among those the way that turns the fewest knots. There are close to a million arrangements, too many to look through while somebody
+        /// waits. So everything within three turns of a still one is looked up from the other end, once.
+        /// </summary>
+        public static List<(int knot, int times)> SolveKnots(int[] from)
+        {
+            const int Near = 3;
+            var knots = Enumerable.Range(0, KnotAt.Length).ToArray();
+            int Key(int[] places) => places.Aggregate(0, (sum, place) => sum * 3 + place);
+            if (nearlyStill == null)
+            {
+                // For each arrangement how many turns it is away.
+                nearlyStill = new Dictionary<int, int>();
+                var edge = new List<int[]>();
+                void Fill(int[] places, int at, int rings, int cubes)
+                {
+                    if (at == Side * Side / 2)
+                    {
+                        if (rings == 0 && cubes == 0 && nearlyStill.TryAdd(Key(places), 0)) edge.Add((int[])places.Clone());
+                        return;
+                    }
+                    for (var kind = 0; kind < 3; kind++)
+                    {
+                        if (kind == 1 && rings == 0 || kind == 2 && cubes == 0) continue;
+                        places[at] = places[(Side - 1 - at / Side) * Side + at % Side] = kind;
+                        Fill(places, at + 1, rings - (kind == 1 ? 1 : 0), cubes - (kind == 2 ? 1 : 0));
+                    }
+                }
+                Fill(new int[Side * Side], 0, KnotsStart.Count(k => k == 1) / 2, KnotsStart.Count(k => k == 2) / 2);
+                for (var away = 1; away <= Near; away++)
+                {
+                    var further = new List<int[]>();
+                    foreach (var places in edge)
+                        foreach (var knot in knots)
+                        {
+                            // Three turns on is one turn back.
+                            var before = Turn(Turn(Turn(places, knot), knot), knot);
+                            if (nearlyStill.TryAdd(Key(before), away)) further.Add(before);
+                        }
+                    edge = further;
+                }
+            }
+            // The best first turns from an arrangement that is exactly so many turns away, and how many follow. Knot -1: it is not.
+            var known = new Dictionary<(int key, int left), (int knot, int times, int count)>();
+            (int knot, int times, int count) Best(int[] places, int left)
+            {
+                if (left <= Near && !(nearlyStill.TryGetValue(Key(places), out var away) && away == left)) return (-1, 0, 0);
+                if (left == 0) return (0, 0, 0);
+                if (known.TryGetValue((Key(places), left), out var best)) return best;
+                best = (-1, 0, 0);
+                foreach (var knot in knots)
+                {
+                    var then = places;
+                    for (var times = 1; times <= Math.Min(3, left); times++)
+                    {
+                        then = Turn(then, knot);
+                        var rest = Best(then, left - times);
+                        if (rest.knot >= 0 && (best.knot < 0 || rest.count + 1 < best.count)) best = (knot, times, rest.count + 1);
+                    }
+                }
+                return known[(Key(places), left)] = best;
+            }
+            var needed = 0;
+            while (Best(from, needed).knot < 0) needed++;
+            var way = new List<(int, int)>();
+            while (needed > 0)
+            {
+                var (knot, times, _) = Best(from, needed);
+                way.Add((knot, times));
+                for (var i = 0; i < times; i++) from = Turn(from, knot);
+                needed -= times;
+            }
+            return way;
+        }
 
         // --- 3. The other walker. Both fields count columns from the west and rows toward the line between them.
 
@@ -168,10 +239,10 @@ namespace Avaris.Core
                 IsSatisfied = p => ShowsAll(p.GetList("stones")),
                 Hints = new[]
                 {
-                    "Look at each stone together with its reflection. The wall behind them shows the four whole figures. Tap a stone to turn it and the wheel above it to sink it.",
-                    "The height of a whole figure tells how much of the stone has to stand out of the water. Three of the stones can show the eye, but one of them can show nothing else.",
-                    HintForHalves(),
+                    "Make the four pictures that you see on the wall. Each stone and its reflection in the water make one picture together. Tap a stone to turn it, and tap the wheel above it to let it down into the water.",
+                    "Every picture must appear once. Look how high a picture is: the higher it is, the further the stone must stand out of the water. The open gold ring starts the puzzle again.",
                 },
+                Next = NextHalf,
             },
             new PuzzleDefinition
             {
@@ -180,10 +251,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsStill(p.GetList("places")),
                 Hints = new[]
                 {
-                    "The lower half of the table has to answer the upper half like water: the two rows at the line alike, and the outermost two alike.",
-                    "Any arrangement will do, as long as both halves agree. First bring two rings and two cubes to each side of the line. Only the middle knot carries anything across it.",
-                    HintForKnots(),
+                    "Make the lower half of the table look like a reflection of the upper half. Tap a gold arrow to turn the four places around it.",
+                    "The two rows in the middle must be the same, and the top row and the bottom row must be the same. Each half needs two rings and two cubes. Only the arrow in the middle moves pieces from one half to the other.",
                 },
+                Next = NextKnot,
             },
             new PuzzleDefinition
             {
@@ -192,10 +263,10 @@ namespace Avaris.Core
                 IsSatisfied = p => p.Get("you") == Meeting && p.Get("twin") == Meeting,
                 Hints = new[]
                 {
-                    "It walks when you walk: the same way to the sides, toward you when you go toward it. Meet it at the line, on the two middle stones. The map stone beside the line shows where both of you stand.",
-                    "Where it has no stone to step on, it stays while you go on. Use the gaps in its field to bring the two of you level again.",
-                    HintForDouble(),
+                    "Meet the other walker: both of you must stand on the gold stones in the middle at the same time. It walks when you walk.",
+                    "Go left and it goes left too. Go forward and it comes toward you. Where it has no stone to step on, it stays where it is: that is how you get level with it. The map stone on the shore shows both of you.",
                 },
+                Next = NextStep,
             },
             new PuzzleDefinition
             {
@@ -204,44 +275,46 @@ namespace Avaris.Core
                 Solution = { ["lamps"] = Enumerable.Repeat(1, Lamps.Length).ToArray() },
                 Hints = new[]
                 {
-                    "Four lamps hang in this hall, but not where one would look for a lamp.",
-                    "Compare the two rows of columns with their reflections. The water remembers more than the stone does. What you see in it can be touched there.",
-                    HintForLanterns(),
+                    "Find four lamps that hang only in the reflection, and tap them there. Look down into the water, not up.",
+                    "Compare the two rows of columns with their picture in the water. Where the water shows a lamp and the hall above shows none, tap the lamp in the water.",
                 },
+                Next = p => Advice.Places(p, "lamps", new[] { 1, 1, 1, 1 }, 2, (lamp, _) => $"Look into the water on the {(Lamps[lamp].side < 0 ? "left" : "right")}, just behind the {Words.Nth(Lamps[lamp].after - 1)} column. Tap the lamp that you see there."),
             },
         });
 
-        static string Times(int count) => count == 1 ? "once" : count == 2 ? "twice" : "three times";
+        // --- The next move
 
-        static string HintForHalves()
+        static List<int[]> halves;
+
+        static Advice NextHalf(Puzzle p)
         {
-            var answer = AllHalves()[0];
-            return "From the first arrangement, which the gold mark brings back: " + string.Join("; ", Enumerable.Range(0, Stones.Length).Select(i =>
-            {
-                int turns = answer[i * 2] - HalvesStart[i * 2] & 3, sinks = (answer[i * 2 + 1] - HalvesStart[i * 2 + 1] + Depths) % Depths;
-                var parts = new[] { turns > 0 ? "tap the stone " + Times(turns) : null, sinks > 0 ? "its wheel " + Times(sinks) : null }.Where(t => t != null);
-                return $"{new[] { "first", "second", "third", "fourth" }[i]} stone, {string.Join(" and ", parts)}";
-            })) + ".";
+            var now = p.GetList("stones");
+            var answer = Advice.Nearest(halves ??= AllHalves(), now);
+            return Advice.Places(p, "stones", answer, 4, (part, taps) => part % 2 == 0
+                ? $"Tap the {Words.Nth(part / 2)} stone from the left {Words.Times(taps)}, to turn it."
+                : $"Tap the wheel above the {Words.Nth(part / 2)} stone from the left {Words.Times(taps)}. That stone makes the {Figures[FigureOf(part / 2, answer[part - 1], answer[part])].name}.");
         }
 
-        static string HintForKnots() => "From the first arrangement, turn these knots: " + string.Join(", ", KnotsAnswer.Select(k => KnotNames[k])) + ".";
-
-        static string HintForDouble()
+        static Advice NextKnot(Puzzle p)
         {
-            var way = SolveDouble(Entry, Entry).Prepend(Entry).ToList();
-            var text = new List<string>();
-            for (var i = 1; i < way.Count;)
-            {
-                var step = way[i] - way[i - 1];
-                var count = 0;
-                for (; i < way.Count && way[i] - way[i - 1] == step; i++) count++;
-                text.Add($"{(step == 1 ? "right" : step == -1 ? "left" : step > 0 ? "forward" : "back")} {count}");
-            }
-            return "Tap the gold mark on the map stone to begin again on the first stone. Then, facing the other side: " + string.Join(", ", text) + ".";
+            var places = p.GetList("places");
+            var turns = SolveKnots(places);
+            var (knot, times) = turns[0];
+            for (var i = 0; i < times; i++) places = Turn(places, knot);
+            return new Advice($"Tap the {KnotNames[knot]} arrow {Words.Times(times)}.", turns.Count - 1, "places", places);
         }
 
-        static string HintForLanterns() => "In the water, counted from the shore: " + string.Join(", ", Lamps.Select(l =>
-            $"{(l.side < 0 ? "left" : "right")} row after the {new[] { "first", "second", "third", "fourth", "fifth", "sixth" }[l.after - 1]} column")) + ".";
+        static Advice NextStep(Puzzle p)
+        {
+            var steps = new[] { FieldWide, 1, -1, -FieldWide };
+            var way = StateSearch.Grouped(new[] { p.Get("you"), p.Get("twin") }, s => s[0] == Meeting && s[1] == Meeting, steps.Length, FieldLong, (s, kind) =>
+            {
+                var to = s[0] + steps[kind];
+                return HasNear(to) && AreBeside(s[0], to) ? new[] { to, Answer(s[1], s[0], to) } : null;
+            });
+            var (direction, count, after) = way[0];
+            return new Advice($"Look at the other side. Walk {Words.Of(count, "stone")} {new[] { "forward", "to the right", "to the left", "back" }[direction]}.", way.Count - 1, ("you", new[] { after[0] }), ("twin", new[] { after[1] }));
+        }
 
         // --- Places
 

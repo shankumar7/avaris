@@ -43,7 +43,7 @@ colossus, and find out what became of the ones who built all this.
 - **The place is the puzzle.** Mechanisms are part of the architecture, and every solution visibly changes the world.
 - **Everything can be worked out.** Each answer stands somewhere in the ruins. No guessing, no timers, no dead ends.
 - **Twelve levels in two worlds**, a desert city and a silent forest, each with its own ideas and its own music.
-- **Free clues in three steps**, from a nudge to the full answer, in a strip at the bottom while you go on playing. After every puzzle a note says what comes next.
+- **Free clues in three steps**, in plain words, from what to do to your exact next move, in a strip at the bottom while you go on playing. After every puzzle a note says what comes next.
 - **Photograph a clue** and look at it again later, next to your notes.
 - **Things to find:** 88 writings, 13 artifacts and 18 achievements.
 - **Comfortable to play:** walk with two taps, with one, or only with the on-screen stick, for either thumb; three walking speeds, larger text, sound captions, reduced motion, marks on things that can be touched.

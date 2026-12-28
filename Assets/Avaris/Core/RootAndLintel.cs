@@ -130,10 +130,10 @@ namespace Avaris.Core
                 Solution = { ["forks"] = ForksGoal },
                 Hints = new[]
                 {
-                    "A gold stud beside every fork shows which way it should lean in the end.",
-                    "A fork changes sides each time a seed passes it, so the order in which you drop them does not matter. Only the number of seeds in each mouth does. The upper forks tell you whether that number is odd or even.",
-                    HintForSeeds(),
+                    "Drop seeds into the three gold cups at the top until all seven pointers point to their gold dots. Tap a cup to drop a seed.",
+                    "A pointer swings to the other side each time a seed passes it. The order does not matter, only how many seeds you drop into each cup. The open gold ring starts the puzzle again.",
                 },
+                Next = NextSeed,
             },
             new PuzzleDefinition
             {
@@ -142,10 +142,10 @@ namespace Avaris.Core
                 Solution = { ["closed"] = SluiceOrder },
                 Hints = new[]
                 {
-                    "The people here closed their water from the spring down. The spring is marked with gold.",
-                    "Follow the one channel with your eyes. Where it passes over itself it always runs straight on. The first gate you meet is the first to close.",
-                    HintForSluices(),
+                    "Close all seven gates in the order in which the water reaches them. Begin where the water comes in, at the gold ring on the left.",
+                    "Follow the channel with your eyes from the gold ring. Where it crosses itself, the water goes straight on. If you close a wrong gate, the water pushes it open again.",
                 },
+                Next = p => Advice.InOrder(p, "closed", SluiceOrder, gate => $"Close the {Words.Nth(gate)} gate from the left."),
             },
             new PuzzleDefinition
             {
@@ -154,10 +154,10 @@ namespace Avaris.Core
                 IsSatisfied = p => CourtAgrees(p.GetList("ages")),
                 Hints = new[]
                 {
-                    "Every row and every line of the court needs one stump of each age. The stones around it have notches: that is how many stumps each of them can see.",
-                    "A stone that sees only one must have the oldest stump, four, right in front of it: everything else hides behind that. Set those two first, then fill the rows that have the most stones.",
-                    HintForCourt(),
+                    "Give all sixteen tree stumps the right height, from 1 to 4. Tap a stump to make it taller: the rings on top show its height. Every row and every column needs each height once.",
+                    "The marks on the stones around the square are numbers: so many stumps can be seen from there, because a tall stump hides the lower ones behind it. In front of a stone with 1 mark stands the tallest stump.",
                 },
+                Next = p => Advice.Places(p, "ages", CourtAnswer, 4, (stump, taps) => $"{CourtRows[stump / Side]}, stump {stump % Side + 1} from the left: tap it {Words.Times(taps)}. It must have {Words.Of(CourtAnswer[stump], "ring")}."),
             },
             new PuzzleDefinition
             {
@@ -166,34 +166,30 @@ namespace Avaris.Core
                 Solution = { ["log"] = LogGoal },
                 Hints = new[]
                 {
-                    "The two families want to change ends. Each of them can step into the free hollow, or over one neighbour into it.",
-                    "Never bring two of the same family together in the middle before the others are through. Step once, then let the other family step over as often as it can, and so on by turns.",
-                    HintForLog(),
+                    "Let the two families of snails change sides. Tap a snail beside the empty hole to move it there. It can also climb over one other snail.",
+                    "Let them take turns: move one snail one step, then let the other family climb over as often as it can. Do not put two of the same colour side by side in the middle too early.",
                 },
+                Next = NextSnail,
             },
         });
 
-        static string HintForSeeds()
+        // --- The next move
+
+        static readonly string[] CourtRows = { "The row at the back", "Row 2 from the back", "Row 3 from the back", "The row at the front" };
+
+        static Advice NextSeed(Puzzle p) => Advice.First(StateSearch.Grouped(p.GetList("forks"), ForksGoal.SequenceEqual, Mouths, 7, (forks, mouth) => Drop(forks, mouth).forks), "forks",
+            (mouth, seeds) => $"Drop {Words.Of(seeds, "seed")} into the {new[] { "left", "middle", "right" }[mouth]} cup.");
+
+        static Advice NextSnail(Puzzle p)
         {
-            var moves = StateSearch.Shortest(ForksStart, s => s.SequenceEqual(ForksGoal), s => Enumerable.Range(0, Mouths).Select(m => (m, Drop(s, m).forks)));
-            var names = new[] { "left", "middle", "right" };
-            return "From the first arrangement, in any order: " + string.Join(", ", Enumerable.Range(0, Mouths).Select(m => $"{moves.Count(x => x == m)} in the {names[m]} mouth")) + ".";
+            var log = p.GetList("log");
+            var steps = SolveLog(log);
+            return new Advice($"Tap the snail in the {Words.Nth(steps[0])} hole from the left.", steps.Count - 1, "log", Step(log, steps[0]));
         }
 
-        static string HintForSluices()
-        {
-            var names = new[] { "first", "second", "third", "fourth", "fifth", "sixth", "seventh" };
-            return "Count the gates from left to right. Close them in this order: " + string.Join(", ", SluiceOrder.Select(g => names[g])) + ".";
-        }
-
-        static string HintForCourt() => "Row by row from the far side, left to right: "
-            + string.Join(" / ", Enumerable.Range(0, Side).Select(y => string.Join(" ", CourtAnswer.Skip(y * Side).Take(Side)))) + ".";
-
-        static string HintForLog()
-        {
-            var moves = StateSearch.Shortest(LogStart, s => s.SequenceEqual(LogGoal), s => Enumerable.Range(0, s.Length).Where(i => Step(s, i) != null).Select(i => (i, Step(s, i))));
-            return "From the first arrangement, touch whoever sits in these hollows, counted from the left: " + string.Join(", ", moves.Select(m => m + 1)) + ".";
-        }
+        /// <summary>The hollows to touch, one after another.</summary>
+        public static List<int> SolveLog(int[] from) =>
+            StateSearch.Shortest(from, s => s.SequenceEqual(LogGoal), s => Enumerable.Range(0, s.Length).Where(i => Step(s, i) != null).Select(i => (i, Step(s, i))));
 
         /// <summary>The places that the first and the second puzzle make reachable.</summary>
         public static readonly string[] BehindCurtain = { "glade", "sluices", "log", "bank" }, AcrossStream = { "far_bank", "court", "west_corner", "east_corner", "court_west", "court_east", "north_west_corner", "north_east_corner", "lintel" };

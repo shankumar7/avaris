@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -97,10 +98,10 @@ namespace Avaris.Core
                 Solution = { ["sand"] = SandGoal },
                 Hints = new[]
                 {
-                    "Gold marks show where the sand should stand. The smallest vessel has none: it should be empty.",
-                    "Pouring stops only when one vessel is empty or the other is full. Keep a steady round: fill the middle from the large, the small from the middle, and return the small to the large.",
-                    HintForSand(),
+                    "Share the sand so that the large and the middle box are both filled to their gold marks. Tap the box to pour from, then the box to pour into.",
+                    "The boxes hold 12, 7 and 5. You need 6 in the large one, 6 in the middle one and nothing in the small one. Pouring stops only when one box is empty or the other one is full.",
                 },
+                Next = NextPour,
             },
             new PuzzleDefinition
             {
@@ -109,10 +110,10 @@ namespace Avaris.Core
                 IsSatisfied = p => Outlets.All(o => Delivers(p.GetList("tiles"), o)),
                 Hints = new[]
                 {
-                    "Sand enters the wall from above, in the middle. Three mouths below are waiting for it.",
-                    "Nothing was wasted here: when the wall is right, every open end meets another open end, the inlet or a mouth. No channel points at bare stone, so begin with the corners and edges.",
-                    "Quarter turns from the first arrangement, row by row from the top: " + HintForChannels() + ".",
+                    "Lead the sand from the opening at the top to all three openings at the bottom. Tap a tile to turn it.",
+                    "Every channel has to lead on into the next one, never into the wall. Begin with the corners and the edges: those tiles fit in only one way.",
                 },
+                Next = NextTile,
             },
             new PuzzleDefinition
             {
@@ -121,10 +122,10 @@ namespace Avaris.Core
                 Solution = { ["rings"] = RingsGoal },
                 Hints = new[]
                 {
-                    "Four tablets in the granary describe four signs. Each tablet has one to four notches, and there are four rings.",
-                    "One notch is the outermost ring: what grows. Two: what it drinks. Three: what is small, bright and far. Four: what you came through. Turning a ring drags one other along, always the same one, so watch which.",
-                    HintForRings(),
+                    "Turn the four rings until each one has the right sign at the top. They are joined on purpose: when you turn one, another one turns with it. Four tablets in this yard tell you the signs.",
+                    "At the top you need, from the outer ring to the inner ring: seed (a drop with a dot), water (two waves), star, gate (an arch). The outer ring also moves the third, the third moves the second, the second moves the inner ring, and the inner ring moves the outer one.",
                 },
+                Next = NextRing,
             },
             new PuzzleDefinition
             {
@@ -133,45 +134,47 @@ namespace Avaris.Core
                 IsSatisfied = p => Stack.IsFree(p.GetList("blocks")),
                 Hints = new[]
                 {
-                    "One of the stacked jars is marked with gold, and one side of the shelf is open.",
-                    "Two upright jars stand on the right. Clear a way for the one in the golden jar's row before anything else, and expect to move the same jar more than once.",
-                    HintForJars(),
+                    "Slide the jars out of the way, so that the golden jar can slide out to the right. Drag a jar to move it.",
+                    "A lying jar moves only left and right, a standing one only up and down. You may have to move the same jar more than once. The open gold ring beside it starts the puzzle again.",
                 },
+                Next = p => Stack.Next(p, "blocks", "jar", "the golden jar"),
             },
         });
 
-        static string HintForSand()
+        // --- The next move
+
+        static Advice NextPour(Puzzle p)
         {
             var names = new[] { "large", "middle", "small" };
-            return "From the full large vessel: " + string.Join(", ", Measures.Solve(SandStart, SandGoal).Select(p => $"{names[p.from]} to {names[p.to]}")) + ".";
+            var sand = p.GetList("sand");
+            var pours = Measures.Solve(sand, SandGoal);
+            var (from, to) = pours[0];
+            return new Advice($"Pour from the {names[from]} box into the {names[to]} box.", pours.Count - 1, "sand", Measures.Pour(sand, from, to));
         }
 
-        static string HintForChannels() => string.Join(" / ", Enumerable.Range(0, Rows).Select(y =>
-            string.Join(" ", Enumerable.Range(0, Columns).Select(x => (4 - TileTurns[y * Columns + x]) % 4))));
-
-        static string HintForRings()
+        static Advice NextTile(Puzzle p)
         {
-            var names = new[] { "outermost", "second", "third", "innermost" };
-            var moves = Gears.Solve(RingsStart, RingsGoal);
-            var parts = Enumerable.Range(0, 4).Select(ring => (ring, sum: moves.Where(m => m.ring == ring).Sum(m => m.by))).Where(p => p.sum != 0)
-                .Select(p => $"{names[p.ring]} {Math.Abs(p.sum)} {(p.sum > 0 ? "against the clock" : "with the clock")}");
-            return "From outside in: seed, water, star, gate. From the first arrangement, in any order: " + string.Join(", ", parts) + ".";
-        }
-
-        static string HintForJars()
-        {
-            // The shelf has many jars, so this names the row or column and where the jar should end up.
-            var state = (int[])Stack.Start.Clone();
-            var steps = Stack.Solve(Stack.Start).Select(move =>
+            var now = p.GetList("tiles");
+            int[] Set(IEnumerable<int> tiles)
             {
-                var b = Stack.Blocks[move.block];
-                var by = move.to - state[move.block];
-                var cell = Stack.Cells(state, move.block).First();
-                state[move.block] = move.to;
-                return $"{cell.x + 1}.{cell.y + 1} {(b.Upright ? (by > 0 ? "up" : "down") : (by > 0 ? "right" : "left"))} {Math.Abs(by)}";
-            });
-            return "Each jar is named by the column and row of its lower left corner at that moment, counted from the lower left: " + string.Join(", ", steps) + ".";
+                var next = (int[])now.Clone();
+                foreach (var tile in tiles) next[tile] = 0;
+                return next;
+            }
+            // Where the sand does not come by, a tile may lie as it likes.
+            var wrong = Enumerable.Range(0, now.Length).Where(i => now[i] != 0).ToList();
+            foreach (var tile in wrong.ToArray())
+                if (Outlets.All(o => Delivers(Set(wrong.Where(w => w != tile)), o))) wrong.Remove(tile);
+            var first = wrong[0];
+            // A straight tile is right again after half a turn.
+            var taps = TileEnds[first] == 5 ? 1 : 4 - now[first];
+            return new Advice($"Row {first / Columns + 1} from the top, tile {first % Columns + 1} from the left: tap it {Words.Times(taps)}.", wrong.Count - 1, "tiles", Set(new[] { first }));
         }
+
+        public static readonly string[] RingNames = { "outer", "second", "third", "inner" };
+
+        static Advice NextRing(Puzzle p) => Advice.First(StateSearch.Grouped(p.GetList("rings"), RingsGoal.SequenceEqual, 8, Gears.Steps / 2, (rings, kind) => Gears.Turn(rings, kind / 2, kind % 2 == 0 ? 1 : -1)), "rings",
+            (kind, times) => Words.Ring($"the {RingNames[kind / 2]} ring", kind % 2 == 0 ? times : -times, Gears.Steps));
 
         public static WaypointGraph CreateWaypoints()
         {

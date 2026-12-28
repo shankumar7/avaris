@@ -147,7 +147,7 @@ namespace Avaris.Core.Tests
         public void One_ember_can_be_left()
         {
             Assert.AreEqual(18, Sluice.Hollows.Length);
-            var way = Sluice.SolveEmbers();
+            var way = Sluice.SolveEmbers(Sluice.Glowing(new int[0]));
             Assert.AreEqual(16, way.Count);
             var jumps = new int[0];
             foreach (var jump in way) jumps = Sluice.Jump(jumps, jump / 18, jump % 18);
@@ -182,7 +182,7 @@ namespace Avaris.Core.Tests
 
             var sluice = Sluice.Rules.CreatePuzzles();
             sluice[Sluice.Hearths].Set("yard", Sluice.AllHearths()[0]);
-            sluice[Sluice.Embers].Set("jumps", Sluice.SolveEmbers().Take(5).ToArray());
+            sluice[Sluice.Embers].Set("jumps", Sluice.SolveEmbers(Sluice.Glowing(new int[0])).Take(5).ToArray());
             var later = Sluice.Rules.CreatePuzzles();
             later.Restore(sluice.Capture());
             Assert.AreEqual(5, later[Sluice.Embers].GetList("jumps").Length);
@@ -191,17 +191,6 @@ namespace Avaris.Core.Tests
             later[Sluice.Gates].Set("gates", 0, 0, 0, 0, 0, 0, 0, 1);
             later[Sluice.Bridges].Set("planks", Sluice.AllBridges()[0]);
             Assert.IsNull(later.Current);
-        }
-
-        [Test]
-        public void The_last_hints_read_as_sentences()
-        {
-            foreach (var rules in Both)
-                foreach (var puzzle in rules.CreatePuzzles().All)
-                {
-                    TestContext.WriteLine($"{puzzle.Id}: {puzzle.Definition.Hints[2]}");
-                    Assert.IsTrue(puzzle.Definition.Hints.All(h => h.EndsWith(".") && !h.Contains("  ") && h.Length < 330), puzzle.Id);
-                }
         }
 
         [Test]

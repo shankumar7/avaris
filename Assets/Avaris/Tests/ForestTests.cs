@@ -24,7 +24,6 @@ namespace Avaris.Core.Tests
             int[] After(params int[] mouths) => mouths.Aggregate(Root.ForksStart, (forks, mouth) => Root.Drop(forks, mouth).forks);
             Assert.AreEqual(Root.ForksGoal, After(0, 0, 0, 1, 1, 2, 2, 2));
             Assert.AreEqual(Root.ForksGoal, After(2, 0, 1, 2, 0, 1, 0, 2));
-            StringAssert.Contains("3 in the left mouth, 2 in the middle mouth, 3 in the right", Hint(Root.Rules, Root.Forks));
         }
 
         [Test]
@@ -87,8 +86,7 @@ namespace Avaris.Core.Tests
             Assert.IsNull(Root.Step(Root.LogStart, 0));
             Assert.IsNull(Root.Step(Root.LogStart, 3));
             Assert.AreEqual(new[] { 1, 0, 1, 1, 2, 2, 2 }, Root.Step(Root.LogStart, 1));
-            StringAssert.Contains("from the left: ", Hint(Root.Rules, Root.Log));
-            Assert.AreEqual(15, Hint(Root.Rules, Root.Log).Split(':').Last().Split(',').Length);
+            Assert.AreEqual(15, Root.SolveLog(Root.LogStart).Count);
         }
 
         [Test]
@@ -171,7 +169,7 @@ namespace Avaris.Core.Tests
         [Test]
         public void The_lamp_lasts_only_when_the_slow_ones_cross_together()
         {
-            var plan = Bridge.SolveNight();
+            var plan = Bridge.SolveNight(Bridge.LampStart);
             var night = Bridge.LampStart;
             foreach (var party in plan) night = Bridge.Cross(night, party);
             Assert.IsTrue(Bridge.AllAcross(night));
@@ -181,8 +179,6 @@ namespace Avaris.Core.Tests
             Assert.IsNull(Bridge.Cross(Bridge.LampStart, 1, 1));
             Assert.IsNull(Bridge.Cross(Bridge.Cross(Bridge.LampStart, 0, 1), 2), "nobody walks without the lamp");
         }
-
-        static string Hint(LevelRules rules, string puzzle) => rules.CreatePuzzles()[puzzle].Definition.Hints[2];
 
         static IEnumerable<int[]> Permutations(int[] items) => items.Length == 1 ? new[] { items }
             : items.SelectMany(i => Permutations(items.Where(j => j != i).ToArray()).Select(p => p.Prepend(i).ToArray()));

@@ -3,7 +3,11 @@
 ## Not released yet
 ### Changed
 - A new trailer: the levels of the game as a paper model, with their builders' plans on every wall.
+- **Every hint in every level is written anew, in plain words.** The first says what to do and how to move things, the second how it works and where to look.
+- **The third hint gives the next move from where the puzzle stands now**, and how many are left. It changes by itself when something is moved. Before, it listed all moves from the beginning, which was of no use to anyone who had already tried something.
+- *Rings That Lean* (1-4) says that its rings are joined: a turned ring always moves another one with it.
 ### Fixed
+- The hints of *Light Through Five Leaves* (2-5) spoke of marks that look different in the level.
 - On a slow device a very quick tap on a button could also count as a tap on what lies behind it. After *Go there* that could stop the walk at once.
 
 ## 0.3.1, 2026-12-28

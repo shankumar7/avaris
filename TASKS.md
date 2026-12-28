@@ -5,7 +5,7 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 171 of 171 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels, the drum, the leaves, the hanging choir, the round, the hearths and the bridges each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 317 of 317 pass. Every puzzle is also solved by doing only what its third hint says, from the start and after 25 rounds of random other moves. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels, the drum, the leaves, the hanging choir, the round, the hearths and the bridges each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
 | Levels 1-1 to 1-6 and 2-1 to 2-6 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |

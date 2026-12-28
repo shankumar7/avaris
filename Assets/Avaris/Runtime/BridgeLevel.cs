@@ -586,6 +586,9 @@ namespace Avaris
             lamp.localPosition = Vector3.MoveTowards(lamp.localPosition, Night.At(lampAt.x, lampAt.y, -0.1f), Time.deltaTime * 0.8f);
 
             var last = Puzzles[Bridge.Bridges];
+            // On the way over a bridge it is still the island behind, and before the lake the first one.
+            for (var i = 0; i < Bridge.Islands.Length; i++)
+                if ((Player.transform.position - IslandPlace(i)).Flat().magnitude < IslandRadius) last.Here = i;
             if (!last.Solved && last.AcceptsInput && (Player.transform.position - IslandPlace(Bridge.LastIsland)).Flat().magnitude < IslandRadius - 0.3f) last.Set("arrived", 1);
         }
 

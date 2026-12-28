@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -85,10 +86,10 @@ namespace Avaris.Core
                 Solution = { ["closed"] = new int[5] },
                 Hints = new[]
                 {
-                    "The western hand wants to open, but its fingers hold one another. A tablet beside it says how.",
-                    "The thumb always moves. Another finger moves only while its neighbour toward the thumb is closed and all before that are open. So there are never more than two moves, and one of them undoes what you just did. The little finger must open first, which means closing others again on the way.",
-                    HintForFist(),
+                    "Open the stone hand: all five fingers must stand up. Tap a finger to open or close it.",
+                    "The thumb can always move. Another finger moves only when the finger beside it, on the side of the thumb, is closed and all fingers before that one are open. So you have to close some fingers again on the way.",
                 },
+                Next = NextFinger,
             },
             new PuzzleDefinition
             {
@@ -97,10 +98,10 @@ namespace Avaris.Core
                 Solution = { ["seen"] = GazeAnswer },
                 Hints = new[]
                 {
-                    "From the stone desk you can turn each of her eyes. Three tablets with one, two and three notches say what she looked at. One of them lay in her closed hand.",
-                    "Slide the two handles until the two beams meet on a stone, then press the eyelid between them. First what is alive under the ground, then what never moves, last where someone comes in.",
-                    HintForGaze(),
+                    "Make the statue look at three stones, one after another. Slide the two handles on the desk to turn her eyes, then tap the eyelid between the handles.",
+                    "Both lines of light must meet on the stone. She looks first at the seed (a drop with a dot), then at the mountain (two triangles), then at the gate (an arch). Tap the eyelid once at each of them.",
                 },
+                Next = NextGaze,
             },
             new PuzzleDefinition
             {
@@ -109,10 +110,10 @@ namespace Avaris.Core
                 Solution = { ["stones"] = HeartGoal },
                 Hints = new[]
                 {
-                    "Two rings share two stones. The tablet in the chamber says which stones belong where.",
-                    "The three dusk stones belong in the west ring, the three dawn stones in the east ring, and the two noon stones where the rings cross. Turn a stone into the crossing with one ring, then carry it off with the other.",
-                    HintForHeart(),
+                    "Sort the stones on the two rings. Tap a ring to turn it, or drag it.",
+                    "The three setting suns belong in the left ring, the three rising suns in the right ring, and the two full suns where the rings cross. Turn a stone to the crossing with one ring, then take it away with the other. The open gold ring starts again.",
                 },
+                Next = NextTurn,
             },
             new PuzzleDefinition
             {
@@ -121,24 +122,42 @@ namespace Avaris.Core
                 IsSatisfied = p => Shown(p.GetList("fingers")) == Figures.Sum(),
                 Hints = new[]
                 {
-                    "The eastern hand asks for a number. Small figures are carved low on walls around the colossus.",
-                    "The thumb counts one, the next finger two, then four, eight and sixteen. Raised fingers are added together. The figures stand in three groups: on the wall by the start, on the broken wall in the east, and on the back of the western hand.",
-                    $"There are {string.Join(", ", Figures.Take(Figures.Length - 1))} and {Figures[Figures.Length - 1]} figures, {Figures.Sum()} in all. Raise the thumb, the finger beside it and the little finger. Keep the other two closed.",
+                    "Show the number of small figures with this hand. Count the figures on the walls around the statue, then raise the right fingers by tapping them.",
+                    "The thumb counts 1, the next finger 2, then 4, 8 and 16. Add up the raised fingers. There are three groups of figures: on the wall where you came in, on the broken wall on the right, and on the back of the other hand.",
                 },
+                Next = p => Advice.Places(p, "fingers", CountAnswer, 2, (finger, _) => $"There are {Figures.Sum()} figures: 16 and 2 and 1. Tap the {FingerNames[finger]} to {(CountAnswer[finger] == 0 ? "raise" : "fold")} it."),
             },
         });
 
-        static string HintForFist()
+        // --- The next move
+
+        static readonly string[] FingerNames = { "thumb", "finger next to the thumb", "middle finger", "ring finger", "little finger" };
+        static readonly int[] CountAnswer = Enumerable.Range(0, 5).Select(finger => 1 - (Figures.Sum() >> finger & 1)).ToArray();
+
+        static Advice NextFinger(Puzzle p)
         {
-            var names = new[] { "thumb", "2", "3", "4", "5" };
-            return "Count the fingers from the thumb. From the closed fist: " + string.Join(", ", LockedFingers.Solve(FistStart).Select(f => names[f])) + ".";
+            var closed = p.GetList("closed");
+            var moves = LockedFingers.Solve(closed);
+            return new Advice($"Tap the {FingerNames[moves[0]]} to {(closed[moves[0]] == 1 ? "open" : "close")} it.", moves.Count - 1, "closed", LockedFingers.Move(closed, moves[0]));
         }
 
-        static string HintForGaze() => "Count the notches from the left, beginning with one. " + string.Join(" ", GazeAnswer.Select((stone, i) =>
-            $"{new[] { "First", "Second", "Third" }[i]}: left handle on {StoneNotches[stone].west + 1}, right handle on {StoneNotches[stone].east + 1}, then the eyelid."));
+        static Advice NextGaze(Puzzle p)
+        {
+            var moves = new List<(string, string, int[])>();
+            var eyes = p.GetList("eyes");
+            for (var look = p.GetList("seen").Length; look < GazeAnswer.Length; look++)
+            {
+                var (west, east) = StoneNotches[GazeAnswer[look]];
+                moves.AddRange(Advice.PlaceMoves(eyes, "eyes", new[] { west, east }, 2 * EyeNotches,
+                    (eye, by) => Words.Slide($"the {(eye == 0 ? "left" : "right")} handle", by < EyeNotches ? by : by - 2 * EyeNotches)));
+                eyes = new[] { west, east };
+                moves.Add(($"She looks at {Words.Sign(GazeOrder[look])} now. Tap the eyelid between the two handles.", "seen", GazeAnswer.Take(look + 1).ToArray()));
+            }
+            return Advice.First(moves);
+        }
 
-        static string HintForHeart() => "From the first arrangement: " + string.Join(", ", Chambers.Solve(HeartStart, s => s.SequenceEqual(HeartGoal))
-            .Select(m => $"{(m.ring == 0 ? "west" : "east")} {(m.by > 0 ? "with" : "against")} the clock")) + ". Each is one step.";
+        static Advice NextTurn(Puzzle p) => Advice.First(StateSearch.Grouped(p.GetList("stones"), HeartGoal.SequenceEqual, 4, 2, (stones, kind) => Chambers.Turn(stones, kind / 2, kind % 2 == 0 ? 1 : -1)), "stones",
+            (kind, times) => Words.Ring($"the {(kind < 2 ? "left" : "right")} ring", kind % 2 == 0 ? times : -times, 5, true));
 
         public static WaypointGraph CreateWaypoints()
         {

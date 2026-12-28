@@ -138,7 +138,7 @@ namespace Avaris.Core
             "....##",
             "###.#.",
         };
-        public static readonly string[] Ways = { "away", "right", "back", "left" };
+        public static readonly string[] Ways = { "up", "to the right", "down", "to the left" };
         public static readonly int[] DrumStart = { 0, 0, 0, 0, 0 };
 
         static char Plan(int x, int y) => FloorPlan[Floor - 1 - y][x];
@@ -214,10 +214,10 @@ namespace Avaris.Core
                 IsSatisfied = p => IsShared(p.GetList("weirs")),
                 Hints = new[]
                 {
-                    "Sixteen measures come in at the top. Each weir sends its water left, right, or half each way. Every trough has to be filled exactly to its gold mark. Tap a weir to change it.",
-                    "Work from the bottom up. The two outer troughs have only one weir each that can fill them. A trough that is owed an odd number needs a weir above it that halves something small.",
-                    HintForWeirs(),
+                    "Fill the five boxes at the bottom with water, exactly up to their gold marks. Tap a round gate to change where its water goes: all to the left, half to each side, or all to the right.",
+                    "At the top, 16 parts of water come in. The boxes need 2, 5, 4, 3 and 2 parts. The lights on a gate show how much water it has. Begin at the bottom and think upwards.",
                 },
+                Next = NextWeir,
             },
             new PuzzleDefinition
             {
@@ -226,10 +226,10 @@ namespace Avaris.Core
                 IsSatisfied = p => Drives(p.GetList("wheels")),
                 Hints = new[]
                 {
-                    "Tap a peg to hang a wheel on it. The shaft on the right already turns. All three gold wheels have to turn the way their arrows point.",
-                    "Two wheels that touch turn against each other, and three that all touch block everything. Count the steps from the shaft: an even number turns with it, an odd number against it.",
-                    HintForWheels(),
+                    "Hang wheels on the pegs so that all three gold wheels turn. The turquoise wheel on the right turns already and has to drive them. Tap a peg to hang a wheel on it, or to take it off.",
+                    "The arrow on a gold wheel shows which way it must turn. Two wheels that touch turn in opposite directions. Three wheels that all touch each other block everything. You have seven spare wheels.",
                 },
+                Next = NextWheel,
             },
             new PuzzleDefinition
             {
@@ -238,10 +238,10 @@ namespace Avaris.Core
                 Solution = { ["home"] = new[] { 1 } },
                 Hints = new[]
                 {
-                    "Five pegs, five steps, and then the same five again until the cart is home or walks in a circle. Tap a peg to point it another way and pull the lever to let the drum run.",
-                    "A wall only holds the cart back for one step, and that is useful. Two steps away and two back come to nothing in the open, but not when a wall takes one of them.",
-                    HintForDrum(),
+                    "Bring the cart home to the gold square. Tap the five arrows to set them, then pull the lever. The cart follows the arrows again and again.",
+                    "When a wall is in the way, the cart just stands still for that step. That is useful: it can make the cart go another way the next time round. Up means away from you.",
                 },
+                Next = NextArrow,
             },
             new PuzzleDefinition
             {
@@ -250,52 +250,55 @@ namespace Avaris.Core
                 IsSatisfied = p => InLine(p.GetList("count")),
                 Hints = new[]
                 {
-                    "Tap a wheel to lift it out, and again to set it down. The crank turns the wheels that are not lifted by one tooth. All three marks have to stand at the top.",
-                    "Count how many teeth each wheel still needs. A wheel that needs fewer than the others can wait, lifted, while they catch up.",
-                    HintForCount(),
+                    "Turn the three wheels until all three gold marks point up. Tap the crank to turn the wheels by one tooth. Tap a wheel to lift it out: then it stands still.",
+                    "The wheels have 5, 6 and 7 teeth. Count how many teeth each one still needs. A wheel that needs fewer can wait, lifted out, while the others go on.",
                 },
+                Next = NextCount,
             },
         });
 
-        static string HintForWeirs()
-        {
-            var answer = AllShares()[0];
-            var words = new[] { "left", "half", "right" };
-            return "Row by row from the top: " + string.Join(" / ", Enumerable.Range(0, WeirRows).Select(row =>
-                string.Join(", ", Enumerable.Range(0, row + 1).Select(place => words[answer[Weir(row, place)]])))) + ".";
-        }
+        // --- The next move. All answers are looked for once, when somebody asks.
 
-        static string HintForWheels()
-        {
-            var train = AllTrains()[0];
-            var rows = new[] { "bottom row", "second row", "third row", "fourth row", "top row" };
-            return "Pegs counted from the left, all of them, also those that are taken or broken: " + string.Join("; ", Enumerable.Range(0, PegRows.Length)
-                .Select(row => (row, on: Enumerable.Range(0, PegRows[row]).Where(i => train[Peg(row, i)] == 1).Select(i => (i + 1).ToString()).ToList()))
-                .Where(r => r.on.Count > 0).Select(r => $"{rows[r.row]} {string.Join(" and ", r.on)}")) + ".";
-        }
+        static readonly string[] WeirRowNames = { "Top row", "Second row", "Third row", "Bottom row" };
+        static readonly string[] PegRowNames = { "Bottom row", "Row 2 from the bottom", "Middle row", "Row 2 from the top", "Top row" };
+        static List<int[]> shares, trains, drums;
 
-        static string HintForDrum() => "The five pegs from the left: " + string.Join(", ", AllDrums()[0].Select(p => Ways[p])) + ". Then pull the lever.";
-
-        static string HintForCount()
+        static Advice NextWeir(Puzzle p)
         {
-            var names = new[] { "wheel of five", "wheel of six", "wheel of seven" };
-            var text = new List<string>();
-            var moves = SolveCount(CountStart);
-            var lifted = 3;
-            for (var i = 0; i < moves.Count;)
+            var answer = Advice.Nearest(shares ??= AllShares(), p.GetList("weirs"));
+            return Advice.Places(p, "weirs", answer, 3, (weir, taps) =>
             {
-                if (moves[i] < 3)
-                {
-                    text.Add(moves[i] == lifted ? $"set down the {names[lifted]}" : $"lift the {names[moves[i]]}");
-                    lifted = moves[i] == lifted ? 3 : moves[i];
-                    i++;
-                    continue;
-                }
-                var turns = 0;
-                for (; i < moves.Count && moves[i] == 3; i++) turns++;
-                text.Add($"turn the crank {turns}×");
-            }
-            return "From the first arrangement: " + string.Join(", ", text) + ".";
+                var row = 0;
+                while (weir >= Weir(row + 1, 0)) row++;
+                var which = row == 0 ? "The gate at the top" : $"{WeirRowNames[row]}, gate {weir - Weir(row, 0) + 1} from the left";
+                return $"{which}: tap it {Words.Times(taps)}. It must send {new[] { "all its water to the left", "half of its water to each side", "all its water to the right" }[answer[weir]]}.";
+            });
+        }
+
+        static Advice NextWheel(Puzzle p)
+        {
+            var now = p.GetList("wheels");
+            var answer = Advice.Nearest(trains ??= AllTrains(), now);
+            string Where(int peg) => $"{PegRowNames[Pegs[peg].row]}, peg {Pegs[peg].place + 1} from the left";
+            // First off, then on: there are only so many wheels.
+            var bare = now.Select((wheel, peg) => wheel & answer[peg]).ToArray();
+            return Advice.First(Advice.PlaceMoves(now, "wheels", bare, 2, (peg, _) => $"{Where(peg)}: tap the wheel there, to take it off. Count broken pegs too.")
+                .Concat(Advice.PlaceMoves(bare, "wheels", answer, 2, (peg, _) => $"{Where(peg)}: tap it, to hang a wheel there. Count broken pegs too.")).ToList());
+        }
+
+        static Advice NextArrow(Puzzle p)
+        {
+            var answer = Advice.Nearest(drums ??= AllDrums(), p.GetList("pegs"));
+            return Advice.First(Advice.PlaceMoves(p.GetList("pegs"), "pegs", answer, 4, (peg, taps) => $"Tap the {Words.Nth(peg)} arrow from the left {Words.Times(taps)}. It must point {Ways[answer[peg]]}.")
+                .Append(("All five arrows are right. Pull the lever.", "home", new[] { 1 })).ToList());
+        }
+
+        static Advice NextCount(Puzzle p)
+        {
+            var names = new[] { "left wheel (5 teeth)", "middle wheel (6 teeth)", "right wheel (7 teeth)" };
+            var lifted = p.GetList("count")[3];
+            return Advice.First(StateSearch.Grouped(p.GetList("count"), InLine, 4, 7, (count, kind) => kind < 3 ? Lift(count, kind) : Crank(count)), "count",
+                (kind, times) => kind == 3 ? $"Tap the crank {Words.Times(times)}." : lifted == kind ? $"Tap the {names[kind]} to put it back." : $"Tap the {names[kind]} to lift it out.");
         }
 
         // --- Places

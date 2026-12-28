@@ -236,9 +236,12 @@ Settings can never leave a phone without a way to walk.
 ## 7. Hints
 Things that have not been found have three clues as well: *what it is → where it is → a line of light over the place*, and the last one offers to walk there.
 
-Three stages for each puzzle: *direct attention → explain the mechanism → full solution.* Free, optional, counted locally and never punished.
+Three stages for each puzzle: *what to do and how → how it works and where to look → the next move.* Free, optional, counted locally and never punished.
+All of them use short sentences and everyday words, and call a thing what it looks like: a sign is named with its shape, a place with its row and number.
+The third is worked out from the state the puzzle is in, never from the beginning, says how many moves are left, and changes when something is moved.
+Doing only what it says always solves the puzzle; `AdviceTests` plays all of them that way, also after random other moves.
 The clue stands in a strip at the bottom, between the stick and the artifacts, and the level goes on behind it, so that it can be compared with what it
-speaks of. It shows one stage at a time: **Next**, **Answer** (the last one is named for what it is) and **Earlier**; it opens again where the reader left off.
+speaks of. It shows one stage at a time: **Next**, **Show me** (for the last one) and **Earlier**; it opens again where the reader left off.
 It refers to the first available unsolved puzzle on the main path, or to the optional one the player stands at.
 After every solved puzzle a note at the top names the next one with the first sentence of its first clue. A tap on it opens the strip; reading the note
 does not count as a hint. It can be switched off under *Display and reading*.

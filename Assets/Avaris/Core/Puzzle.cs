@@ -14,8 +14,10 @@ namespace Avaris.Core
         public Dictionary<string, int[]> Solution = new Dictionary<string, int[]>();
         /// <summary>Puzzles that must be solved before this one responds.</summary>
         public string[] Requires = Array.Empty<string>();
-        /// <summary>Exactly three, from vague to complete.</summary>
+        /// <summary>Exactly two, in everyday words: what to do and how, then how it works. The first sentence has to stand alone.</summary>
         public string[] Hints = Array.Empty<string>();
+        /// <summary>The third clue: the next move from wherever the puzzle stands now.</summary>
+        public Func<Puzzle, Advice> Next;
         public bool Optional;
         /// <summary>Can still be moved when it is solved, because the way back depends on it.</summary>
         public bool StaysOpen;
@@ -28,6 +30,9 @@ namespace Avaris.Core
     /// </summary>
     public sealed class Puzzle
     {
+        /// <summary>How many clues there are for every puzzle.</summary>
+        public const int Clues = 3;
+
         public readonly PuzzleDefinition Definition;
         public bool Solved { get; private set; }
         public bool Available { get; private set; }
@@ -46,6 +51,25 @@ namespace Avaris.Core
             state = Copy(definition.Initial);
         }
 
+        /// <summary>Grows with every change, so that a clue on the screen knows when it is out of date.</summary>
+        public int Version { get; private set; }
+
+        int here;
+        /// <summary>Where the player stands, for puzzles that are walked about in. Only clues ask for it, and it is not saved.</summary>
+        public int Here
+        {
+            get => here;
+            set
+            {
+                if (here == value) return;
+                here = value;
+                Version++;
+            }
+        }
+
+        /// <param name="stage">From 1 to <see cref="Clues"/>.</param>
+        public string Clue(int stage) => stage < Clues ? Definition.Hints[stage - 1] : Definition.Next(this).Say();
+
         public string Id => Definition.Id;
         public bool AcceptsInput => Available && (!Solved || Definition.StaysOpen);
         public int Get(string key) => state[key][0];
@@ -58,6 +82,7 @@ namespace Avaris.Core
             if (!state.TryGetValue(key, out var current)) throw new KeyNotFoundException($"{Id} has no state '{key}'");
             if (current.SequenceEqual(value)) return true;
             state[key] = (int[])value.Clone();
+            Version++;
             Changed?.Invoke(key);
             if (!Solved && Check())
             {
@@ -71,6 +96,7 @@ namespace Avaris.Core
         {
             if (Solved && !Definition.StaysOpen) return;
             state = Copy(Definition.Initial);
+            Version++;
             Restored?.Invoke();
         }
 
@@ -93,6 +119,7 @@ namespace Avaris.Core
                     if (saved.State.TryGetValue(key, out var value) && value != null
                         && (value.Length == state[key].Length || state[key].Length == 0))
                         state[key] = (int[])value.Clone();
+            Version++;
             Restored?.Invoke();
         }
 
@@ -122,7 +149,7 @@ namespace Avaris.Core
         {
             foreach (var definition in definitions)
             {
-                if (definition.Hints.Length != 3) throw new ArgumentException($"{definition.Id} needs three hints");
+                if (definition.Hints.Length != Puzzle.Clues - 1 || definition.Next == null) throw new ArgumentException($"{definition.Id} needs two hints and a next move");
                 var puzzle = new Puzzle(definition);
                 byId.Add(definition.Id, puzzle);
                 order.Add(puzzle);

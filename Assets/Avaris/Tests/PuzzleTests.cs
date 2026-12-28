@@ -9,7 +9,7 @@ namespace Avaris.Core.Tests
     {
         static PuzzleDefinition Define(string id, params string[] requires) => new PuzzleDefinition
         {
-            Id = id, Requires = requires, Hints = new[] { "a", "b", "c" },
+            Id = id, Requires = requires, Hints = new[] { "a", "b" }, Next = p => new Advice("c", 0),
             Initial = { ["v"] = new[] { 0 } }, Solution = { ["v"] = new[] { 2 } },
         };
 
@@ -61,7 +61,7 @@ namespace Avaris.Core.Tests
         }
 
         [Test]
-        public void A_definition_needs_three_hints_and_real_dependencies()
+        public void A_definition_needs_its_hints_and_real_dependencies()
         {
             var unhinted = Define("x");
             unhinted.Hints = new[] { "only one" };
