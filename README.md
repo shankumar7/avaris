@@ -16,9 +16,9 @@
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1.apk">Download for Android</a>
+  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.2/Avaris-0.3.2.apk">Download for Android</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1-mac.zip">Download for the Mac</a>
+  <a href="https://github.com/shankumar7/avaris/releases/download/v0.3.2/Avaris-0.3.2-mac.zip">Download for the Mac</a>
   &nbsp;·&nbsp;
   <a href="Docs/Media/avaris-trailer.mp4">Watch the trailer</a>
   &nbsp;·&nbsp;
@@ -66,7 +66,7 @@ colossus, and find out what became of the ones who built all this.
 
 ## Install on Android
 
-1. On your phone, download **[Avaris-0.3.1.apk](https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1.apk)** (45 MB).
+1. On your phone, download **[Avaris-0.3.2.apk](https://github.com/shankumar7/avaris/releases/download/v0.3.2/Avaris-0.3.2.apk)** (45 MB).
 2. Open it. Android asks once whether your browser may install apps: allow it.
 3. Play in landscape, with sound if you can.
 
@@ -75,7 +75,7 @@ the old one and keeps your progress. The game says in its menu when there is one
 
 ## Install on a Mac
 
-1. Download **[Avaris-0.3.1-mac.zip](https://github.com/shankumar7/avaris/releases/download/v0.3.1/Avaris-0.3.1-mac.zip)** (54 MB), unpack it and move *Avaris* to your applications.
+1. Download **[Avaris-0.3.2-mac.zip](https://github.com/shankumar7/avaris/releases/download/v0.3.2/Avaris-0.3.2-mac.zip)** (54 MB), unpack it and move *Avaris* to your applications.
 2. Open it. The app is not notarised by Apple, so macOS refuses it the first time: choose *Done*.
 3. Go to *System Settings → Privacy & Security* and choose *Open Anyway*.
 
