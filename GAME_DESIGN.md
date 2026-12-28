@@ -178,7 +178,7 @@ reasoning before anything is touched. Shortest solutions in moves are given as a
 | | 3 | **The Long Way Round**: five mirrors lead light once around the square; shorter ways reach the gate too but do not open it | The beam itself; tablet; notches on the feet | — |
 | | ○ | **The Broken Sun**: slide eight picture tiles into place | The picture; dots number the tiles | 22 |
 
-○ optional; opens a niche with a memory. Every level also hides one artifact. What has been read is kept under **Notes**.
+○ not on the way to the gate; opens a niche with a memory. The gate lets nobody through until every writing, artifact and memory of the level is found. Every level also hides one artifact. What has been read is kept under **Notes**.
 
 ### Chapter 2, The Silent Forest
 
@@ -234,6 +234,8 @@ within half a second; a drag between them cancels, a third in haste means nothin
 Settings can never leave a phone without a way to walk.
 
 ## 7. Hints
+Things that have not been found have three clues as well: *what it is → where it is → a line of light over the place*, and the last one offers to walk there.
+
 Three stages for each puzzle: *direct attention → explain the mechanism → full solution.* Free, optional, counted locally and never punished.
 The clue stands in a strip at the bottom, between the stick and the artifacts, and the level goes on behind it, so that it can be compared with what it
 speaks of. It shows one stage at a time: **Next**, **Answer** (the last one is named for what it is) and **Earlier**; it opens again where the reader left off.

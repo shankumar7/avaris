@@ -400,6 +400,21 @@ namespace Avaris
             return best ?? Graph.Nearest(from.ToCore());
         }
 
+        public bool CanReach(Waypoint goal) => goal.Open && Graph.Route(NearestInSight(), goal).Any();
+
+        /// <summary>Walks the player to a place, as if it had been tapped.</summary>
+        /// <returns>False when no way leads there now.</returns>
+        public bool LeadTo(Waypoint goal)
+        {
+            if (!CanReach(goal))
+            {
+                NoWay?.Invoke();
+                return false;
+            }
+            WalkTo(goal, goal.Face?.ToUnity());
+            return true;
+        }
+
         public void WalkTo(Waypoint goal, Vector3? face, Action then = null)
         {
             var points = Graph.Route(NearestInSight(), goal).Select(p => p.Position.ToUnity()).ToList();

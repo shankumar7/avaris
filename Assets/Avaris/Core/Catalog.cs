@@ -13,7 +13,7 @@ namespace Avaris.Core
     {
         public const string Title = "AVARIS";
         /// <summary>Raise this for every release: updates and the store compare it.</summary>
-        public const string Version = "0.3.0";
+        public const string Version = "0.3.1";
         public const string Subtitle = "The Forgotten Civilization";
 
         public static readonly Chapter[] Chapters =

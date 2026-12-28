@@ -17,6 +17,8 @@ namespace Avaris.Core
         /// <summary>Exactly three, from vague to complete.</summary>
         public string[] Hints = Array.Empty<string>();
         public bool Optional;
+        /// <summary>Can still be moved when it is solved, because the way back depends on it.</summary>
+        public bool StaysOpen;
         /// <summary>Overrides the plain comparison with <see cref="Solution"/>.</summary>
         public Func<Puzzle, bool> IsSatisfied;
     }
@@ -45,7 +47,7 @@ namespace Avaris.Core
         }
 
         public string Id => Definition.Id;
-        public bool AcceptsInput => Available && !Solved;
+        public bool AcceptsInput => Available && (!Solved || Definition.StaysOpen);
         public int Get(string key) => state[key][0];
         public int[] GetList(string key) => (int[])state[key].Clone();
 
@@ -57,7 +59,7 @@ namespace Avaris.Core
             if (current.SequenceEqual(value)) return true;
             state[key] = (int[])value.Clone();
             Changed?.Invoke(key);
-            if (Check())
+            if (!Solved && Check())
             {
                 Solved = true;
                 SolvedNow?.Invoke();
@@ -67,7 +69,7 @@ namespace Avaris.Core
 
         public void Reset()
         {
-            if (Solved) return;
+            if (Solved && !Definition.StaysOpen) return;
             state = Copy(Definition.Initial);
             Restored?.Invoke();
         }
@@ -133,7 +135,7 @@ namespace Avaris.Core
         }
 
         /// <summary>The first unsolved puzzle on the main path, or null.</summary>
-        public Puzzle Current => order.FirstOrDefault(p => !p.Definition.Optional && p.AcceptsInput);
+        public Puzzle Current => order.FirstOrDefault(p => !p.Definition.Optional && !p.Solved && p.AcceptsInput);
 
         public Dictionary<string, PuzzleSave> Capture() => order.ToDictionary(p => p.Id, p => p.Capture());
 

@@ -67,7 +67,8 @@ A finished cloud build can be played without a phone: **Actions → Emulator** o
 ### The version for the Mac
 The build target *Avaris Mac* (`avaris-mac`, platform `standaloneosxuniversal`, a macOS machine, same pre-export method, auto-build off) makes a zipped app
 for processors by Apple and Intel. The first build, on 2026-12-27, took 7 minutes. **Actions → Mac** opens such a build on a real Mac and keeps pictures;
-`Tools/Mac/play.sh` lists its steps. The app is not notarised by Apple, so macOS asks before it opens it the first time.
+`Tools/Mac/play.sh` lists its steps. The step `gate 1-1` in both scripts begins in front of the lit gate, with every puzzle solved.
+**Actions → Release the Mac app** adds the Mac build to a release that exists already. The app is not notarised by Apple, so macOS asks before it opens it the first time.
 
 **Initial values of static fields.** On a phone they are set before a class is first used in any way, in the editor and in the desktop tests only when a value is read. Two classes whose initial values need each other therefore work everywhere except on a phone. `StartupOrderTests` looks for this in the rules.
 
@@ -97,7 +98,7 @@ Tap or click to touch and take, twice to walk (Settings → Controls has other w
 
 ## Adding a level
 1. Write its rules, positions, hints and waypoints in `Core`, next to `GateOfAwakening`.
-2. Add its items and stories to `Catalog`.
+2. Add its items and stories to `Catalog`, and say in `Discoveries` where each of them is. The gate stays shut until all are found, so each must be reachable at any time, also after the last puzzle (`PuzzleDefinition.StaysOpen` if the way depends on one).
 3. Add tests: solvable, not solvable by accident, and correct after `Capture`/`Restore`.
 4. Build its scene on `LevelScene`: create mechanisms, `Bind` them, add doors with `AddDoor`, describe what each solution
    shows in `Consequence`. `LevelParts` has frames, drums, rings, tablets, niches and artifacts ready to use.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -34,6 +35,48 @@ namespace Avaris
         }
 
         void Shape() => transform.localScale = Vector3.one * (Preferences.ReducedMotion ? 1f : 0.35f + 0.65f * left / Seconds);
+    }
+
+    /// <summary>A thin upright line of light over something that has not been found, to be seen from far away.</summary>
+    public sealed class FoundLine : MonoBehaviour
+    {
+        const float Every = 0.4f;
+        LineRenderer line;
+        Func<bool> done;
+        float wait;
+
+        public static FoundLine Create(Transform parent)
+        {
+            var mark = new GameObject("Found line").AddComponent<FoundLine>();
+            mark.transform.SetParent(parent, false);
+            mark.line = mark.gameObject.AddComponent<LineRenderer>();
+            mark.line.sharedMaterial = Palette.Current.beam;
+            mark.line.widthMultiplier = 0.16f;
+            mark.line.startColor = new Color(1f, 0.86f, 0.55f, 0.9f);
+            mark.line.endColor = new Color(1f, 0.86f, 0.55f, 0.15f);
+            mark.line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mark.line.positionCount = 2;
+            return mark;
+        }
+
+        /// <param name="found">Asked now and then: whether the line has done its work.</param>
+        public void Show(Vector3 at, Func<bool> found)
+        {
+            done = found;
+            wait = Every;
+            // It begins above the thing itself, so that it does not stand in front of what there is to read.
+            line.SetPosition(0, at + Vector3.up * 0.9f);
+            line.SetPosition(1, at + Vector3.up * 30f);
+            gameObject.SetActive(true);
+        }
+
+        void Update()
+        {
+            wait -= Time.deltaTime;
+            if (wait > 0f) return;
+            wait = Every;
+            if (done()) gameObject.SetActive(false);
+        }
     }
 
     /// <summary>

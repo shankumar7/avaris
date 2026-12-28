@@ -5,11 +5,12 @@ Status: Chapters 1 and 2, twelve levels, are written. **It runs as an Android ap
 ## What has been checked, and how
 | Check | Result |
 |---|---|
-| Rule tests (`dotnet test Tools/CoreTests`) | 168 of 168 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels, the drum, the leaves, the hanging choir, the round, the hearths and the bridges each have one answer |
+| Rule tests (`dotnet test Tools/CoreTests`) | 171 of 171 pass. They prove that every puzzle can be solved, and that the scales, the shadow hour, the five families, the clock wheels, the eight watches, the long way of the light, the root court, the stepping stones, the half figures, the weirs, the train of wheels, the drum, the leaves, the hanging choir, the round, the hearths and the bridges each have one answer |
 | Code compiled against the Unity 6000.3 programming interface | No errors, no warnings. The render pipeline package was represented by stand-ins |
 | Levels 1-1 to 1-6 and 2-1 to 2-6 played start to end in a small stand-in for Unity, with simulated taps and drags | All complete at 100 %, with save-and-reload between the puzzles, every clue read and every collectible found. All walking lines are clear of walls |
 | Layout, from simple pictures drawn by the same stand-in | Reviewed; the problems found were fixed |
 | Stick and view with two fingers, in the stand-in | Walking, looking with the other finger and tapping beside a resting stick work. The drawn stick itself was not part of this |
+| The gate of every level, in the stand-in: walked into with something missing, then each find looked for by its own clue, then walked into again | It stays shut and says what is missing, every place can be reached, and it opens when all is found |
 | Walking freely on the lake of 2-2, in the stand-in: 300 random pushes, and outward from every island in twelve directions | Nobody gets into deep water |
 | The same around the lake of 2-3 (200 pushes) and the race of 2-4 (240) | Nobody gets into the water |
 | The platforms of 2-5 and the canal and ravine of 2-6 (40 pushes from each of 15 places) | Nobody falls |

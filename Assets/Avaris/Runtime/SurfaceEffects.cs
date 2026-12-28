@@ -29,6 +29,10 @@ namespace Avaris
         Transform veil;
         float clock;
         float swell = SwellSeconds;
+        float shown = 1f;
+
+        /// <summary>How much of the ring the light fills, 0..1. It grows as more is found.</summary>
+        public float Fill = 1f;
 
         public static void Attach(GameObject portalSurface)
         {
@@ -78,7 +82,8 @@ namespace Avaris
         void OnEnable()
         {
             swell = Preferences.ReducedMotion ? SwellSeconds : 0f;
-            transform.localScale = Preferences.ReducedMotion ? Vector3.one : Vector3.one * 0.86f;
+            shown = Fill;
+            transform.localScale = Vector3.one * (Preferences.ReducedMotion ? Fill : 0.86f * Fill);
         }
 
         void Update()
@@ -95,18 +100,17 @@ namespace Avaris
                 veil.localRotation = Quaternion.Euler(0f, 0f, clock * VeilRotationSpeed);
                 var pulse = 1f + Mathf.Sin(clock * RimPulseSpeed) * 0.14f;
                 rimMaterial.SetColor("_EmissionColor", RimColor.linear * (1.85f * pulse));
-                if (swell < SwellSeconds)
+                shown = Mathf.MoveTowards(shown, Fill, Time.deltaTime * 0.5f);
+                if (swell >= SwellSeconds) transform.localScale = Vector3.one * shown;
+                else
                 {
                     swell = Mathf.Min(swell + Time.deltaTime, SwellSeconds);
                     var t = swell / SwellSeconds;
                     var overshoot = 1f + Mathf.Sin(t * Mathf.PI) * 0.05f * (1f - t);
-                    transform.localScale = Vector3.one * (Mathf.Lerp(0.86f, 1f, Mathf.SmoothStep(0f, 1f, t)) * overshoot);
+                    transform.localScale = Vector3.one * (Mathf.Lerp(0.86f, 1f, Mathf.SmoothStep(0f, 1f, t)) * overshoot * shown);
                 }
             }
-            else if (transform.localScale != Vector3.one)
-            {
-                transform.localScale = Vector3.one;
-            }
+            else transform.localScale = Vector3.one * Fill;
         }
 
         void OnDestroy()

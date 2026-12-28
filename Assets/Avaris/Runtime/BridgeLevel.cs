@@ -55,7 +55,8 @@ namespace Avaris
             AddTablet("lamp_rule", new Vector3(6f, 1.25f, -15.2f), new Vector3(0.4f, 0f, -0.92f), "lamp", new[] { "lamp" }, 4, true);
             AddTablet("deck_rule", new Vector3(7f, 1.25f, -9.2f), new Vector3(-0.5f, 0f, 0.87f), "deck", new[] { "mountain" }, 0, true);
             AddTablet("bridge_rule", new Vector3(3.5f, 1.25f, -3.9f), new Vector3(-0.98f, 0f, 0.2f), "shore", Bridge.PostSigns, 0, true);
-            AddTablet("bridge_wind", IslandPlace(6) + new Vector3(1.15f, 1.15f, 1.15f), new Vector3(-0.7f, 0f, -0.7f), Bridge.IslandPoint(6), new[] { "dusk" }, 0, true);
+            // On the island that nobody can pass by.
+            AddTablet("bridge_wind", IslandPlace(Bridge.LastIsland) + new Vector3(1.15f, 1.15f, 1.15f), new Vector3(-0.7f, 0f, -0.7f), Bridge.IslandPoint(Bridge.LastIsland), new[] { "dusk" }, 0, true);
 
             new MeshBuilder().At(new Vector3(-10f, 0.1f, -5.2f), Quaternion.Euler(4f, 20f, -5f)).Of(Surface.Stone).Block(Vector3.zero, new Vector3(1.5f, 0.9f, 1.1f), 0.16f).Of(Surface.Moss).Block(new Vector3(-0.2f, 0.45f, 0.2f), new Vector3(0.9f, 0.14f, 0.6f), 0.06f)
                 .Create("Flat rock", transform, true);
@@ -585,7 +586,7 @@ namespace Avaris
             lamp.localPosition = Vector3.MoveTowards(lamp.localPosition, Night.At(lampAt.x, lampAt.y, -0.1f), Time.deltaTime * 0.8f);
 
             var last = Puzzles[Bridge.Bridges];
-            if (last.AcceptsInput && (Player.transform.position - IslandPlace(Bridge.LastIsland)).Flat().magnitude < IslandRadius - 0.3f) last.Set("arrived", 1);
+            if (!last.Solved && last.AcceptsInput && (Player.transform.position - IslandPlace(Bridge.LastIsland)).Flat().magnitude < IslandRadius - 0.3f) last.Set("arrived", 1);
         }
 
         protected override IEnumerator Introduction()

@@ -1,7 +1,13 @@
 # Changelog
 
-## Not released yet
+## 0.3.1, 2026-12-28
+### Changed
+- **The gate of a level opens when everything in it is found.** Its light is small at first and grows with every find. Whoever comes too early is told how many things are missing and gets a clue.
+- **Clues for everything that can be found**, in three steps: what it is, where it is, and a line of light over the place, with *Go there* to be walked to it. They come with the clue button once the puzzles are solved, and at any time from *Notes → Still to find*.
+- The writing in the handrail on the lake (2-2) stands on the last island, where everyone comes past.
 ### Fixed
+- **Walking into the light ends the level.** Only a tap did, and in the first level one could walk through the light and stand behind it.
+- The bridges on the lake (2-2) can still be turned after the last island is reached. Before, the way back could stay closed.
 - The menu shows a new version after every start until it is installed or skipped. Before, it was gone for the rest of the day once the game was closed.
 
 ## 0.3.0, 2026-12-27

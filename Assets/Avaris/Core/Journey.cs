@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -172,6 +173,9 @@ namespace Avaris.Core
             var stories = Catalog.Stories.Where(s => s.Level == id).ToList();
             return (items.Count(i => Data.Artifacts.Contains(i.Id)) + stories.Count(s => Knows(s.Id)), items.Count + stories.Count);
         }
+
+        /// <summary>What has not been found in a level yet, in the order in which one comes past it.</summary>
+        public List<Discovery> Missing(string id) => Avaris.Core.Discoveries.In(id).Where(d => d.Is == Discovery.Kind.Thing ? !Data.Artifacts.Contains(d.Id) : !Knows(d.Id)).ToList();
 
         public float ChapterCompletion(int chapter) =>
             Catalog.Chapters[chapter].Levels.Select((_, level) => Completion(Catalog.LevelId(chapter, level))).Average();

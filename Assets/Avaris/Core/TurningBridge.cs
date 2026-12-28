@@ -265,7 +265,8 @@ namespace Avaris.Core
             },
             new PuzzleDefinition
             {
-                Id = Bridges, Title = "The Turning Bridge", Requires = new[] { Deck },
+                // Whoever has arrived may have to go back for something, and the last two islands have no wheel.
+                Id = Bridges, Title = "The Turning Bridge", Requires = new[] { Deck }, StaysOpen = true,
                 Initial = { ["turns"] = BridgesStart, ["arrived"] = new[] { 0 } },
                 Solution = { ["arrived"] = new[] { 1 } },
                 Hints = new[]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -107,6 +108,72 @@ namespace Avaris.Core.Tests
             Assert.IsFalse(notice.IsNewerThan(Catalog.Version), "it announces only what this project can already build");
             Assert.AreEqual(text.Contains($"\"{platform}\""), notice.Download != null, "an address in it must be one the game opens");
             StringAssert.EndsWith("/avaris/main/latest.json", UpdateNotice.Address);
+        }
+
+        [Test]
+        public void Everything_that_can_be_found_has_clues_and_a_way_there()
+        {
+            // The gate of a level opens only when nothing is missing, so a forgotten entry would close it for good.
+            CollectionAssert.AreEquivalent(Catalog.Stories.Select(s => s.Id).Concat(Catalog.Items.Select(i => i.Id)), Discoveries.All.Select(d => d.Id));
+            foreach (var rules in LevelRules.All)
+            {
+                var graph = rules.CreateWaypoints();
+                foreach (var point in graph.All) point.Open = true;
+                foreach (var found in Discoveries.In(rules.Id))
+                {
+                    Assert.IsNotNull(graph.All.FirstOrDefault(p => p.Id == found.Waypoint), found.Id);
+                    foreach (var opened in new[] { false, true })
+                    {
+                        var clues = found.Clues(opened);
+                        Assert.AreEqual(3, clues.Length, found.Id);
+                        Assert.IsTrue(clues.All(c => c.Length > 8 && c.EndsWith(".")), found.Id);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void From_the_last_island_there_is_always_a_way_back()
+        {
+            // Things may be missing on the shore when the ring of light is reached. Every state that play can lead to is tried.
+            int[] State(int[] turns, int island) => turns.Append(TurningBridge.Reachable(turns, island).Min()).ToArray();
+            IEnumerable<int[]> Next(int[] s)
+            {
+                var turns = s.Take(4).ToArray();
+                return TurningBridge.Reachable(turns, s[4]).Where(i => TurningBridge.Levers[i].Length > 0).Select(i => State(TurningBridge.Pull(turns, i), i));
+            }
+            var seen = new Dictionary<string, int[]>();
+            var open = new Queue<int[]>(new[] { State(TurningBridge.BridgesStart, TurningBridge.FirstIsland) });
+            while (open.Count > 0)
+            {
+                var state = open.Dequeue();
+                if (seen.ContainsKey(string.Join(",", state))) continue;
+                seen[string.Join(",", state)] = state;
+                foreach (var next in Next(state)) open.Enqueue(next);
+            }
+            var arrived = seen.Values.Where(s => TurningBridge.Reachable(s.Take(4).ToArray(), s[4]).Contains(TurningBridge.LastIsland)).ToList();
+            Assert.IsNotEmpty(arrived);
+            foreach (var state in arrived)
+                Assert.IsNotNull(StateSearch.Shortest(state, s => TurningBridge.Reachable(s.Take(4).ToArray(), s[4]).Contains(TurningBridge.FirstIsland), s => Next(s).Select(n => (0, n))), string.Join(",", state));
+            Assert.IsTrue(TurningBridge.CreatePuzzles()[TurningBridge.Bridges].Definition.StaysOpen);
+        }
+
+        [Test]
+        public void What_is_missing_and_what_is_found_add_up()
+        {
+            foreach (var level in Catalog.Playable)
+            {
+                var journey = new Journey(new SaveStore(directory), 0);
+                while (journey.Missing(level).Count > 0)
+                {
+                    var (found, total) = journey.Discoveries(level);
+                    Assert.AreEqual(total - found, journey.Missing(level).Count);
+                    var next = journey.Missing(level)[0];
+                    if (next.Is == Discovery.Kind.Thing) journey.Give(next.Id);
+                    else journey.Learn(next.Id);
+                }
+                Assert.AreEqual(journey.Discoveries(level).total, journey.Discoveries(level).found);
+            }
         }
 
         [Test]

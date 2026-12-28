@@ -62,7 +62,7 @@ namespace Avaris
         {
             if (level != null && level.Player != null) level.Player.Stick = hud.Stick;
             pace.Playing = level != null && !changing && !hud.PanelOpen;
-            if (clueFor != null && clueFor.Solved) CloseClue();
+            if (clueFor != null && clueFor.Solved || findingFor != null && (journey == null || journey.Missing(findingFor.Level).All(d => d.Id != findingFor.Id))) CloseClue();
             if (backWanted) GoBack();
             backWanted = false;
         }
@@ -143,6 +143,8 @@ namespace Avaris
                 level.Player.FocusChanged += RefreshControls;
                 level.Completed += OnCompleted;
                 level.ComesNext += SayWhatComesNext;
+                level.GateRefused += SayWhatIsMissing;
+                level.GateChanged += SayHowTheGateIs;
                 music.Play(level.Music);
                 Screen.sleepTimeout = Preferences.KeepAwake ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
                 RefreshControls();
@@ -225,7 +227,13 @@ namespace Avaris
             Hold();
             var read = Catalog.Stories.Where(s => s.Level == level.Id && journey.Knows(s.Id)).Select(s => $"<b>{s.Title}</b>\n{s.Text}").ToList();
             var taken = pictures.List(journey.Slot, level.Id).Count;
+            var missing = journey.Missing(level.Id).Count;
             hud.Open("Notes", read.Count == 0 ? "Nothing yet. What you read here is kept for you." : string.Join("\n\n", read),
+                new Option(missing == 0 ? "Still to find\tnothing" : $"Still to find\t{missing}", missing == 0 ? (Action)null : () =>
+                {
+                    Resume();
+                    OpenFinding();
+                }),
                 new Option(taken == 0 ? "Pictures\tnone taken here" : $"Pictures\t{taken}", taken == 0 ? (Action)null : () => ShowPicture(taken - 1, back)),
                 Option.Back("Close", back));
         }
@@ -291,7 +299,7 @@ namespace Avaris
             hud.HideNext();
             if (puzzle == null)
             {
-                hud.Caption("Nothing here is left to solve. Walk into the light.");
+                OpenFinding();
                 return;
             }
             ShowClue(puzzle, journey.Data.Hints.TryGetValue(puzzle.Id, out var read) ? read : 1);
@@ -302,6 +310,7 @@ namespace Avaris
             var clues = puzzle.Definition.Hints;
             stage = Mathf.Clamp(stage, 1, clues.Length);
             clueFor = puzzle;
+            findingFor = null;
             journey.ReadHint(level.Id, puzzle.Id, stage);
             var options = new List<Option>();
             if (stage > 1) options.Add(new Option("Earlier", () => ShowClue(puzzle, stage - 1)));
@@ -314,6 +323,7 @@ namespace Avaris
         void CloseClue()
         {
             clueFor = null;
+            findingFor = null;
             hud.HideClue();
         }
 
@@ -324,6 +334,58 @@ namespace Avaris
             var clue = puzzle.Definition.Hints[0];
             var end = clue.IndexOf(". ", StringComparison.Ordinal);
             hud.ShowNext(puzzle.Definition.Title, end < 0 ? clue : clue.Substring(0, end + 1), 14f, () => WhilePlaying(() => OpenClue(puzzle.Solved ? level.PuzzleForHint() : puzzle)));
+        }
+
+        // --- What has not been found yet
+
+        /// <summary>The discovery that the clue on the screen is about, and how far each has been read since the level was entered.</summary>
+        Discovery findingFor;
+        readonly Dictionary<string, int> findings = new Dictionary<string, int>();
+
+        static string Things(int count) => count == 1 ? "1 thing" : $"{count} things";
+
+        void OpenFinding()
+        {
+            hud.HideNext();
+            var next = level.NextMissing();
+            if (next == null) hud.Caption("Everything here is found. Walk into the light.");
+            else ShowFinding(next, findings.TryGetValue(next.Id, out var read) ? read : 1);
+        }
+
+        void ShowFinding(Discovery discovery, int stage)
+        {
+            var clues = discovery.Clues(level.IsOpened(discovery));
+            clueFor = null;
+            findingFor = discovery;
+            findings[discovery.Id] = stage;
+            var options = new List<Option>();
+            if (stage > 1) options.Add(new Option("Earlier", () => ShowFinding(discovery, stage - 1)));
+            if (stage < clues.Length) options.Add(new Option(stage == clues.Length - 1 ? "Show me" : "Next", () => ShowFinding(discovery, stage + 1)));
+            else
+            {
+                level.PointAt(discovery);
+                options.Add(new Option("Go there", () =>
+                {
+                    if (level.WalkTo(discovery)) CloseClue();
+                }));
+            }
+            options.Add(Option.Back("Close", CloseClue));
+            hud.ShowClue($"{stage} of {clues.Length}   To find: {journey.Missing(level.Id).Count}", clues[stage - 1], options.ToArray());
+        }
+
+        /// <summary>The ring does not let anyone through yet: says why, and what to look for.</summary>
+        void SayWhatIsMissing() => WhilePlaying(() =>
+        {
+            hud.Caption($"The gate opens when everything here is found. {Things(journey.Missing(level.Id).Count)} still missing.", 5f);
+            OpenFinding();
+        });
+
+        void SayHowTheGateIs()
+        {
+            if (changing) return;
+            var missing = journey.Missing(level.Id).Count;
+            if (missing == 0) hud.ShowNext("The gate is open", "Everything here is found. Walk into the light.", 20f, () => WhilePlaying(level.WalkToGate));
+            else if (!hud.ClueOpen) hud.ShowNext($"{Things(missing)} to find", "The gate opens when everything here is found. Tap here for a clue.", 14f, () => WhilePlaying(OpenFinding));
         }
 
         // --- The end of a level
@@ -340,7 +402,7 @@ namespace Avaris
             var next = Catalog.NextLevel(id);
             var target = journey.Data.Level;
             var options = new List<Option>();
-            var more = found < total ? "\n\nSomething here has not been found yet. You can come back through Chapters." : "";
+            var more = "";
             if (target != id && journey.CanEnter(target))
                 options.Add(new Option($"Go on\t{Catalog.LevelTitle(target)}", () => StartCoroutine(EnterLevel(new Journey(store, journey.Slot, journey.Data)))));
             else if (next != null && !journey.CanEnter(next)) more += $"\n\n{Catalog.LevelTitle(next)} has not been uncovered yet.";
