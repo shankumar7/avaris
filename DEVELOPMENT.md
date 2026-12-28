@@ -68,7 +68,7 @@ A finished cloud build can be played without a phone: **Actions → Emulator** o
 The build target *Avaris Mac* (`avaris-mac`, platform `standaloneosxuniversal`, a macOS machine, same pre-export method, auto-build off) makes a zipped app
 for processors by Apple and Intel. The first build, on 2026-12-27, took 7 minutes. **Actions → Mac** opens such a build on a real Mac and keeps pictures;
 `Tools/Mac/play.sh` lists its steps. The step `gate 1-1` in both scripts begins in front of the lit gate, with every puzzle solved.
-**Actions → Release the Mac app** adds the Mac build to a release that exists already. The app is not notarised by Apple, so macOS asks before it opens it the first time.
+**Actions → Release for the Mac** adds the Mac build to a release that exists already. The app is not notarised by Apple, so macOS asks before it opens it the first time.
 
 **Initial values of static fields.** On a phone they are set before a class is first used in any way, in the editor and in the desktop tests only when a value is read. Two classes whose initial values need each other therefore work everywhere except on a phone. `StartupOrderTests` looks for this in the rules.
 
