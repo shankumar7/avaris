@@ -404,14 +404,14 @@ namespace Avaris
 
         /// <summary>Walks the player to a place, as if it had been tapped.</summary>
         /// <returns>False when no way leads there now.</returns>
-        public bool LeadTo(Waypoint goal)
+        public bool LeadTo(Waypoint goal, Vector3? face = null)
         {
             if (!CanReach(goal))
             {
                 NoWay?.Invoke();
                 return false;
             }
-            WalkTo(goal, goal.Face?.ToUnity());
+            WalkTo(goal, face ?? goal.Face?.ToUnity());
             return true;
         }
 

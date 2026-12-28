@@ -358,19 +358,32 @@ namespace Avaris
 
         Interactable Part(string part) => GetComponentsInChildren<Interactable>(true).FirstOrDefault(p => p.gameObject.name == part);
 
+        /// <summary>The thing itself. A memory that is still closed in has none, and its puzzle stands for it.</summary>
+        Interactable PartOf(Discovery discovery) => discovery.Is switch
+        {
+            Discovery.Kind.Memory => IsOpened(discovery) ? Part("Memory") : null,
+            Discovery.Kind.Thing => Part(discovery.Id),
+            _ => Part($"Inscription {discovery.Id}"),
+        };
+
         FoundLine line;
 
         /// <summary>A line of light over the place, until it is found.</summary>
         public void PointAt(Discovery discovery)
         {
-            var part = discovery.Is == Discovery.Kind.Memory ? IsOpened(discovery) ? Part("Memory") : null : Part(discovery.Is == Discovery.Kind.Thing ? discovery.Id : $"Inscription {discovery.Id}");
+            var part = PartOf(discovery);
             var at = part ? part.transform.position : Graph[discovery.Waypoint].Position.ToUnity();
             if (line == null) line = FoundLine.Create(transform);
             line.Show(at, () => Journey.Missing(Id).All(d => d.Id != discovery.Id) || discovery.Is == Discovery.Kind.Memory && part == null && IsOpened(discovery));
         }
 
+        /// <summary>Walks there and turns to the thing itself, which may lie beside or behind what the place is for.</summary>
         /// <returns>False when no way leads there now.</returns>
-        public bool WalkTo(Discovery discovery) => Interaction.LeadTo(PlaceOf(discovery));
+        public bool WalkTo(Discovery discovery)
+        {
+            var part = PartOf(discovery);
+            return Interaction.LeadTo(PlaceOf(discovery), part ? part.transform.position : (Vector3?)null);
+        }
 
         public void WalkToGate() => Interaction.LeadTo(Graph["portal"]);
 
