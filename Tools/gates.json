@@ -1,14 +1,14 @@
 {
-  "1-1": { "at": [0, 1.2, 21], "puzzles": ["hours", "weights", "sun", "dial", "stones"] },
-  "1-2": { "at": [0, 0, 13.2], "puzzles": ["bolt", "balance", "ledger", "seeds"] },
-  "1-3": { "at": [0, 0, 16.4], "puzzles": ["lamps", "shadows", "names", "knocks"] },
-  "1-4": { "at": [0, 0, 16.6], "puzzles": ["hoppers", "channels", "rings", "jars"] },
-  "1-5": { "at": [0, 0, 17.6], "puzzles": ["fist", "gaze", "heart", "count"] },
-  "1-6": { "at": [0, 0, 17.4], "puzzles": ["wheels", "watches", "light", "picture"] },
-  "2-1": { "at": [0, 0, 28.4], "puzzles": ["forks", "sluices", "court", "log"] },
-  "2-2": { "at": [0, 0, 32.2], "puzzles": ["pond", "deck", "bridges", "lamp"] },
-  "2-3": { "at": [0, 0, 22.8], "puzzles": ["halves", "knots", "double", "lanterns"] },
-  "2-4": { "at": [0, 0, 24.4], "puzzles": ["weirs", "idle_wheels", "drum", "long_count"] },
-  "2-5": { "at": [0, 0, 28.6], "puzzles": ["leaves", "hanging", "round", "echo"] },
-  "2-6": { "at": [0, 0, 29.6], "puzzles": ["hearths", "gates", "spans", "embers"] }
+  "1-1": {"at": [0, 1.2, 21], "puzzles": ["hours", "weights", "sun", "dial", "stones"], "stories": ["stela", "colossus", "shrine", "sanctum", "shadowless"], "items": ["sun_lens", "unlit_lamp"]},
+  "1-2": {"at": [0, 0, 13.2], "puzzles": ["bolt", "balance", "ledger", "seeds"], "stories": ["hall_door", "hall_needle", "hall_sum", "hall_hollow", "hall_order", "counted"], "items": ["hollow_weight"]},
+  "1-3": {"at": [0, 0, 16.4], "puzzles": ["lamps", "shadows", "names", "knocks"], "stories": ["street_lamps", "street_hour", "street_spiral", "street_star", "street_eye", "street_twins", "street_game", "procession"], "items": ["door_key"]},
+  "1-4": {"at": [0, 0, 16.6], "puzzles": ["hoppers", "channels", "rings", "jars"], "stories": ["grain_even", "grain_channels", "riddle_seed", "riddle_water", "riddle_star", "riddle_gate", "grain_rings", "last_harvest"], "items": ["seed_jar"]},
+  "1-5": {"at": [0, 0, 17.6], "puzzles": ["fist", "gaze", "heart", "count"], "stories": ["fist_rule", "gaze_rule", "gaze_first", "gaze_second", "gaze_third", "heart_rule", "hand_numbers", "hand_question", "dissent"], "items": ["measuring_cord"]},
+  "1-6": {"at": [0, 0, 17.4], "puzzles": ["wheels", "watches", "light", "picture"], "stories": ["clock_wheels", "clock_teeth", "watch_names", "watch_early", "watch_late", "clock_light", "clock_truth", "held_noon"], "items": ["short_hand"]},
+  "2-1": {"at": [0, 0, 28.4], "puzzles": ["forks", "sluices", "court", "log"], "stories": ["forest_edge", "seed_rule", "seed_marks", "sluice_rule", "court_rule", "court_sight", "log_rule", "last_gate"], "items": ["tied_twig"]},
+  "2-2": {"at": [0, 0, 32.2], "puzzles": ["pond", "deck", "bridges", "lamp"], "stories": ["lake_order", "pond_rule", "deck_rule", "bridge_rule", "bridge_wind", "lamp_rule", "carried_lamp"], "items": ["lamp_oil"]},
+  "2-3": {"at": [0, 0, 22.8], "puzzles": ["halves", "knots", "double", "lanterns"], "stories": ["water_order", "half_rule", "knot_rule", "double_rule", "lamps_rule", "double_note", "leaning_over"], "items": ["skipping_stone"]},
+  "2-4": {"at": [0, 0, 24.4], "puzzles": ["weirs", "idle_wheels", "drum", "long_count"], "stories": ["mill_door", "weir_rule", "wheel_rule", "count_rule", "drum_rule", "drum_note", "last_loaf"], "items": ["folded_apron"]},
+  "2-5": {"at": [0, 0, 28.6], "puzzles": ["leaves", "hanging", "round", "echo"], "stories": ["choir_order", "leaf_rule", "hang_rule", "round_rule", "round_note", "echo_rule", "last_verse"], "items": ["labelled_feather"]},
+  "2-6": {"at": [0, 0, 29.6], "puzzles": ["hearths", "gates", "spans", "embers"], "stories": ["sluice_order", "hearth_rule", "gate_rule", "map_rule", "map_note", "ember_rule", "cold_note", "last_line"], "items": ["fifth_wedge"]}
 }

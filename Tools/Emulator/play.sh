@@ -5,6 +5,7 @@
 #        update (installs the game over the older version in $BEFORE and starts it)
 #        level ID (stores a journey that stands in that level, starts anew and touches Continue)
 #        gate ID (the same, with every puzzle solved, in front of the lit ring)
+#        found ID (the same, and everything in the level is found)
 set -uo pipefail
 apk=$1; steps=$2; launch=$(cat "$3"); out=$4
 package=com.shankumar7.avaris
@@ -45,6 +46,8 @@ if len(sys.argv) > 2:
     gate = json.load(open("Tools/gates.json"))[sys.argv[1]]
     x, y, z = gate["at"]
     save["Levels"] = {sys.argv[1]: {"Puzzles": {name: {"Solved": True} for name in gate["puzzles"]}, "Player": {"X": x, "Y": y, "Z": z}}}
+    if sys.argv[2] == "found":
+        save.update(Stories=gate["stories"], Artifacts=gate["items"], Inventory=gate["items"])
 payload = json.dumps(save)
 print(json.dumps({"format": "avaris-save", "version": 1, "checksum": hashlib.sha256(payload.encode()).hexdigest(), "payload": payload}))
 PY
@@ -74,6 +77,7 @@ tr ';' '\n' < "$steps" | while read -r what a b c d e; do
       start < /dev/null ;;
     level) stand_in "$a" < /dev/null ;;
     gate) stand_in "$a" lit < /dev/null ;;
+    found) stand_in "$a" found < /dev/null ;;
     *) echo "unknown step: $what" ;;
   esac
 done
