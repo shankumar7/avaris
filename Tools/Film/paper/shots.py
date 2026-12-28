@@ -185,12 +185,12 @@ class Finale(Shot):
     """Back from the gate until the whole temple stands there, small, in the dark. Then its light comes on."""
     skip = ('Horizon', 'Stela', 'Pillar 1', 'Pillar 2', 'Pillar 3', 'Pillar 4', 'Drum')
     def camera(self, t):
-        k = 1 - (1 - min(1, t / 6.0)) ** 2.8; return mix((0, -7, 2.4), (0, -45.0, 3.4), k), mix((0, 14, 6.6), (0, 14, 12.9), k), mix(52, 50, k), 0, (0, 10, 5), mix(.10, .24, k)
+        k = 1 - (1 - min(1, t / 6.0)) ** 2.8; return mix((0, -7, 2.4), (0, -45.0, 3.4), k), mix((0, 14, 6.6), (0, 14, 15.4), k), mix(52, 63, k), 0, (0, 10, 5), mix(.10, .28, k)
     def light(self, m):
         m.fill(.002); m.lamp('key', (-26, -6, 22), (0, 12, 3), 0, 1.0, (.98, .97, 1), 42); m.lamp('side', (24, -2, 12), (0, 12, 4), 300, 1.0, (.82, .9, 1), 42)
         m.lamp('crystal', (0, 13.6, 10.5), (0, 0, 0), 0, .3, (1, 1, 1), None, 'POINT')
     def move(self, m, t):
-        m.scene.objects['key'].data.energy = 2300 * (.35 + .65 * S(0, 1.2, t)); m.reveal(1.2 - 1.6 * S(1.2, 4, t))
+        m.scene.objects['key'].data.energy = 1900 * (.35 + .65 * S(0, 1.2, t)); m.reveal(1.2 - 1.6 * S(1.2, 4, t))
         on = S(2.38, 2.6, t); m.shine(14 * on); m.scene.objects['crystal'].data.energy = 420 * on
         for i, (a, b) in enumerate(((90, .2), (-135, .4), (180, .6))): turn(m.parts[f'Ring {i+1}'][0], a * S(b, b + 1.6, t), 'Y')
         turn(m.parts['Crystal'][0], 20 * t, 'Z')
